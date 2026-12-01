@@ -1,132 +1,124 @@
-# EGDM-HGPPO：S/M 训练与 L 跨规模测试（协议 paper-sm100-2）
+# 基于成对复验的大模型调度程序进化
 
-当前协议为 `paper-sm100-2`，检查点格式同名。唯一入口是 `scripts/run_31_paper.py`；不带子命令只显示帮助。本文方法保留动态异质图、事件触发与学习门控，候选重构方案由三准则生成，派工以 β=1 ATC 为先验、由学习残差调整。所有学习方法从规则先验或各自登记初始化开始训练；初始贪心策略与 Periodic-ATC 逐位一致。无图消融与 MLP-PPO 共用一份结果。旧协议 `paper-sm100-1` 的预实验记录保留在 `docs/pilot_results/`，其诊断与本轮改动见 [docs/refactor-sm100-2.md](docs/refactor-sm100-2.md)。
+本仓库研究动态人机协作生产系统中的资源迁移、布局选择和派工。论文主方法 `fixed-pooled` 在离线阶段使用 DeepSeek V4.1-Flash High 生成完整的在线调度程序，按成对仿真结果决定哪些改动进入种群。在线部署执行一份冻结程序。
 
-## 实验口径
+**方法身份**　正式实验在训练前登记 `always`（GPT 外层始终改写）为主方法。11 种方法的部署程序均在揭盲前冻结。查看正式结果后，论文选定 `fixed-pooled` 为主方法。本文针对该选择的统计属于事后分析。原始主表、统计参照、报告和证据包按原协议保存。[正式成绩](outputs/formal-v4/formal/blind/methods.csv) · [论文主表](outputs/paper/main.csv) · [冻结程序来源](outputs/formal-v4/formal/deployment/provenance.json)
 
-一次更新：从训练集按种子置换取 8 个算例，每个算例 8 个环境从相同初态各执行一个完整回合（共 64 回合），采样期间冻结策略，然后执行一次 PPO 更新周期（内部最多 3 遍，超过 target-KL 提前停止）。优势是回合级自评判值（相对该算例 Periodic-ATC 的 TWT，同算例组内中心化），不用评论家自举；正则是对候选先验的 KL，系数随更新退火。每 10 次更新（含第 0 次与末次）在 10 个开发算例上做确定性贪心评估，曲线以 Periodic-ATC = 1.0 为基准线，几何均值改善时保存 `best.pt`。唯一目标为 TWT。
+## 从 GitHub 复现论文结果
 
-| 集合 | 算例数 | 用途 |
-|---|---:|---|
-| train（pilot v2 子集） | 12（S/M × D1/D3/D4 × 两档负荷） | 联合预实验训练 |
-| validation | 10 | 训练中贪心验证、best.pt 选择、预实验结束评测 |
-| train | 36 | 正式训练 |
-| main | 24 | 正式主测试 |
-| generalization | 12（L） | 跨规模测试 |
-| tiny | 8 | 工程与参考解检查 |
-
-92 个活动实例由 manifest 登记，参数、种子与算例内容沿用 `paper-sm100-1`；活动实例缺失时只允许原参数、种子重建后通过原 SHA256。算例 ID 由设计参数推导、可直接写入论文：`<规模>_<场景>_rho<负荷×100>_tau<迁移倍数×100>`，小数点写作 `p`（如 `S_D3_rho72p5_tau100`、`M_D1_rho90_tau125`、`L_D4_rho95_tau200`）；工程算例为 `tiny_S<工位数>_J<订单数>_rho<负荷×100>`。manifest 登记的 ID 必须与参数推导一致（`agent/paper/data.py: case_id`），否则拒绝加载；两个 pilot 算例的 ID 与哈希另行固定。`train_instance_perturbation: arrivals` 时训练回合使用算例的到达流扰动（文件不变，锚点 TWT 在 worker 内重新测量）。
-
-预实验每方法/种子 150 次更新、9,600 完整回合；正式 600 次更新（按实测吞吐修订后登记）。种子 0/1/2 各自独立训练。当前默认 CPU、8 个工作进程、4 个更新线程；`device: cuda` 时学习器更新在 GPU 上进行，采样仍在 CPU。
-
-结束评测对每个学习任务的 `latest.pt`（末次模型）与 `best.pt`（开发集选出）各做三次确定性回放。**准入与论断只看 `latest`**；`best` 在开发集上的分数带选择偏差，仅在正式主测试/L 上作为无偏结果报告。训练统计表另报每例最后 10 次访问的回合均值与波动，不能作为固定策略或独立测试结果。
-
-## 环境与首次检查
-
-在 PowerShell 中执行：
+GitHub 版本包含 11 种方法的全部盲测和迁移成绩、设计种子结果、训练曲线、冻结规则、统计检验和正式报告。完整逐动作证据 ZIP 与 Graph-Residual 网络权重保存在作者本地。克隆后，在仓库根目录打开 PowerShell，指定 Python 3.13 解释器并运行以下命令。
 
 ```powershell
-Set-Location 'D:\Python project\code_Chongyu_EGDM_HGPPO'
 $py = 'E:\anaconda3\envs\python3.13\python.exe'
 & $py -m pip install -r requirements.txt
-& $py scripts/run_31_paper.py prepare
-& $py scripts/run_31_paper.py smoke
-& $py scripts/run_31_paper.py matrix --suite pilot-joint --phase all --dry-run
-& $py scripts/run_31_paper.py matrix --suite formal --phase all --dry-run
+& $py scripts/reproduce.py
 ```
 
-`smoke` 只运行短验收：S/M 各 1 个八回合更新并核对零残差锚点轨迹、8 个唯一学习实现的微型训练（含一次贪心验证与 best.pt）、`latest`/`best` 末次回放、规则/优化入口、数据与合并测试、离线导出。它不运行正式主测试或 L 目标值评测。
+在 GitHub 克隆中，默认命令从已发布的逐例成绩、分种子成绩和冻结清单重建五张论文表，写入 `outputs/paper/`，可离线执行。机制分析明细、训练曲线和三份 PDF 已随库发布，可直接引用。[论文表和机制分析](outputs/paper/) · [原始表格、曲线和报告](outputs/formal-v4/formal/)
 
-## 单机联合预实验
+持有完整证据 ZIP 时，可用 `--evidence` 指定路径，也可将它放在 `outputs/formal-v4/formal/正式实验证据.zip` 后运行默认命令。此时程序按原 55 文件清单校验数据，从 ZIP 读取排程、图模型权重及源码快照，重建正式表图、报告与条件筛选明细。默认恢复目录为 `result/reproduction/formal-v4/`，其中 `published/` 保存重建的正式报告。重复执行可复用已恢复文件。
+
+原正式运行使用 Python 3.13.7、NumPy 2.4.4、SciPy 1.16.2 和 PyTorch 2.11.0+cu128，在 CPU 上执行仿真与图模型训练。本次离线重构使用 Windows 上的 NumPy 2.3.3、SciPy 1.16.2、PyTorch 2.11.0+cu128、Matplotlib 3.10.6 和 PyMuPDF 1.28.2。运行 `--tables-only` 只需表格与冻结清单。完整出图还需要 Matplotlib 能识别的中文字体。
+
+| 目的 | PowerShell 命令 | 输入与产物 |
+|---|---|---|
+| 快速复现排名与推断 | `& $py scripts/reproduce.py --tables-only` | 读取已发布的逐例、分种子及冻结记录，生成主表、迁移表、分规模表、设计种子表和 55 项比较 |
+| 全量物理回放 | `& $py scripts/reproduce.py --verify-schedules --evidence 'D:\archives\正式实验证据.zip'` | 从证据包重放 9,072 份排程，核对工序、资源可行性、逐单完工与拖期，并检查重构代码的选择和部署行为。输出 `outputs/paper/schedule-replay-audit.json` |
+| 自定义证据位置 | `& $py scripts/reproduce.py --evidence 'D:\archives\正式实验证据.zip' --work-dir result/my-reproduction --output outputs/my-paper` | 指向同一 SHA-256 的证据包，在独立目录生成原报告及论文结果 |
+| 工程回归测试 | `& $py -m pytest -q` | 对临时夹具运行调度、统计与复现测试 |
+
+完整恢复涉及 94,759 个有校验值的文件。原证据 ZIP 大小为 449,828,471 字节，SHA-256 为 `1589b603a78f253ce61a7fe738dd3217ec11b9e433e25fd36248f35032c0fd7f`。GitHub 保存原清单中的 53 份文件和全部 10 份论文分析与核验文件。原交付核验逐字节检查 49 个表格、报告文本及部署文件，另外检查三份 PDF 的页数与提取文本，并记录渲染结果。[55 文件清单](reproducibility/formal-v4-sha256.json) · [原始交付核验](outputs/formal-v4/formal/交付复现核验.json)
+
+## 实验结果和统计口径
+
+| 冻结程序与面板 | 平均拖期（分钟/单） | 11 种方法中的排名 | 逐例最优数（含并列） |
+|---|---:|---:|---:|
+| 论文主方法 `fixed-pooled`，288 道盲测题 | 225.8224 | 1 | 61 |
+| 原登记主方法 `always`，288 道盲测题 | 227.2142 | 3 | 47 |
+| 论文主方法 `fixed-pooled`，48 道迁移题 | 196.5303 | 3 | 8 |
+| 条件启用 GPT 改写 `adaptive`，48 道迁移题 | 195.0685 | 1 | 10 |
+
+每个订单的拖期为 `max(0, 完工时刻 − 交期)`。先在每道题内对订单取算术平均，再对算例等权平均。RH-ALNS 在每道题内先平均三个预登记求解种子 457、631、829。逐例最优的绝对容差为 `1e-8` 分钟。表中的 `mean_case_p95_ms` 是各算例单步决策耗时 P95 的均值，`mean_decision_ms_per_case` 是各算例累计在线决策耗时的均值，均取自原始测量。
+
+| 要查阅的结果 | 文件 |
+|---|---|
+| 11 种方法的盲测、迁移和分规模排名 | [盲测主表](outputs/paper/main.csv) · [迁移表](outputs/paper/transfer.csv) · [五个规模分组](outputs/paper/by-size.csv) |
+| 设计种子的独立结果与组内离散程度 | [两个面板的种子成绩](outputs/paper/design-seeds.csv) |
+| 事后推断、条件子代的成对比较与来源 | [55 项比较](outputs/paper/blind-pairwise.csv) · [逐候选](outputs/paper/mechanism-candidates.csv) · [逐轮](outputs/paper/mechanism-by-round.csv) · [机制汇总](outputs/paper/mechanism-summary.json) |
+| 原登记的十项比较、逐例成绩与正式报告 | [原盲测逐例数据](outputs/formal-v4/formal/blind/per-case.csv) · [原迁移逐例数据](outputs/formal-v4/formal/transfer/per-case.csv) · [原实验报告 PDF](outputs/formal-v4/formal/正式实验报告.pdf) · [原框架与伪代码 PDF](outputs/formal-v4/formal/框架与伪代码.pdf) |
+| 本次离线验收 | [原报告重建核验](outputs/paper/report-rebuild-audit.json) · [排程回放和重构代码核验](outputs/paper/schedule-replay-audit.json) |
+| 搜索、学习、调参与计算成本 | [原训练曲线](outputs/formal-v4/formal/training-curves.pdf) · [固定诊断集逐轮成绩](outputs/formal-v4/formal/search-curves.csv) · [实际在位轨迹](outputs/formal-v4/formal/incumbent-trajectories.csv) · [图模型记录](outputs/formal-v4/formal/graph-training.json) · [规则调参](outputs/formal-v4/formal/rule-tuning.json) · [离线成本](outputs/formal-v4/formal/design-costs-by-method.csv) |
+
+原正式表的 `primary_minus_method` 表示 `always` 减去行方法，Holm 校正在该面板预登记的十项比较内进行。论文的 `blind-pairwise.csv` 将 11 种方法全部 55 对纳入同一个 Holm 校正族。`mean_a_minus_b_minutes` 小于零表示 A 的拖期更低。每个 95% 区间为逐对区间，按规模分层，先抽物理配置再抽同配置算例，共 10,000 次重采样。双侧检验使用 40,000 次配置级配对符号置换，随机种子为 20261126。论文主方法比 `always` 的均值低 1.3918 分钟，逐对 95% 区间为 [−3.3808, 0.4094] 分钟。[统计实现](agent/formal/statistics.py)
+
+## 论文主方法的框架与算法
+
+离线个体是一套可执行调度程序，能决定何时迁移资源、生成哪些候选布局、选择何种布局以及如何派工。`fixed-pooled` 固定父代和供体选择、变异组合与评估预算。模型在此流程内诊断开发表现，给出规则改动和可观察的启用条件，并可修复未通过检查的改动。每一项改动编译为两个完整子代。`U` 直接使用该改动，`H` 在条件成立时使用该改动，其余状态沿用父代。
+
+```mermaid
+flowchart TD
+    A[公开可行程序与开发记录] --> B[DeepSeek 诊断、生成改动和启用条件]
+    B --> C[编译 U 与 H，检查可行性，按预算修复]
+    C --> D[在相同的 4 道发现题上评估，选 1 项改动]
+    D --> E[两批独立复验题 A 和 B，每批 4 道]
+    E --> F[U 与在位程序比较，H 同时与在位程序及 U 比较]
+    F --> G[合格程序可进入种群与历史候选集合]
+    F --> H[在 2 道独立原规模题上复验，决定是否替换在位程序]
+    G --> I[下一轮]
+    H --> I
+    I --> B
+    G --> J[全部设计种子完成后，用 144 道选模题冻结 1 个程序]
+    J --> K[在线执行迁移、布局和派工决策]
+```
+
+| 步骤 | `fixed-pooled` 算法伪代码 |
+|---:|---|
+| 1 | 对每个设计种子，以公开可行程序初始化种群和在位程序 `I`。 |
+| 2 | 每轮根据已见开发记录进行诊断。以在位程序为首选父代，按固定混合算子提出至多 4 项改动，编译 `U,H`，校验、去重并按剩余调用预算修复。 |
+| 3 | 在共同初态分别运行候选至订单全部完工。用 4 道发现题筛选一项改动，在 A、B 两批新题上分别比较 `U−I`、`H−I` 和 `H−U`。 |
+| 4 | 按题数合并两批差值。`U−I < −ε` 时 `U` 合格。`H−I < −ε` 且 `H−U < −ε` 时 `H` 合格。按已登记名额送交晋升，`H` 参评时同时带上其 `U` 对照。 |
+| 5 | 在两道独立晋升题上复查相应差值，符合条件时更新在位程序。依次按新在位、合格候选和已有成员保留至多 6 个个体，记录种群历史。 |
+| 6 | 三个种子各完成 30 轮后，从历代获准进入种群的不同程序及冷起点中，用 144 道独立选模题选出单个部署程序。平局时优先较短表示，再按程序散列决胜。 |
+
+其中 `ε = 1e-8` 分钟。90 轮共记录 64 次条件子代成对评估。29 次 `H` 优于当时的在位程序，其中 7 次也优于对应的 `U`。其余 22 次能够通过仅对在位程序的比较。这个计数描述复验如何筛选候选。现有实验没有单独估计这道检查对最终拖期的因果效应。
+
+最终部署程序来自设计种子 307、第 25 轮的交叉改动，采用 `U` 版本并保留父代已有逻辑。恢复证据后可查 `variants/fixed-pooled/seed-307/r25/round.json` 中的子代、成对成绩与生成回执。相同程序在第 30 轮通过晋升，最终由独立选模题选中。[冻结程序](outputs/formal-v4/formal/deployment/fixed-pooled.json) · [来源与生成回执索引](outputs/formal-v4/formal/deployment/provenance.json)
+
+## 代码和正式实验设置
+
+| 职责 | 实现 |
+|---|---|
+| 算例、可见状态、动作、仿真与逐订单核验 | [数据](data/) · [环境](environment/) · [整场执行与回放](agent/formal/simulation.py) |
+| 诊断与生成、父代选择、种群更新 | [进化流程](agent/formal/evolution.py) · [模型请求与回执](agent/formal/design_client.py) |
+| 子代编译、两批比较、晋升、部署选模 | [子代生成](agent/formal/variation.py) · [程序语法](agent/design/framework_edits.py) · [成对复验与晋升](agent/formal/confirmation.py) · [冻结选模](agent/formal/selection.py) |
+| GPT 流程变体、学习与运筹对照 | [外层流程](agent/formal/outer.py) · [Graph-Residual](agent/formal/graph_learning.py) · [规则与滚动优化](agent/baselines/) |
+| 原协议、论文口径与证据读取 | [预登记配置](agent/formal/protocol.py) · [论文分析](reproducibility/paper.py) · [证据复现](reproducibility/release.py) |
+| 原登记报告、科研绘图与逐单审计 | [原报告生成](agent/formal/publication.py) · [绘图与 PDF](agent/formal/figures.py) · [审计函数](agent/formal/audit.py) |
+
+11 种方法包括 `fixed-pooled`、`always`、`adaptive`、`random-workflow`、EoH、EvoDR、Graph-Residual、Periodic-ATC、Urgent-ATC、RH-MILP 和 RH-ALNS。六种生成式方法均由 DeepSeek 生成程序，种子为 101、211、307。`always` 和 `adaptive` 另使用 GPT 改写外层流程。EoH 和 EvoDR 是针对本调度环境的适配。每方法每种子每轮最多 3 次内层调用、17,800 个输出 token、64 个候选仿真名额及 6 个晋升名额。图模型从三个随机初始化训练。规则和滚动搜索在开发题上标定。[方法预算](outputs/formal-v4/formal/design-budgets.csv) · [外层启用审计](outputs/formal-v4/formal/outer-activation-audit.json)
+
+盲测覆盖 4 阶段 35 单、6 阶段 80 单、8 阶段 160 单三种规模，每种各 96 题，包含三个场景、两档负荷和两档迁移时间。144 道选模题与盲测题独立。迁移面板将同一冻结程序用于 50 单和 100 单各 24 题。正式运行环境、模型尝试与实际耗时可在恢复目录的 `runtime.json` 及发布的 [用量记录](outputs/formal-v4/formal/usage.json) 中核对。
+
+## 从空目录独立运行原协议
+
+以下命令用于读者从头设计、训练、选模并运行原协议下的所有正式实验。内层需要 DeepSeek 官方 API，模型别名为 `deepseek-flash`，配置为 `thinking.type=enabled`、`reasoning_effort=high`。通过 `DEEPSEEK_KEY_FILE` 指定本地密钥文件。两个 GPT 外层组需要已登录 ChatGPT 套餐的 Codex，使用 `gpt-6.2-sol`、推理强度 `max`。重新请求在线模型可能产生不同程序。
 
 ```powershell
-& $py scripts/run_31_paper.py pilot-joint
-& $py scripts/run_31_paper.py evaluate-final --suite pilot-joint
-& $py scripts/run_31_paper.py report --suite pilot-joint
+# 在上一节设置的 $py 环境中执行。将路径改为自己的密钥文件。
+$env:DEEPSEEK_KEY_FILE = 'D:\keys\deepseek.txt'
+& $py scripts/run_all.py --profile formal --phase all --root result/independent/formal
 ```
 
-第一条只训练，不自动评测。第二条在汇总电脑顺序执行全部末次与开发集最优模型的 3 次独立进程回放及规则/启发式对照，仅使用 10 个开发评估实例。`report` 保留失败、缺失、强对照和冲突，缺失实验不会被标记完成。
-
-对照运行用独立配置（协议哈希与结果树各自独立）：`--config configs/paper_RA.yaml`（仅训练层改动：v1 候选、固定 ATC 派工）、`configs/paper_RAB3.yaml`（加触发事件门控与重构预算）、`configs/paper_GAE.yaml`（GAE + 评论家的估计器消融）。
-
-`pilot-single` 是可选诊断：只训练主方法的 S/M 两个独立模型（各 6 个训练算例），不是必跑流程。
-
-## 单算例收敛诊断
-
-在正式预实验之前，可先在一个固定的小算例上检验各学习方法能否收敛、最终目标值能到哪里：
+中断后重复同一条命令续跑。独立实验的原始记录位于 `result/independent/formal/`，生成的表图、部署程序和证据包位于其 `published/` 子目录。默认 12 个仿真进程、8 个设计或基线任务线程，可用 `--workers` 和 `--design-workers` 调整。原正式实验在小、中、大规模上均完成了评测，本文重构使用原记录。下列命令分别查看状态、运行分阶段入口及回放单例。
 
 ```powershell
-& $py scripts/run_31_paper.py single --instance S_D3_rho72p5_tau100 --methods full gat dan --seeds 0 1 2 --updates 100 --episodes 32
+& $py scripts/run_all.py --phase status --root result/independent/formal
+& $py scripts/run_all.py --help
+
+# 已做完离线恢复后，用论文冻结程序求解一例并核验
+$case = Get-ChildItem -LiteralPath 'result/reproduction/formal-v4/instances' -Filter 'ft-blind-*.csv' |
+    Sort-Object Name | Select-Object -First 1
+& $py scripts/run_all.py --phase solve --program 'outputs/formal-v4/formal/deployment/fixed-pooled.json' --instance $case.FullName --root result/single-formal
 ```
 
-`single` 只用 `--instance` 这一个登记算例：先跑全部规则/优化对照（RH-ALNS 三个算法种子），以 Periodic-ATC 的 TWT 为参照 1.0；再对 `--methods` 中的每个学习方法、每个种子训练 `--updates` 次更新（每次更新为该算例 `--episodes` 条完整回合，默认 32），每 `--validation-every`（默认 5）次更新在同一算例上做一次贪心验证并保存 `best.pt`；结束后对 `latest.pt` 与 `best.pt` 各做一次贪心评测并导出曲线。结果在 `result/paper_sm100/<protocol_hash>/single/<算例ID>/`，汇总在其 `_reports/<run_id>/`（默认 `single01`）：`baselines.csv`、`learners.csv`、`validation-curves.csv`、`convergence.csv`（最后 30% 验证点的相对变化 < 1% 记为收敛）、`ranking.csv` 与 `summary.md`。训练与评测算例相同，这只是可学习性与收敛性诊断，不是泛化证据，也不进入预实验准入或任何论断；`--run-id`、`--workers`、`--config`、`--resume` 与其他子命令同义。
-
-## 多台电脑并行训练
-
-各机器使用相同源码、依赖版本、固定数据和科学配置。复制源码时不要复制活动进程的锁文件。每台电脑只启动一个训练监督任务，内部使用本机并行环境。
-
-例如三台电脑分配如下（每条命令的种子均为 0/1/2）：
-
-```powershell
-# 电脑 A
-& $py scripts/run_31_paper.py pilot-joint --methods full shared_relation no_rule_prior --seeds 0 1 2
-# 电脑 B
-& $py scripts/run_31_paper.py pilot-joint --methods mlp periodic_gate fixed_dispatch --seeds 0 1 2
-# 电脑 C
-& $py scripts/run_31_paper.py pilot-joint --methods gat dan --seeds 0 1 2
-```
-
-也可按种子拆分，例如 `--methods full --seeds 2`。`--jobs` 接受 matrix 中的精确作业 ID；`--workers N` 可改工作进程数（上限为每次更新的回合数 64），每次更新的回合数不变。`--background` 隐藏启动并写独立标准流；重复进程受检查和锁保护。不同硬件不保证训练逐位一致，硬件与软件配置均落盘。
-
-默认运行编号 `run01`。若需另一次独立运行，在所有相关命令使用预先约定的 `--run-id run02`；它形成独立结果，不能根据好坏替换原编号。训练过滤器不改变协议、数据或种子预算。
-
-每个训练任务保存于：
-
-```text
-result/paper_sm100/<protocol_hash>/<suite>/<method>/seed_<n>/<run_id>/
-```
-
-包含 `latest.pt`、`best.pt`（若开发集改善）、`config_snapshot.json`、`run.json`、`artifact.json`、原始回合（`episodes.csv`）、更新汇总（`log.csv`）、验证明细（`evaluations.csv`、`validation_summary.csv`、`validation/epoch_*/`）、失败记录及任务状态。`artifact.json` 在作业结束时封存内容哈希。不要同步正在写入的任务目录。
-
-目录中的协议哈希采用 SHA256 前 16 位；注册、检查点及导入仍核对完整 SHA256。导入其他电脑结束后的目录：
-
-```powershell
-& $py scripts/run_31_paper.py collect --from 'E:\transfers\computer_B\paper_sm100'
-& $py scripts/run_31_paper.py collect --from 'E:\transfers\computer_C\paper_sm100'
-& $py scripts/run_31_paper.py evaluate-final --suite pilot-joint
-& $py scripts/run_31_paper.py report --suite pilot-joint
-```
-
-导入支持结果根目录或单个运行目录。相同内容重复导入不重复计数；异内容保留在 `_conflicts` 并阻止完整裁决；不兼容或未封存内容明确拒绝。最终评测首次登记汇总电脑的硬件/软件配置；后续所有方法沿用该电脑顺序评测。
-
-## 正式实验：先审阅，再授权
-
-预实验报告完整且通过数值门槛后（`latest` 在 S、M 各自开发集平均 gap ≤ −5%，对 mlp 不劣于 −1%，三种子、全部可行、回放一致），由用户审阅。只有用户明确授权才执行：
-
-```powershell
-& $py scripts/run_31_paper.py authorize-formal --human-reviewed-pilot
-& $py scripts/run_31_paper.py formal --methods full shared_relation no_rule_prior --approval-file 'E:\transfers\formal-approval.json'
-& $py scripts/run_31_paper.py collect --from 'E:\transfers\formal_node_B\paper_sm100'
-& $py scripts/run_31_paper.py evaluate-final --suite formal
-& $py scripts/run_31_paper.py report --suite formal
-```
-
-正式结束评测覆盖 24 个 S/M 主测试、12 个 L 泛化实例、全部对比和消融及微型参考解。L 不参与预实验或正式训练调参。规则包含 Fixed-EDD、Fixed-ATC、Periodic-ATC、RH-MILP、RH-ALNS，另保留 Opportunity-ATC 强参考；ALNS 使用三个随机种子。MILP 保持每调用 0.20 秒，ALNS 每事件 40 次迭代。
-
-## 续训、状态、Visdom 与离线导出
-
-```powershell
-& $py scripts/run_31_paper.py status
-& $py scripts/run_31_paper.py resume --suite pilot-joint --methods full --seeds 0
-& $py scripts/run_31_paper.py evaluate-final --suite pilot-joint --resume
-& $py scripts/run_31_paper.py monitor --start-server
-& $py scripts/run_31_paper.py monitor --offline
-```
-
-只有完整采样和 PPO 更新成功才提交一次更新；恢复从最近提交点重跑整个未提交批次，保留中断证据。旧检查点、科学配置或源码不匹配明确拒绝。
-
-曲线：每个训练算例一张图（该算例各次更新复制的 TWT 均值与标准差、Periodic-ATC 基准线）、一张贪心开发验证图（几何均值 TWT/Periodic-ATC，基准线 1.0 与 0.95）、一张相对训练批次图（采样策略相对 TWT、门控率、锚点率）与诊断图（策略损失、KL、先验散度、裁剪比例、学习率等）。失败标记不作为零 TWT。离线导出 CSV/JSON/PNG/PDF。
-
-报告位于 `<protocol_hash>/<suite>/_reports/<run_id>/`：`validation-curves.csv`、`training-tail.csv`、`main-results.csv`、`ablation-results.csv`、`facets.csv`、`comparisons.csv`（含 Wilcoxon p 值）、`comparisons-best.csv`、`generalization-L.csv`、附录强参考、负荷/迁移效应、门控行为、参考值类别、失败/缺失明细和论断裁决。
-
-当前交付只验证工程流程，不宣称长训练性能达标。详见 [实验规格](docs/experiment-spec.md)、[实现说明](docs/paper-implementation.md)、[重构说明](docs/refactor-sm100-2.md) 与 [清理验收记录](docs/cleanup-report.md)。
+独立实验可按 `register → graph/tune/design → freeze → curves → evaluate → verify → report → pack` 分阶段运行。每一步沿用 `scripts/run_all.py --phase 阶段名 --root result/independent/formal`。在本次已发布研究的默认正式路径上，原入口转到独立恢复目录进行复现，原报告始终可供逐项对照。

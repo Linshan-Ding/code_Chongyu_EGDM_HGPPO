@@ -1,0 +1,30 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "evodr",
+  "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+  "frozen_configuration": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+  "descriptor": {
+    "evolved": {
+      "moves": {
+        "generators": [
+          "forecast",
+          "visible",
+          "urgent"
+        ],
+        "width": 0,
+        "pairs": false,
+        "gate": "1",
+        "layout": "z",
+        "margin": 0.05,
+        "dispatch": "atc"
+      },
+      "priority": "1 / ((p + 0.001 + 0.12 * tail) * (1 + max(0, slack) + 0.1 * max(0, slack) * max(0, slack)) * (1 + 0.05 * queue))"
+    },
+    "unit": true,
+    "seed": 0
+  },
+  "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+  "online_seeds": [
+    0
+  ]
+}

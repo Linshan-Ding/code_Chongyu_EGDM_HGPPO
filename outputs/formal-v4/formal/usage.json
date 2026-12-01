@@ -1,0 +1,181 @@
+{
+  "logical_calls": 1343,
+  "physical_attempts": 1343,
+  "unknown_receipts": 0,
+  "unknown_output_token_upper_bound": 0,
+  "returned_tokens": 9437181,
+  "known_input_tokens": 4224394,
+  "known_output_tokens": 5212787,
+  "measured_solver_design_seconds": 133604.8635934014,
+  "elapsed_to_first_verified_publication_seconds": 233454.048879,
+  "documented_host_sleep_seconds": 108540.855782,
+  "elapsed_excluding_documented_host_sleep_seconds": 124913.19309700001,
+  "documented_host_sleep": [
+    {
+      "phase": "selection",
+      "sleep_utc": "2026-11-27T19:31:29.1134252Z",
+      "wake_utc": "2026-11-28T06:01:11.5878630Z",
+      "seconds": 37782.474438,
+      "source": "Windows System log, Microsoft-Windows-Power-Troubleshooter event 1, SleepTime and WakeTime",
+      "system_events_utc": [
+        [
+          "2026-11-27T19:31:30Z",
+          "Microsoft-Windows-Kernel-Power",
+          42
+        ],
+        [
+          "2026-11-27T19:31:31Z",
+          "Microsoft-Windows-Kernel-Power",
+          107
+        ],
+        [
+          "2026-11-28T06:01:12Z",
+          "Microsoft-Windows-Power-Troubleshooter",
+          1
+        ]
+      ],
+      "effective_state": 4,
+      "selection_witnesses_before_wake": 23947,
+      "last_pre_pause_witness_utc": "2026-11-27T19:31:30.870940Z",
+      "first_post_pause_witness_utc": "2026-11-28T06:01:28.257800Z",
+      "tested_generated_programs_only": true,
+      "heldout_panels_opened_at_wake": false,
+      "selection_recheck": {
+        "incident": "sleep-20261127T193129Z.json",
+        "split": "selection",
+        "checked": 27,
+        "exact_action_order_and_score_matches": 27,
+        "original_decision_timings_spanning_sleep": 16,
+        "selection_files_examined": 37008,
+        "complete_selection": true,
+        "screening": "All selection witnesses completed in the first 180s after wake, plus every later witness whose total measured decision time exceeded half the documented sleep."
+      }
+    },
+    {
+      "phase": "selection_coordinator_stopped",
+      "sleep_utc": "2026-11-28T06:47:12.9444425Z",
+      "wake_utc": "2026-11-29T02:26:31.3257861Z",
+      "seconds": 70758.381344,
+      "source": "Windows System log, Microsoft-Windows-Power-Troubleshooter event 1, SleepTime and WakeTime",
+      "system_events_utc": [
+        [
+          "2026-11-28T06:47:13Z",
+          "Microsoft-Windows-Kernel-Power",
+          42
+        ],
+        [
+          "2026-11-29T02:26:31Z",
+          "Microsoft-Windows-Power-Troubleshooter",
+          1
+        ]
+      ],
+      "effective_state": 5,
+      "selection_checkpoint_files_before_wake": 24070,
+      "heldout_panels_opened_at_wake": false,
+      "selection_recheck": null
+    }
+  ],
+  "documented_host_restarts": [
+    {
+      "phase": "selection",
+      "evidence": "Windows System log; checkpoint timestamps and process lock probes",
+      "system_events_utc": [
+        [
+          "2026-11-28T06:16:54Z",
+          "Microsoft-Windows-Kernel-Power",
+          41
+        ],
+        [
+          "2026-11-28T06:17:06Z",
+          "EventLog",
+          6008
+        ],
+        [
+          "2026-11-28T06:25:19Z",
+          "Microsoft-Windows-Kernel-General",
+          13
+        ],
+        [
+          "2026-11-28T06:25:32Z",
+          "Microsoft-Windows-Kernel-General",
+          12
+        ]
+      ],
+      "last_previous_checkpoint_utc": "2026-11-28T06:16:32.040959Z",
+      "first_new_checkpoint_utc": "2026-11-29T02:32:32.331970Z",
+      "checkpoint_files_at_relaunch": 24070,
+      "related_sleep_record": "sleep-20261128T064712Z.json",
+      "registered_designs_replayed_offline": 540,
+      "profile": "formal",
+      "all_methods_frozen_at_relaunch": false,
+      "unreadable_checkpoint_files_identified": 2,
+      "original_archive": "unreadable-originals",
+      "regeneration_audit": "regeneration.json",
+      "regeneration": {
+        "phase": "selection",
+        "registry": "87e191c322bae12d01177d7a5970226b02b59df82c25c598ee3bb2ff9b67db5f",
+        "original_unreadable_checkpoints": 2,
+        "independent_matches": 2,
+        "checks": [
+          {
+            "case": "ft-selection-057-S-D3-95-200",
+            "solver": "7e12d89bc38ff4f47ee985798c57d02f7f48b3d659ed6f5b8b34ae84cd8d2d25",
+            "identity": "cda79df9626aecbe96a5e0a24ebf1a999f1241549d81fe5f51fdd7a039f5c36a",
+            "trace": "b3885d3f8d87a581c45a5c892a1fd163496c7d64ac23b0f90490b1e8179db6bf",
+            "orders_checked": 35,
+            "events": 149,
+            "equal_complete_schedules": true
+          },
+          {
+            "case": "ft-selection-110-L-D1-65-50",
+            "solver": "ea519d68833a4d073090570162f7ae2e5524f4e9b4b7429021c0829f1af1bfa5",
+            "identity": "70bea8a1b3ff0d8cb01e09a6bba5cd836ebb3f552e81f5e3ce1f1580ef5ef174",
+            "trace": "24b782dca2a3fa17a32b164a912275ba1522172f96b71b97dc796d7047a6a249",
+            "orders_checked": 160,
+            "events": 1333,
+            "equal_complete_schedules": true
+          }
+        ],
+        "evidence": "Original unreadable bytes are retained with SHA-256. Equality compares two fresh complete schedules."
+      },
+      "storage_audit": {
+        "scope": "All canonical episode files existing before the overnight restart, including both independently reconstructed originals",
+        "registry": "87e191c322bae12d01177d7a5970226b02b59df82c25c598ee3bb2ff9b67db5f",
+        "episodes": 56532,
+        "episode_counts": {
+          "development": 29726,
+          "selection": 24070,
+          "tuning": 2736
+        },
+        "orders_recomputed": 3048875,
+        "events_counted": 22622955,
+        "different_inputs": 1440,
+        "selection_csv_inputs_checked": 144,
+        "graph_corpus_gzip_checked": 108,
+        "graph_weights_sha256_checked": 3,
+        "json_files_parsed": {
+          "variants": 9994,
+          "graph": 9,
+          "tuning": 4,
+          "solvers": 2074
+        },
+        "reconstructed_checkpoint_count": 2,
+        "decoding_or_consistency_errors": 0,
+        "counted_results": "Integrity only; method rankings were not evaluated"
+      }
+    }
+  ],
+  "graph_seconds": 5527.488962099946,
+  "tuning_seconds": 3432.2765394001326,
+  "superseded_rolling_calibration_seconds": 1419.0297101000324,
+  "native_outer_plans": 180,
+  "native_outer_attempts_with_known_or_documented_outcome": 187,
+  "native_outer_attempts_without_usage": 7,
+  "successful_native_calls_outside_design_timing": 4,
+  "distinct_completed_solver_case_episodes": 81026,
+  "distinct_rejected_solver_case_episodes": 0,
+  "graph_training_behavior_episodes": 108,
+  "graph_training_labeled_continuations": 1363,
+  "native_outer_input_tokens": 3754225,
+  "native_outer_output_tokens": 993362
+}

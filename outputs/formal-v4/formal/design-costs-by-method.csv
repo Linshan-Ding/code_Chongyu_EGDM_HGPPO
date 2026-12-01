@@ -1,0 +1,7 @@
+﻿method,rounds,logical_deepseek_calls,physical_deepseek_attempts,deepseek_input_tokens,deepseek_output_tokens,deepseek_attempts_without_usage,accepted_gpt_plans,recorded_gpt_input_tokens,recorded_gpt_output_tokens,candidate_episodes,promotion_episodes,sum_run_wall_hours
+always,90,226,226,645253,857581,0,90,1882933,500877,4524,246,9.865875652416726
+adaptive,90,217,217,631258,809229,0,90,1871292,492485,4308,242,9.454578102194679
+random-workflow,90,223,223,636269,843058,0,0,0,0,4816,266,4.972820809222176
+fixed-pooled,90,252,252,716018,1258221,0,0,0,0,3716,266,5.204504424888905
+eoh,90,219,219,586410,718101,0,0,0,0,5704,366,4.391928078777759
+evodr,90,206,206,1009186,726597,0,0,0,0,5732,266,3.2227550417779196

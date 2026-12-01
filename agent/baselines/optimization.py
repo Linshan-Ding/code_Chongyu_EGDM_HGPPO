@@ -464,13 +464,12 @@ def _action_makes_progress(env, action: CompositeAction) -> bool:
 
 
 def ensure_progress_action(env, rule_cfg: RuleBaselineConfig, action: CompositeAction) -> CompositeAction:
-    """Repair a no-op action only when the physical event queue is empty.
-
-    This mirrors the Phase-I STOP mask: an online baseline may wait when a future
-    physical event already exists, but it may not choose an action that leaves
-    unfinished work with no way for time to advance.
-    """
-    if len(env.sim.events) > 0 or env.sim.is_done or _action_makes_progress(env, action):
+    """Advance visible unfinished work unless ongoing processing or travel can advance time."""
+    state = env._last_state
+    if (all(order.completed for order in state.orders)
+            or any(cell.processing_operation is not None for cell in state.cells)
+            or any(resource.relocation_target is not None for resource in (*state.workers, *state.robots))
+            or _action_makes_progress(env, action)):
         return action
     keep_sched = _dispatch(
         env, rule="EDD", atc_k=rule_cfg.atc_k,

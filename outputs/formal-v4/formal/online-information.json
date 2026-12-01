@@ -1,0 +1,720 @@
+{
+  "scope": {
+    "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+    "registration": "87e191c322bae12d01177d7a5970226b02b59df82c25c598ee3bb2ff9b67db5f",
+    "solvers": [
+      "04c3e680d4561c71fc0b3a73bbc361b46a2ffacdd345bd5c5de615a0f7c3f481",
+      "1edf324de03e91aa001bc68aa0cbe6f501012414b921659468a8504d7178e119",
+      "21d8790d7156436d5845a675828014a07c8d87d3acb5c046074e91ceb90fdae9",
+      "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+      "3079f30df613c4c2764638e3ff36208f5b552a8575787d388cbc48f29c7e4338",
+      "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+      "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+      "5b8766213265a5d8d4047379b4861a2b39414e04602db4adf379022341fe85b2",
+      "69b6b5b3749eb352afffe473d8608a49811d71ae06e8a51efc340eae2b36a3c8",
+      "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+      "75a05e505767ba1c77bc422fd83510a27ff7fbab148994464cbfd50fddcfa762",
+      "85d80830c58fb662e0a8b7c2bdf4f848f269cad5906237afe474e17e97d6da3f",
+      "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12",
+      "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+      "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+      "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f",
+      "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+      "a1b8f094e648becf1629abb5bd1b862986223b8428557a4ef42d538bc19c4fc4",
+      "a729fefe6d1c03b6c6a10082774df7c6281b892d857224f858900182857aceb4",
+      "b0ef99d38148135ba6bf24a0e397e48bff4d3f2211e682270621ff91b3dee70e",
+      "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+      "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+      "b9937c6811d85eb9f08a827372e2ef86074bfd873c16a824f5f2f76921cf997e",
+      "c3f439038d53870c69726a08a23f1e1378e710f8385fa6e479ca2f2596654c86",
+      "d27bc53b9f58959f46a9976a1c47822c65cb7333ac25aaba24068197f36ceb54",
+      "de216dd7d815c2478136b569bd35f9b0e454fcd03d91baeb8e94bc1a06c1e3c7",
+      "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb"
+    ],
+    "instances": [
+      "ft-blind-000-S-D1-65-50",
+      "ft-blind-001-M-D1-65-50",
+      "ft-blind-002-L-D1-65-50",
+      "ft-transfer-000-M-D1-65-50",
+      "ft-transfer-001-L-D1-65-50"
+    ]
+  },
+  "checks": [
+    {
+      "solver": "04c3e680d4561c71fc0b3a73bbc361b46a2ffacdd345bd5c5de615a0f7c3f481",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "04c3e680d4561c71fc0b3a73bbc361b46a2ffacdd345bd5c5de615a0f7c3f481",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 172
+    },
+    {
+      "solver": "04c3e680d4561c71fc0b3a73bbc361b46a2ffacdd345bd5c5de615a0f7c3f481",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 583
+    },
+    {
+      "solver": "04c3e680d4561c71fc0b3a73bbc361b46a2ffacdd345bd5c5de615a0f7c3f481",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 142
+    },
+    {
+      "solver": "04c3e680d4561c71fc0b3a73bbc361b46a2ffacdd345bd5c5de615a0f7c3f481",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 254
+    },
+    {
+      "solver": "1edf324de03e91aa001bc68aa0cbe6f501012414b921659468a8504d7178e119",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 65
+    },
+    {
+      "solver": "1edf324de03e91aa001bc68aa0cbe6f501012414b921659468a8504d7178e119",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 196
+    },
+    {
+      "solver": "1edf324de03e91aa001bc68aa0cbe6f501012414b921659468a8504d7178e119",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 639
+    },
+    {
+      "solver": "1edf324de03e91aa001bc68aa0cbe6f501012414b921659468a8504d7178e119",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 154
+    },
+    {
+      "solver": "1edf324de03e91aa001bc68aa0cbe6f501012414b921659468a8504d7178e119",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 266
+    },
+    {
+      "solver": "21d8790d7156436d5845a675828014a07c8d87d3acb5c046074e91ceb90fdae9",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "21d8790d7156436d5845a675828014a07c8d87d3acb5c046074e91ceb90fdae9",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 169
+    },
+    {
+      "solver": "21d8790d7156436d5845a675828014a07c8d87d3acb5c046074e91ceb90fdae9",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 581
+    },
+    {
+      "solver": "21d8790d7156436d5845a675828014a07c8d87d3acb5c046074e91ceb90fdae9",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 127
+    },
+    {
+      "solver": "21d8790d7156436d5845a675828014a07c8d87d3acb5c046074e91ceb90fdae9",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 246
+    },
+    {
+      "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 172
+    },
+    {
+      "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 583
+    },
+    {
+      "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 142
+    },
+    {
+      "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 254
+    },
+    {
+      "solver": "3079f30df613c4c2764638e3ff36208f5b552a8575787d388cbc48f29c7e4338",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "3079f30df613c4c2764638e3ff36208f5b552a8575787d388cbc48f29c7e4338",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 177
+    },
+    {
+      "solver": "3079f30df613c4c2764638e3ff36208f5b552a8575787d388cbc48f29c7e4338",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 561
+    },
+    {
+      "solver": "3079f30df613c4c2764638e3ff36208f5b552a8575787d388cbc48f29c7e4338",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 123
+    },
+    {
+      "solver": "3079f30df613c4c2764638e3ff36208f5b552a8575787d388cbc48f29c7e4338",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 247
+    },
+    {
+      "solver": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 57
+    },
+    {
+      "solver": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 183
+    },
+    {
+      "solver": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 583
+    },
+    {
+      "solver": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 153
+    },
+    {
+      "solver": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 237
+    },
+    {
+      "solver": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 53
+    },
+    {
+      "solver": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 175
+    },
+    {
+      "solver": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 581
+    },
+    {
+      "solver": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 133
+    },
+    {
+      "solver": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 237
+    },
+    {
+      "solver": "5b8766213265a5d8d4047379b4861a2b39414e04602db4adf379022341fe85b2",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 65
+    },
+    {
+      "solver": "5b8766213265a5d8d4047379b4861a2b39414e04602db4adf379022341fe85b2",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 192
+    },
+    {
+      "solver": "5b8766213265a5d8d4047379b4861a2b39414e04602db4adf379022341fe85b2",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 639
+    },
+    {
+      "solver": "5b8766213265a5d8d4047379b4861a2b39414e04602db4adf379022341fe85b2",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 154
+    },
+    {
+      "solver": "5b8766213265a5d8d4047379b4861a2b39414e04602db4adf379022341fe85b2",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 265
+    },
+    {
+      "solver": "69b6b5b3749eb352afffe473d8608a49811d71ae06e8a51efc340eae2b36a3c8",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 56
+    },
+    {
+      "solver": "69b6b5b3749eb352afffe473d8608a49811d71ae06e8a51efc340eae2b36a3c8",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 176
+    },
+    {
+      "solver": "69b6b5b3749eb352afffe473d8608a49811d71ae06e8a51efc340eae2b36a3c8",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 563
+    },
+    {
+      "solver": "69b6b5b3749eb352afffe473d8608a49811d71ae06e8a51efc340eae2b36a3c8",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 128
+    },
+    {
+      "solver": "69b6b5b3749eb352afffe473d8608a49811d71ae06e8a51efc340eae2b36a3c8",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 241
+    },
+    {
+      "solver": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 53
+    },
+    {
+      "solver": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 181
+    },
+    {
+      "solver": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 533
+    },
+    {
+      "solver": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 140
+    },
+    {
+      "solver": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 239
+    },
+    {
+      "solver": "75a05e505767ba1c77bc422fd83510a27ff7fbab148994464cbfd50fddcfa762",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 53
+    },
+    {
+      "solver": "75a05e505767ba1c77bc422fd83510a27ff7fbab148994464cbfd50fddcfa762",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 174
+    },
+    {
+      "solver": "75a05e505767ba1c77bc422fd83510a27ff7fbab148994464cbfd50fddcfa762",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 574
+    },
+    {
+      "solver": "75a05e505767ba1c77bc422fd83510a27ff7fbab148994464cbfd50fddcfa762",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 136
+    },
+    {
+      "solver": "75a05e505767ba1c77bc422fd83510a27ff7fbab148994464cbfd50fddcfa762",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 237
+    },
+    {
+      "solver": "85d80830c58fb662e0a8b7c2bdf4f848f269cad5906237afe474e17e97d6da3f",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 53
+    },
+    {
+      "solver": "85d80830c58fb662e0a8b7c2bdf4f848f269cad5906237afe474e17e97d6da3f",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 176
+    },
+    {
+      "solver": "85d80830c58fb662e0a8b7c2bdf4f848f269cad5906237afe474e17e97d6da3f",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 546
+    },
+    {
+      "solver": "85d80830c58fb662e0a8b7c2bdf4f848f269cad5906237afe474e17e97d6da3f",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 142
+    },
+    {
+      "solver": "85d80830c58fb662e0a8b7c2bdf4f848f269cad5906237afe474e17e97d6da3f",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 224
+    },
+    {
+      "solver": "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 58
+    },
+    {
+      "solver": "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 167
+    },
+    {
+      "solver": "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 528
+    },
+    {
+      "solver": "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 135
+    },
+    {
+      "solver": "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 206
+    },
+    {
+      "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 176
+    },
+    {
+      "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 571
+    },
+    {
+      "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 125
+    },
+    {
+      "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 231
+    },
+    {
+      "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 180
+    },
+    {
+      "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 566
+    },
+    {
+      "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 126
+    },
+    {
+      "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 224
+    },
+    {
+      "solver": "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 55
+    },
+    {
+      "solver": "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 166
+    },
+    {
+      "solver": "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 525
+    },
+    {
+      "solver": "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 125
+    },
+    {
+      "solver": "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 203
+    },
+    {
+      "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 175
+    },
+    {
+      "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 574
+    },
+    {
+      "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 133
+    },
+    {
+      "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 242
+    },
+    {
+      "solver": "a1b8f094e648becf1629abb5bd1b862986223b8428557a4ef42d538bc19c4fc4",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "a1b8f094e648becf1629abb5bd1b862986223b8428557a4ef42d538bc19c4fc4",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 173
+    },
+    {
+      "solver": "a1b8f094e648becf1629abb5bd1b862986223b8428557a4ef42d538bc19c4fc4",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 582
+    },
+    {
+      "solver": "a1b8f094e648becf1629abb5bd1b862986223b8428557a4ef42d538bc19c4fc4",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 142
+    },
+    {
+      "solver": "a1b8f094e648becf1629abb5bd1b862986223b8428557a4ef42d538bc19c4fc4",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 251
+    },
+    {
+      "solver": "a729fefe6d1c03b6c6a10082774df7c6281b892d857224f858900182857aceb4",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 54
+    },
+    {
+      "solver": "a729fefe6d1c03b6c6a10082774df7c6281b892d857224f858900182857aceb4",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 174
+    },
+    {
+      "solver": "a729fefe6d1c03b6c6a10082774df7c6281b892d857224f858900182857aceb4",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 568
+    },
+    {
+      "solver": "a729fefe6d1c03b6c6a10082774df7c6281b892d857224f858900182857aceb4",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 142
+    },
+    {
+      "solver": "a729fefe6d1c03b6c6a10082774df7c6281b892d857224f858900182857aceb4",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 241
+    },
+    {
+      "solver": "b0ef99d38148135ba6bf24a0e397e48bff4d3f2211e682270621ff91b3dee70e",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 54
+    },
+    {
+      "solver": "b0ef99d38148135ba6bf24a0e397e48bff4d3f2211e682270621ff91b3dee70e",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 179
+    },
+    {
+      "solver": "b0ef99d38148135ba6bf24a0e397e48bff4d3f2211e682270621ff91b3dee70e",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 565
+    },
+    {
+      "solver": "b0ef99d38148135ba6bf24a0e397e48bff4d3f2211e682270621ff91b3dee70e",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 124
+    },
+    {
+      "solver": "b0ef99d38148135ba6bf24a0e397e48bff4d3f2211e682270621ff91b3dee70e",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 221
+    },
+    {
+      "solver": "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 65
+    },
+    {
+      "solver": "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 196
+    },
+    {
+      "solver": "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 617
+    },
+    {
+      "solver": "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 154
+    },
+    {
+      "solver": "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 265
+    },
+    {
+      "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 177
+    },
+    {
+      "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 588
+    },
+    {
+      "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 138
+    },
+    {
+      "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 231
+    },
+    {
+      "solver": "b9937c6811d85eb9f08a827372e2ef86074bfd873c16a824f5f2f76921cf997e",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 52
+    },
+    {
+      "solver": "b9937c6811d85eb9f08a827372e2ef86074bfd873c16a824f5f2f76921cf997e",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 179
+    },
+    {
+      "solver": "b9937c6811d85eb9f08a827372e2ef86074bfd873c16a824f5f2f76921cf997e",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 546
+    },
+    {
+      "solver": "b9937c6811d85eb9f08a827372e2ef86074bfd873c16a824f5f2f76921cf997e",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 122
+    },
+    {
+      "solver": "b9937c6811d85eb9f08a827372e2ef86074bfd873c16a824f5f2f76921cf997e",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 232
+    },
+    {
+      "solver": "c3f439038d53870c69726a08a23f1e1378e710f8385fa6e479ca2f2596654c86",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 54
+    },
+    {
+      "solver": "c3f439038d53870c69726a08a23f1e1378e710f8385fa6e479ca2f2596654c86",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 176
+    },
+    {
+      "solver": "c3f439038d53870c69726a08a23f1e1378e710f8385fa6e479ca2f2596654c86",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 577
+    },
+    {
+      "solver": "c3f439038d53870c69726a08a23f1e1378e710f8385fa6e479ca2f2596654c86",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 145
+    },
+    {
+      "solver": "c3f439038d53870c69726a08a23f1e1378e710f8385fa6e479ca2f2596654c86",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 252
+    },
+    {
+      "solver": "d27bc53b9f58959f46a9976a1c47822c65cb7333ac25aaba24068197f36ceb54",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 54
+    },
+    {
+      "solver": "d27bc53b9f58959f46a9976a1c47822c65cb7333ac25aaba24068197f36ceb54",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 174
+    },
+    {
+      "solver": "d27bc53b9f58959f46a9976a1c47822c65cb7333ac25aaba24068197f36ceb54",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 566
+    },
+    {
+      "solver": "d27bc53b9f58959f46a9976a1c47822c65cb7333ac25aaba24068197f36ceb54",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 144
+    },
+    {
+      "solver": "d27bc53b9f58959f46a9976a1c47822c65cb7333ac25aaba24068197f36ceb54",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 222
+    },
+    {
+      "solver": "de216dd7d815c2478136b569bd35f9b0e454fcd03d91baeb8e94bc1a06c1e3c7",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 54
+    },
+    {
+      "solver": "de216dd7d815c2478136b569bd35f9b0e454fcd03d91baeb8e94bc1a06c1e3c7",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 179
+    },
+    {
+      "solver": "de216dd7d815c2478136b569bd35f9b0e454fcd03d91baeb8e94bc1a06c1e3c7",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 578
+    },
+    {
+      "solver": "de216dd7d815c2478136b569bd35f9b0e454fcd03d91baeb8e94bc1a06c1e3c7",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 148
+    },
+    {
+      "solver": "de216dd7d815c2478136b569bd35f9b0e454fcd03d91baeb8e94bc1a06c1e3c7",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 228
+    },
+    {
+      "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+      "case": "ft-blind-000-S-D1-65-50",
+      "paired_decisions": 53
+    },
+    {
+      "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+      "case": "ft-blind-001-M-D1-65-50",
+      "paired_decisions": 174
+    },
+    {
+      "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+      "case": "ft-blind-002-L-D1-65-50",
+      "paired_decisions": 580
+    },
+    {
+      "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+      "case": "ft-transfer-000-M-D1-65-50",
+      "paired_decisions": 133
+    },
+    {
+      "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+      "case": "ft-transfer-001-L-D1-65-50",
+      "paired_decisions": 239
+    }
+  ],
+  "total_paired_decisions": 31906
+}

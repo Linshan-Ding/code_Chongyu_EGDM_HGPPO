@@ -1,0 +1,18 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "Urgent-ATC",
+  "solver": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+  "frozen_configuration": "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15",
+  "descriptor": {
+    "method": "Urgent-ATC",
+    "unit": true,
+    "parameters": {
+      "atc_k": 1.0
+    },
+    "seed": 0
+  },
+  "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+  "online_seeds": [
+    0
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "method": "fixed-pooled",
+  "analysis": "post_hoc",
+  "rounds": 90,
+  "evaluated": 64,
+  "beats_incumbent": 29,
+  "beats_both": 7,
+  "beats_incumbent_only": 22,
+  "frozen_program": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+  "origins": [
+    {
+      "seed": 307,
+      "generation": 25,
+      "operator": "crossover",
+      "version": "u",
+      "round_record": "variants/fixed-pooled/seed-307/r25/round.json",
+      "record_hash": "c6cc036555f0aea89451e479f7b1a938de035358c9923360b5b82220a4992254"
+    }
+  ]
+}

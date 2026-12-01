@@ -98,7 +98,8 @@ class GraphEncoder(nn.Module):
                 offsets[t], offset = offset, offset + len(x)
             joined = torch.cat(list(nodes.values()))
             source_ids, target_ids, messages, logits, relation_ids = [], [], [], [], []
-            for rid, (r, e) in enumerate(g.edges.items()):
+            relations = () if self.method == "node_only" else g.edges.items()
+            for rid, (r, e) in enumerate(relations):
                 if not e.num_edges:
                     continue
                 src, dst = e.edge_index

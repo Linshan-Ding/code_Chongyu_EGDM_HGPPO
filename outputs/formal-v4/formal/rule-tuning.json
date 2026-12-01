@@ -1,0 +1,350 @@
+{
+  "Periodic-ATC": {
+    "scores": {
+      "b4d78041216fe7ea868989930811d5d052eb3d28bd0687d041c240731a2a7cb2": 258.7473437118355,
+      "cdc92f05f7962253e4d9c239912b738acf3b7f3669c0ecb4b6dab8a049623545": 254.83574108204303,
+      "2ed309198d251aa4c97ebf0b4c6ce86f09ac6d4a5473237b44d2f9c5dd88d710": 256.06427933784096,
+      "87216fe8a10273ac2b1484cce141858988bc99aa3eb3384ae003d3e0db869759": 255.17013932603436,
+      "43826dd421965b2118b06636ac912006147540eb6459aa222bcb8d62a5111d35": 252.04282947690047,
+      "b2c93b5e974a43f9c7316eec11fca0b82934ba153b39ace448d2739bd596679f": 252.1417835941297,
+      "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f": 250.47640031247505,
+      "e55b5181e4603f49297801b3ffdc2fe1521a9153f13449b022b1667a5d6c3ed5": 251.62079271047986,
+      "b8b0c815a6c0092cb2587bf99ca6afb22b1a125d3da21cb8b3ef0d798c83779e": 250.87561456611863
+    },
+    "grid": {
+      "b4d78041216fe7ea868989930811d5d052eb3d28bd0687d041c240731a2a7cb2": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 5.0,
+          "atc_k": 1.0
+        },
+        "seed": 0
+      },
+      "cdc92f05f7962253e4d9c239912b738acf3b7f3669c0ecb4b6dab8a049623545": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 5.0,
+          "atc_k": 2.0
+        },
+        "seed": 0
+      },
+      "2ed309198d251aa4c97ebf0b4c6ce86f09ac6d4a5473237b44d2f9c5dd88d710": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 5.0,
+          "atc_k": 4.0
+        },
+        "seed": 0
+      },
+      "87216fe8a10273ac2b1484cce141858988bc99aa3eb3384ae003d3e0db869759": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 10.0,
+          "atc_k": 1.0
+        },
+        "seed": 0
+      },
+      "43826dd421965b2118b06636ac912006147540eb6459aa222bcb8d62a5111d35": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 10.0,
+          "atc_k": 2.0
+        },
+        "seed": 0
+      },
+      "b2c93b5e974a43f9c7316eec11fca0b82934ba153b39ace448d2739bd596679f": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 10.0,
+          "atc_k": 4.0
+        },
+        "seed": 0
+      },
+      "8bc7ff8a2d5d68a372916cf6fbea9c30dd72b9a44be59e1aa28eba003f2e300f": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 20.0,
+          "atc_k": 1.0
+        },
+        "seed": 0
+      },
+      "e55b5181e4603f49297801b3ffdc2fe1521a9153f13449b022b1667a5d6c3ed5": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 20.0,
+          "atc_k": 2.0
+        },
+        "seed": 0
+      },
+      "b8b0c815a6c0092cb2587bf99ca6afb22b1a125d3da21cb8b3ef0d798c83779e": {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 20.0,
+          "atc_k": 4.0
+        },
+        "seed": 0
+      }
+    },
+    "shortlist": [
+      {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 20.0,
+          "atc_k": 1.0
+        },
+        "seed": 0
+      },
+      {
+        "method": "Periodic-ATC",
+        "unit": true,
+        "parameters": {
+          "period_minutes": 20.0,
+          "atc_k": 4.0
+        },
+        "seed": 0
+      }
+    ]
+  },
+  "Urgent-ATC": {
+    "scores": {
+      "8893e72662f9533deca75cc907e598623e5b06257c20a494a788c460c49d7009": 212.74267930226753,
+      "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15": 207.17737377001717,
+      "407764928f51f8ddb05f22983063100e7948dcc957a2e3d4f7390f70b43d3a4a": 204.34582712526114,
+      "a1e2c15691a05479d6999aed159d57fcf2b536a9673673a3cb2279b63cd0bc9d": 207.2440072326819
+    },
+    "grid": {
+      "8893e72662f9533deca75cc907e598623e5b06257c20a494a788c460c49d7009": {
+        "method": "Urgent-ATC",
+        "unit": true,
+        "parameters": {
+          "atc_k": 0.5
+        },
+        "seed": 0
+      },
+      "3674c54af03e1db3f88e27cac1244a767f515cfccfd4a23f79f921fe2668fd15": {
+        "method": "Urgent-ATC",
+        "unit": true,
+        "parameters": {
+          "atc_k": 1.0
+        },
+        "seed": 0
+      },
+      "407764928f51f8ddb05f22983063100e7948dcc957a2e3d4f7390f70b43d3a4a": {
+        "method": "Urgent-ATC",
+        "unit": true,
+        "parameters": {
+          "atc_k": 2.0
+        },
+        "seed": 0
+      },
+      "a1e2c15691a05479d6999aed159d57fcf2b536a9673673a3cb2279b63cd0bc9d": {
+        "method": "Urgent-ATC",
+        "unit": true,
+        "parameters": {
+          "atc_k": 4.0
+        },
+        "seed": 0
+      }
+    },
+    "shortlist": [
+      {
+        "method": "Urgent-ATC",
+        "unit": true,
+        "parameters": {
+          "atc_k": 2.0
+        },
+        "seed": 0
+      },
+      {
+        "method": "Urgent-ATC",
+        "unit": true,
+        "parameters": {
+          "atc_k": 1.0
+        },
+        "seed": 0
+      }
+    ]
+  },
+  "RH-MILP": {
+    "scores": {
+      "f935aeded5d2400a51aac14b3d38e5a334c3e330200a941b556b774b28a2dd77": 264.59459190396717,
+      "a7ff35334b2d85191abe205c0f26bf20746ed3a47d7a96f501a74668b33479d4": 275.8795555324392,
+      "cdde6883c6e6d48574ac1c64db841eb2b391c681265f146bcb096af8a51f0210": 264.59459190396717,
+      "61048948812efabf9e809642fed30adf6d48251f3b8e49cf9fbdddb93abed0d9": 275.8795555324392,
+      "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12": 264.59459190396717,
+      "34ee20ca3bb1107a139414684c015bc7b55af34954776846c1a146520f1ad501": 275.8795555324392
+    },
+    "grid": {
+      "f935aeded5d2400a51aac14b3d38e5a334c3e330200a941b556b774b28a2dd77": {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.1,
+          "milp_moves": 1
+        },
+        "seed": 0
+      },
+      "a7ff35334b2d85191abe205c0f26bf20746ed3a47d7a96f501a74668b33479d4": {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.1,
+          "milp_moves": 3
+        },
+        "seed": 0
+      },
+      "cdde6883c6e6d48574ac1c64db841eb2b391c681265f146bcb096af8a51f0210": {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.2,
+          "milp_moves": 1
+        },
+        "seed": 0
+      },
+      "61048948812efabf9e809642fed30adf6d48251f3b8e49cf9fbdddb93abed0d9": {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.2,
+          "milp_moves": 3
+        },
+        "seed": 0
+      },
+      "8745b37dafc1b70ae703d29983009b15e8cc4be0106e62e792e70df3d9832c12": {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.4,
+          "milp_moves": 1
+        },
+        "seed": 0
+      },
+      "34ee20ca3bb1107a139414684c015bc7b55af34954776846c1a146520f1ad501": {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.4,
+          "milp_moves": 3
+        },
+        "seed": 0
+      }
+    },
+    "shortlist": [
+      {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.4,
+          "milp_moves": 1
+        },
+        "seed": 0
+      },
+      {
+        "method": "RH-MILP",
+        "unit": true,
+        "parameters": {
+          "milp_seconds": 0.2,
+          "milp_moves": 1
+        },
+        "seed": 0
+      }
+    ]
+  },
+  "RH-ALNS": {
+    "scores": {
+      "dc4479ec0fb9feb3c7bce6a18a9194c4aa3e3a7c6c2087e410670c73421eea5c": 254.49492172157832,
+      "a396080374ecc47d11da9daff31ad9a3236c97b28d412749081946c4334b7ff6": 266.60603398322496,
+      "c5c7a9bcbff0ccd942921c1978f41a747498a817c7d3fa5928c958f2b470ef17": 255.6933826359649,
+      "1601f46ac495e6b18438ac4d41ba0b684a156c36f8f7015715baee4b78f0554e": 268.2341489018081,
+      "b4e17034898339d9da2c90a57098839bc91c50adce14aa4e2ffbbf8bdd355a59": 257.22291087181975,
+      "ecb7be87c4e7abd3183c1f2d5a617ac169a11c3b2f98d8a6b09d7639f4354b0d": 263.2976058985121
+    },
+    "grid": {
+      "dc4479ec0fb9feb3c7bce6a18a9194c4aa3e3a7c6c2087e410670c73421eea5c": {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 20,
+          "alns_moves": 2
+        },
+        "seed": 0
+      },
+      "a396080374ecc47d11da9daff31ad9a3236c97b28d412749081946c4334b7ff6": {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 20,
+          "alns_moves": 4
+        },
+        "seed": 0
+      },
+      "c5c7a9bcbff0ccd942921c1978f41a747498a817c7d3fa5928c958f2b470ef17": {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 40,
+          "alns_moves": 2
+        },
+        "seed": 0
+      },
+      "1601f46ac495e6b18438ac4d41ba0b684a156c36f8f7015715baee4b78f0554e": {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 40,
+          "alns_moves": 4
+        },
+        "seed": 0
+      },
+      "b4e17034898339d9da2c90a57098839bc91c50adce14aa4e2ffbbf8bdd355a59": {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 80,
+          "alns_moves": 2
+        },
+        "seed": 0
+      },
+      "ecb7be87c4e7abd3183c1f2d5a617ac169a11c3b2f98d8a6b09d7639f4354b0d": {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 80,
+          "alns_moves": 4
+        },
+        "seed": 0
+      }
+    },
+    "shortlist": [
+      {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 20,
+          "alns_moves": 2
+        },
+        "seed": 0
+      },
+      {
+        "method": "RH-ALNS",
+        "unit": true,
+        "parameters": {
+          "alns_iterations": 40,
+          "alns_moves": 2
+        },
+        "seed": 0
+      }
+    ]
+  }
+}

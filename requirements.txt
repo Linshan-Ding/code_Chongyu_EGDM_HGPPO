@@ -1,8 +1,8 @@
 PyYAML>=6.0
 numpy>=1.26
-# Install PyTorch separately in the selected environment. The current paper
-# protocol uses CPU only; see README for the optional CPU wheel command.
 scipy>=1.11
-visdom>=0.2.4
-psutil>=5.9
+filelock>=3.12
 matplotlib>=3.8
+pytest>=8
+torch>=2.6
+PyMuPDF>=1.25

@@ -1,0 +1,23 @@
+{
+  "study": "formal-tardiness-20261126-v1-formal",
+  "methods": {
+    "always": {
+      "rounds": 90,
+      "distinct_workflows": 84,
+      "requested": 332,
+      "predicate_true": 332,
+      "applied": 332,
+      "suppressed": 0,
+      "same_plan_switch_changes_workflow": 0
+    },
+    "adaptive": {
+      "rounds": 90,
+      "distinct_workflows": 76,
+      "requested": 348,
+      "predicate_true": 348,
+      "applied": 348,
+      "suppressed": 0,
+      "same_plan_switch_changes_workflow": 0
+    }
+  }
+}

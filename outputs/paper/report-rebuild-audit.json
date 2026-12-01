@@ -1,0 +1,38 @@
+{
+  "original_release_files": 55,
+  "evidence_sha256": "1589b603a78f253ce61a7fe738dd3217ec11b9e433e25fd36248f35032c0fd7f",
+  "byte_identical_rebuilt_files": 49,
+  "pdfs": {
+    "training-curves.pdf": {
+      "pages": 4,
+      "text_sha256": "f1fb0303f77b3d3d3ec9c439462c1b3be31379d421226586b02982a05c55d3cc",
+      "render_matches_original": true
+    },
+    "框架与伪代码.pdf": {
+      "pages": 3,
+      "text_sha256": "c484a925e422864c7ebba7ec9aeb5911488a571de32a5a5eaffe6c6904a06829",
+      "render_matches_original": true
+    },
+    "正式实验报告.pdf": {
+      "pages": 7,
+      "text_sha256": "e60a9f69153b477b2e9efaf2712e4afd8adbaf22e5cc948db770547f063645cb",
+      "render_matches_original": true
+    }
+  },
+  "panels": {
+    "blind": {
+      "methods": 11,
+      "cases": 288,
+      "method_cases": 3168,
+      "archived_schedules": 7776,
+      "order_completions_checked": 343200
+    },
+    "transfer": {
+      "methods": 11,
+      "cases": 48,
+      "method_cases": 528,
+      "archived_schedules": 1296,
+      "order_completions_checked": 46800
+    }
+  }
+}

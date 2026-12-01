@@ -1,0 +1,21 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "RH-ALNS",
+  "solver": "b185feaa122d9a6b7d0254318e063f37fba49726c60a24b2ddeea390eb7a889d",
+  "frozen_configuration": "dc4479ec0fb9feb3c7bce6a18a9194c4aa3e3a7c6c2087e410670c73421eea5c",
+  "descriptor": {
+    "method": "RH-ALNS",
+    "unit": true,
+    "parameters": {
+      "alns_iterations": 20,
+      "alns_moves": 2
+    },
+    "seed": 631
+  },
+  "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+  "online_seeds": [
+    457,
+    631,
+    829
+  ]
+}

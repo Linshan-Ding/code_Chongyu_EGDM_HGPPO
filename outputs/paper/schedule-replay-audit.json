@@ -1,0 +1,100 @@
+{
+  "original_release_files": 55,
+  "evidence_sha256": "1589b603a78f253ce61a7fe738dd3217ec11b9e433e25fd36248f35032c0fd7f",
+  "byte_identical_rebuilt_files": 49,
+  "pdfs": {
+    "training-curves.pdf": {
+      "pages": 4,
+      "text_sha256": "f1fb0303f77b3d3d3ec9c439462c1b3be31379d421226586b02982a05c55d3cc",
+      "render_matches_original": true
+    },
+    "框架与伪代码.pdf": {
+      "pages": 3,
+      "text_sha256": "c484a925e422864c7ebba7ec9aeb5911488a571de32a5a5eaffe6c6904a06829",
+      "render_matches_original": true
+    },
+    "正式实验报告.pdf": {
+      "pages": 7,
+      "text_sha256": "e60a9f69153b477b2e9efaf2712e4afd8adbaf22e5cc948db770547f063645cb",
+      "render_matches_original": true
+    }
+  },
+  "panels": {
+    "blind": {
+      "methods": 11,
+      "cases": 288,
+      "method_cases": 3168,
+      "archived_schedules": 7776,
+      "order_completions_checked": 343200,
+      "replayed_schedules": 7776
+    },
+    "transfer": {
+      "methods": 11,
+      "cases": 48,
+      "method_cases": 528,
+      "archived_schedules": 1296,
+      "order_completions_checked": 46800,
+      "replayed_schedules": 1296
+    }
+  },
+  "current_code": {
+    "registration_matches_original": true,
+    "recompiled_rounds": 105,
+    "reselected_methods": 11,
+    "case": "ft-blind-000-S-D1-65-50",
+    "deployment_replays": {
+      "always/0": {
+        "trace": "02b9b31f336eedc57050f62ff60e2bd860b61b8af2f7c71657ffe726818c38eb",
+        "events": 173
+      },
+      "adaptive/0": {
+        "trace": "ddceda6ec31e296d5ba4f26cd0e3fd8dbbed66c095044e39888f660d01df1bad",
+        "events": 175
+      },
+      "random-workflow/0": {
+        "trace": "ddceda6ec31e296d5ba4f26cd0e3fd8dbbed66c095044e39888f660d01df1bad",
+        "events": 175
+      },
+      "fixed-pooled/0": {
+        "trace": "107103514590d800507499d892610f9b4e25865dced78bb40ad10bfbbaa89743",
+        "events": 174
+      },
+      "eoh/0": {
+        "trace": "9543b8df070291d6cdb511e0c2c8784662ae93482f4f5fcbe489f78361897b45",
+        "events": 173
+      },
+      "evodr/0": {
+        "trace": "3ac7895282a3521fff8092d34424eaa15707a339f764fe80bc80df78cd7b1804",
+        "events": 170
+      },
+      "Graph-Residual/101": {
+        "trace": "d839ff4342e7b51a948fc75b1648e890fb8897b912b99d339e63fc166b059783",
+        "events": 169
+      },
+      "Periodic-ATC/0": {
+        "trace": "2bf3f2ab2dfdec66de20841398742804f1270353e3f1d911a09495b1d6c29f79",
+        "events": 186
+      },
+      "Urgent-ATC/0": {
+        "trace": "472ef8b5b1023c39c1daa93b8c65398c7eeecd48969b8234e38777b58df45cd4",
+        "events": 174
+      },
+      "RH-MILP/0": {
+        "trace": "7e14e8b33525f25399e86f16f52c3af41f14e77cee3800a2f66f00e07bc96d3d",
+        "events": 192
+      },
+      "RH-ALNS/457": {
+        "trace": "dd4bcc87481508cdcddb47ec8662904b2cf20d1f0c11a4beb3f311d12c72f8bb",
+        "events": 218
+      },
+      "RH-ALNS/631": {
+        "trace": "dd4bcc87481508cdcddb47ec8662904b2cf20d1f0c11a4beb3f311d12c72f8bb",
+        "events": 218
+      },
+      "RH-ALNS/829": {
+        "trace": "dd4bcc87481508cdcddb47ec8662904b2cf20d1f0c11a4beb3f311d12c72f8bb",
+        "events": 218
+      }
+    }
+  }
+}

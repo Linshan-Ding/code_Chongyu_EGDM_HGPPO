@@ -1,0 +1,30 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "eoh",
+  "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+  "frozen_configuration": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+  "descriptor": {
+    "evolved": {
+      "generators": [
+        "short_forecast",
+        "forecast",
+        "weighted_forecast",
+        "visible",
+        "urgent",
+        "neighbors"
+      ],
+      "width": 8,
+      "pairs": true,
+      "margin": 0.012,
+      "gate": "1",
+      "layout": "z",
+      "dispatch": "atc"
+    },
+    "unit": true,
+    "seed": 0
+  },
+  "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+  "online_seeds": [
+    0
+  ]
+}

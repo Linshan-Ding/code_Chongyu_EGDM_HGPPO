@@ -1,0 +1,17 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "Graph-Residual",
+  "solver": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+  "frozen_configuration": "72c7df36fd38b959fbf5c462c86ad392ba9aa1e5ef469a702ef6bcee0ace2129",
+  "descriptor": {
+    "method": "Graph-Residual",
+    "seed": 101,
+    "unit": true,
+    "checkpoint": "graph/101/epoch-030.pt",
+    "sha256": "f75047749eb8e91f181f45aa19f723de1186e1f2f954950a570870518a798ce9"
+  },
+  "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+  "online_seeds": [
+    101
+  ]
+}

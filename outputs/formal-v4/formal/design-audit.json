@@ -1,0 +1,22 @@
+{
+  "study": "formal-tardiness-20261126-v1-formal",
+  "completed_rounds": 540,
+  "independent_chains": 18,
+  "paired_development_panels": 90,
+  "reviewed_unique_replies": 1343,
+  "common_cold_program": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+  "logical_inner_calls": 1343,
+  "registered_logical_call_limit": 1620,
+  "largest_observed_round": {
+    "calls": 3,
+    "output_tokens": 17800,
+    "candidate_episodes": 64,
+    "promotion_episodes": 6
+  },
+  "registered_round_limits": {
+    "calls": 3,
+    "output_tokens": 17800,
+    "candidate_episodes": 64,
+    "promotion_episodes": 6
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "adaptive",
+  "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+  "frozen_configuration": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+  "descriptor": {
+    "evolved": {
+      "generators": [
+        "forecast",
+        "visible",
+        "urgent",
+        "neighbors"
+      ],
+      "width": 2,
+      "pairs": true,
+      "margin": 0.05,
+      "gate": "1",
+      "layout": "z",
+      "dispatch": "atc",
+      "projection": {
+        "arrivals": 0,
+        "starts": 8,
+        "buffer": 0.25
+      }
+    },
+    "unit": true,
+    "seed": 0
+  },
+  "freeze": "9d50b32a2a5dfff2b6567c500a31b6185fbf5d123191bb06ba7a6a790d888b25",
+  "online_seeds": [
+    0
+  ]
+}

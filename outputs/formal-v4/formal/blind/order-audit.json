@@ -1,0 +1,20 @@
+{
+  "method_cases": 3168,
+  "cases": 288,
+  "deployment_schedules": 3744,
+  "order_completions_checked": 343200,
+  "methods": 11,
+  "case_best": {
+    "always": 47,
+    "adaptive": 36,
+    "random-workflow": 77,
+    "fixed-pooled": 61,
+    "eoh": 19,
+    "evodr": 16,
+    "Graph-Residual": 15,
+    "Periodic-ATC": 2,
+    "Urgent-ATC": 28,
+    "RH-MILP": 1,
+    "RH-ALNS": 0
+  }
+}

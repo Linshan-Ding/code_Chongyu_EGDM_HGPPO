@@ -1,0 +1,165 @@
+{
+  "always": {
+    "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+    "selection_minutes": 232.71722392759767,
+    "incumbent_changes": 17,
+    "origins": [
+      {
+        "design_seed": 211,
+        "generation": 4,
+        "operator": "crossover",
+        "parents": [
+          "327851aa8cbdce1dc71e09ca510b1337c0b9461bf90df4317704f2f02604a008",
+          "28749714f4ec3998c57336a66556f89e9e1a51f5d887e26533bbc12d2e3add91"
+        ],
+        "solver": "8a7bbfae343eaf6ccc6e48d5fb0505363fd28185a3fbe57c748a821a65531ae2",
+        "round_record": "variants/always/seed-211/r04/round.json",
+        "record_hash": "063fdf888088b8c05fd458946536d33b642441bb56e87a534f1dd03d1655831a",
+        "generator_requests": [
+          {
+            "role": "design",
+            "request_hash": "7212a0cefd72900b755cb1ca7f7176165f7e3850550b21bf149244c995074634",
+            "source": "official-deepseek"
+          }
+        ]
+      }
+    ]
+  },
+  "adaptive": {
+    "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+    "selection_minutes": 233.40379506754317,
+    "incumbent_changes": 13,
+    "origins": [
+      {
+        "design_seed": 101,
+        "generation": 29,
+        "operator": "structure",
+        "parents": [
+          "195c91eed26be582095f449a784cca00b6ac10959beba216a67c383ca30d7b98"
+        ],
+        "solver": "2fc7c0e68a92835ebafc8429a41fd56b11cb23b532a558ba3a9d69dc2d7dd399",
+        "round_record": "variants/adaptive/seed-101/r29/round.json",
+        "record_hash": "fba0620ab271d0b25da910ad1438c29b1059db6f7463e9d0c87e8abb036a3c84",
+        "generator_requests": [
+          {
+            "role": "design",
+            "request_hash": "1ffb3d2ed10fe8d9f5bc7ae0e10e79da9b81431449f515bffe09d5b65153a2f1",
+            "source": "official-deepseek"
+          }
+        ]
+      }
+    ]
+  },
+  "random-workflow": {
+    "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+    "selection_minutes": 233.25787834915855,
+    "incumbent_changes": 17,
+    "origins": [
+      {
+        "design_seed": 307,
+        "generation": 24,
+        "operator": "crossover",
+        "parents": [
+          "09f71f8b73325b3e2ce269db23dc5a5012a9e48252029b206e741acd2fec3685",
+          "bcc886db27b53212560742d1bf6d55f87a414767fbc9a93c0989b907cbd57c8e"
+        ],
+        "solver": "9bdb1287d452b4e45b1ab9f324a5c7cca912b0481716ac2e998f11293c1aca28",
+        "round_record": "variants/random-workflow/seed-307/r24/round.json",
+        "record_hash": "aff1d40a1f887c6d61ea3a80791ac9e115c84199d785b505b4dd4c8fdc4edc04",
+        "generator_requests": [
+          {
+            "role": "design",
+            "request_hash": "d3ce8a84090cda5b0a180da728c544db121d018812f8153de5a6389e83ea9e1f",
+            "source": "official-deepseek"
+          }
+        ]
+      }
+    ]
+  },
+  "fixed-pooled": {
+    "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+    "selection_minutes": 233.00153816203758,
+    "incumbent_changes": 20,
+    "origins": [
+      {
+        "design_seed": 307,
+        "generation": 25,
+        "operator": "crossover",
+        "parents": [
+          "8ccccc0e1721461d21087be2fef3ca9e571f6ac2f1e31928af6d09404db5efd3",
+          "aaa1a092aecaa57d9f447bcc25fa215ba0e95654fdf5c2eb7476fe35a1d7c74e"
+        ],
+        "solver": "b572bd381fada064744c1a3bb66069e89197913a28f02f180dea0b7c06d7a671",
+        "round_record": "variants/fixed-pooled/seed-307/r25/round.json",
+        "record_hash": "c6cc036555f0aea89451e479f7b1a938de035358c9923360b5b82220a4992254",
+        "generator_requests": [
+          {
+            "role": "design",
+            "request_hash": "0f7a6b76d4d89370f332b19b266b5cf9515ed8a9b0c4a81770dad9fbaf365910",
+            "source": "official-deepseek"
+          },
+          {
+            "role": "repair",
+            "request_hash": "1ad73c124a919bf048c1ea938266d21c143a606132e7995d411921746c3f3c95",
+            "source": "official-deepseek"
+          }
+        ]
+      }
+    ]
+  },
+  "eoh": {
+    "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+    "selection_minutes": 236.6283060038123,
+    "incumbent_changes": 34,
+    "origins": [
+      {
+        "design_seed": 101,
+        "generation": 29,
+        "operator": "parameters",
+        "parents": [
+          "9089d08a4a05872de19b411dbc5baf49e476130488d12ce0c5c3e0760dd91eb2"
+        ],
+        "solver": "89ff4085ac5be3f73a25de9c0360348d4b79ae12f148ac3fcd17081080e88d16",
+        "round_record": "variants/eoh/seed-101/r29/round.json",
+        "record_hash": "8055800ddb48f9c1de37bbae6301f288581ef8342613e4e7cad54952a6564fe9",
+        "generator_requests": [
+          {
+            "role": "design",
+            "request_hash": "2cec4fc932972c25d17322bc9075e90bdec1c0be902da16cf68143978baba6d9",
+            "source": "official-deepseek"
+          },
+          {
+            "role": "repair",
+            "request_hash": "4d32be0e0d78e09c2a480ba8fc840cf4819ca646768ef78679af6e149ef40514",
+            "source": "official-deepseek"
+          }
+        ]
+      }
+    ]
+  },
+  "evodr": {
+    "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+    "selection_minutes": 238.86568047069423,
+    "incumbent_changes": 15,
+    "origins": [
+      {
+        "design_seed": 307,
+        "generation": 28,
+        "operator": "explore",
+        "parents": [
+          "8cd84b9175b53a5fde1b0ca53b583488bc543a6aa1266f0a8e21056c7919b933"
+        ],
+        "solver": "ea37f479f5f798a8d3df39135a7bc5a751aa34924d852cc756de70faa52b97bb",
+        "round_record": "variants/evodr/seed-307/r28/round.json",
+        "record_hash": "3fcc680bdadfbc55db015830be0d18ef05ca2028877dc72dd144c3c8e28c648e",
+        "generator_requests": [
+          {
+            "role": "design",
+            "request_hash": "6a9038918957032fe7e086abed0093a9fd0d723e7dd808f6878855b8d2264185",
+            "source": "official-deepseek"
+          }
+        ]
+      }
+    ]
+  }
+}
