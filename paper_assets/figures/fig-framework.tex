@@ -1,0 +1,41 @@
+% Fig. 1 of the manuscript: framework of paired-confirmation evolution (PCE). Two columns, 181 mm.
+% v1 topology: nodes on the grid and main arrows.  v2 information: edge labels, feedback lanes, group frames.
+% v3 expression: two icons (learning component, physical system), output node, label clearance.
+\documentclass[border=1pt]{standalone}
+\input{scifig-preamble}
+\setlength{\colw}{30mm}
+\setlength{\rowh}{26mm}
+\tikzset{block/.append style={text width=18mm}}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  % row 0: one design round, left to right
+  \node[data]     (pop)  at (0,0)       {Population $\Pi$,\\incumbent\\$P^\star$};
+  \node[block]    (llm)  at (\colw,0)   {\tikz[baseline=-0.6ex]\pic{policy};\\LLM calls:\\diagnosis,\\design, repair};
+  \node[keyblock] (kids) at (2\colw,0)  {Conditional\\children\\$P^{\mathrm{u}}$, $P^{\mathrm{c}}$};
+  \node[block]    (disc) at (3\colw,0)  {Discovery\\on short\\cases};
+  \node[keyblock] (conf) at (4\colw,0)  {Paired\\confirmation\\vs.\ $P^\star$ and $P^{\mathrm{u}}$};
+  \node[block]    (prom) at (5\colw,0)  {Promotion\\on full-size\\cases};
+  \draw[main] (pop) -- node[lbl, above=2pt, pos=0.62] {$P^\star$} (llm);
+  \draw[main] (llm) -- node[lbl, above=2pt] {$e$, $c_e$} (kids);
+  \foreach \a/\b in {kids/disc, disc/conf, conf/prom} \draw[main] (\a) -- (\b);
+  \draw[feedback] (prom.north) -- ++(0,\lane) -| node[lbl, pos=0.25] {new incumbent $P^\star$ and population $\Pi$} (pop.north);
+  % row 1: freeze and online use, left to right
+  \node[data]     (arch) at (0,-\rowh)       {Archive of\\admitted\\programs};
+  \node[block]    (sel)  at (\colw,-\rowh)   {Selection\\panel};
+  \node[keyblock] (prog) at (2\colw,-\rowh)  {Frozen\\scheduling\\program $P$};
+  \node[block, wide] (sys) at (3.8\colw,-\rowh) {\tikz[baseline=-0.6ex]\pic{machine};\\Reconfigurable\\human--robot assembly};
+  \node[data]     (out)  at (5\colw,-\rowh)  {Realized\\schedule,\\tardiness $\bar{T}$};
+  \node[op]       (act)  at ($(prog.east)!0.5!(sys.west)$) {$\alpha_t$};
+  \draw[main] (pop) -- node[lbl, right=1pt] {all rounds and runs} (arch);
+  \foreach \a/\b in {arch/sel, sel/prog, prog/act, act/sys, sys/out} \draw[main] (\a) -- (\b);
+  \draw[feedback] (sys.south) -- ++(0,-\lane) -| node[lbl, pos=0.25] {event at time $t$, state $s_t$} (prog.south);
+  % group frames with tabs on corners that no line crosses
+  \begin{scope}[on background layer]
+    \node[group, fit=(pop)(prom)] (design) {};
+    \node[group, fit=(arch)(sys)(out)(prom.east |- sys)] (deploy) {};
+  \end{scope}
+  \node[grouptab, anchor=east] at ([xshift=-2mm]design.south east) {Offline design: one round};
+  \node[grouptab] at ([xshift=2mm]deploy.south west) {Freeze and online deployment};
+\end{tikzpicture}
+\end{document}

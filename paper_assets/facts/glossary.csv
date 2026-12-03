@@ -1,0 +1,12 @@
+code_term,paper_term,abstract
+fixed-pooled,PCE,yes
+paired-program,PCE program representation,yes
+random-workflow,random workflow edits,no
+preregistered-pooled,default workflow,no
+idea-program,idea and program pair,no
+edge-priority,edge priority expression,no
+deepseek-flash,DeepSeek-V4.1-Flash,no
+recent-best,most recent other member,no
+search-curves,diagnostic tardiness,no
+blind-pairwise,Holm-adjusted p,no
+mechanism-candidates,unconditional twin,no

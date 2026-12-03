@@ -1,0 +1,31 @@
+% Fig. 2 of the manuscript: the deployed PCE program at one decision event. Two columns, 181 mm.
+% The leaf texts come from deployed-program.tex, written by make_tables.py from the frozen program.
+% v1 topology: nodes on the grid and main arrows.  v2 information: branch labels, next-event lane, margin note.
+% v3 expression: clock icon on the event, label clearance.
+\documentclass[border=1pt]{standalone}
+\input{scifig-preamble}
+\input{deployed-program}
+\usepackage{amsmath}
+\tikzset{block/.append style={text width=18mm},
+         leaf/.style={block, text width=38mm, align=left, minimum height=15mm}}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  \node[data, text width=13mm] (ev)    at (0,0)        {\tikz[baseline=-0.6ex]\pic{clock};\\Event at $t$,\\state $s_t$};
+  \node[keyblock]              (sw)    at (27mm,0)     {Switch\\\DPSwitch};
+  \node[leaf]                  (then)  at (60mm,10mm)  {\DPThen};
+  \node[leaf]                  (else)  at (60mm,-10mm) {\DPElse};
+  \node[block]                 (gen)   at (93mm,0)     {Generate\\candidate\\layouts};
+  \node[block]                 (price) at (120mm,0)    {Price layouts\\by backlog\\projection};
+  \node[block]                 (disp)  at (147mm,0)    {Dispatch by\\ATC with\\trial starts};
+  \node[op]                    (act)   at (166mm,0)    {$\alpha_t$};
+  \draw[main] (ev) -- node[lbl, above=2pt] {$\boldsymbol{\omega}$} (sw);
+  \draw[main] (sw.north) |- node[lbl, pos=0.75] {$>0$} (then.west);
+  \draw[main] (sw.south) |- node[lbl, pos=0.75] {$\le 0$} (else.west);
+  \draw[main] (then.east) -| (gen.north);
+  \draw[main] (else.east) -| (gen.south);
+  \foreach \a/\b in {gen/price, price/disp, disp/act} \draw[main] (\a) -- (\b);
+  \node[note, align=center] at (120mm,-11mm) {anchor layout kept unless\\the price gain exceeds the margin};
+  \draw[feedback] (act.south) -- (act.south |- 0,-23.5mm) -| node[lbl, pos=0.25] {next event: arrival or operation completion} (ev.south);
+\end{tikzpicture}
+\end{document}
