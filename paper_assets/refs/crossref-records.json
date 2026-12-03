@@ -1,0 +1,1616 @@
+{
+ "source": "api.crossref.org, queried 2026-12-03",
+ "batch1": {
+  "funsearch": {
+   "doi": "10.1038/s41586-023-06924-6",
+   "type": "journal-article",
+   "title": "Mathematical discoveries from program search with large language models",
+   "venue": "Nature",
+   "year": 2023,
+   "volume": "625",
+   "issue": "7995",
+   "page": "468-475",
+   "article": null,
+   "authors": [
+    "Romera-Paredes, Bernardino",
+    "Barekatain, Mohammadamin",
+    "Novikov, Alexander",
+    "Balog, Matej",
+    "Kumar, M. Pawan",
+    "Dupont, Emilien",
+    "Ruiz, Francisco J. R.",
+    "Ellenberg, Jordan S.",
+    "Wang, Pengming",
+    "Fawzi, Omar",
+    "Kohli, Pushmeet",
+    "Fawzi, Alhussein"
+   ],
+   "publisher": "Springer Science and Business Media LLC"
+  },
+  "branke2016review": {
+   "doi": "10.1109/tevc.2015.2429314",
+   "type": "journal-article",
+   "title": "Automated Design of Production Scheduling Heuristics: A Review",
+   "venue": "IEEE Transactions on Evolutionary Computation",
+   "year": 2016,
+   "volume": "20",
+   "issue": "1",
+   "page": "110-124",
+   "article": null,
+   "authors": [
+    "Branke, Jurgen",
+    "Nguyen, Su",
+    "Pickardt, Christoph W.",
+    "Zhang, Mengjie"
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "nguyen2017gpsurvey": {
+   "doi": "10.1007/s40747-017-0036-x",
+   "type": "journal-article",
+   "title": "Genetic programming for production scheduling: a survey with a unified framework",
+   "venue": "Complex &amp; Intelligent Systems",
+   "year": 2017,
+   "volume": "3",
+   "issue": "1",
+   "page": "41-66",
+   "article": null,
+   "authors": [
+    "Nguyen, Su",
+    "Mei, Yi",
+    "Zhang, Mengjie"
+   ],
+   "publisher": "Springer Science and Business Media LLC"
+  },
+  "zhang2021featsel": {
+   "doi": "10.1109/tcyb.2020.3024849",
+   "type": "journal-article",
+   "title": "Evolving Scheduling Heuristics via Genetic Programming With Feature Selection in Dynamic Flexible Job-Shop Scheduling",
+   "venue": "IEEE Transactions on Cybernetics",
+   "year": 2021,
+   "volume": "51",
+   "issue": "4",
+   "page": "1797-1811",
+   "article": null,
+   "authors": [
+    "Zhang, Fangfang",
+    "Mei, Yi",
+    "Nguyen, Su",
+    "Zhang, Mengjie"
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "jin2005uncertain": {
+   "doi": "10.1109/tevc.2005.846356",
+   "type": "journal-article",
+   "title": "Evolutionary Optimization in Uncertain Environments—A Survey",
+   "venue": "IEEE Transactions on Evolutionary Computation",
+   "year": 2005,
+   "volume": "9",
+   "issue": "3",
+   "page": "303-317",
+   "article": null,
+   "authors": [
+    "Jin, Y.",
+    "Branke, J."
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "irace2016": {
+   "doi": "10.1016/j.orp.2016.09.002",
+   "type": "journal-article",
+   "title": "The irace package: Iterated racing for automatic algorithm configuration",
+   "venue": "Operations Research Perspectives",
+   "year": 2016,
+   "volume": "3",
+   "issue": null,
+   "page": "43-58",
+   "article": null,
+   "authors": [
+    "López-Ibáñez, Manuel",
+    "Dubois-Lacoste, Jérémie",
+    "Pérez Cáceres, Leslie",
+    "Birattari, Mauro",
+    "Stützle, Thomas"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "koren1999rms": {
+   "doi": "10.1016/s0007-8506(07)63232-6",
+   "type": "journal-article",
+   "title": "Reconfigurable Manufacturing Systems",
+   "venue": "CIRP Annals",
+   "year": 1999,
+   "volume": "48",
+   "issue": "2",
+   "page": "527-540",
+   "article": null,
+   "authors": [
+    "Koren, Y.",
+    "Heisel, U.",
+    "Jovane, F.",
+    "Moriwaki, T.",
+    "Pritschow, G.",
+    "Ulsoy, G.",
+    "Van Brussel, H."
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "koren2018rms": {
+   "doi": "10.1007/s11465-018-0483-0",
+   "type": "journal-article",
+   "title": "Reconfigurable manufacturing systems: Principles, design, and future trends",
+   "venue": "Frontiers of Mechanical Engineering",
+   "year": 2017,
+   "volume": "13",
+   "issue": "2",
+   "page": "121-136",
+   "article": null,
+   "authors": [
+    "Koren, Yoram",
+    "Gu, Xi",
+    "Guo, Weihong"
+   ],
+   "publisher": "Springer Science and Business Media LLC"
+  },
+  "wang2019symbiotic": {
+   "doi": "10.1016/j.cirp.2019.05.002",
+   "type": "journal-article",
+   "title": "Symbiotic human-robot collaborative assembly",
+   "venue": "CIRP Annals",
+   "year": 2019,
+   "volume": "68",
+   "issue": "2",
+   "page": "701-726",
+   "article": null,
+   "authors": [
+    "Wang, L.",
+    "Gao, R.",
+    "Váncza, J.",
+    "Krüger, J.",
+    "Wang, X.V.",
+    "Makris, S.",
+    "Chryssolouris, G."
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "villani2018survey": {
+   "doi": "10.1016/j.mechatronics.2018.02.009",
+   "type": "journal-article",
+   "title": "Survey on human–robot collaboration in industrial settings: Safety, intuitive interfaces and applications",
+   "venue": "Mechatronics",
+   "year": 2018,
+   "volume": "55",
+   "issue": null,
+   "page": "248-266",
+   "article": null,
+   "authors": [
+    "Villani, Valeria",
+    "Pini, Fabio",
+    "Leali, Francesco",
+    "Secchi, Cristian"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "tsarouchi2016review": {
+   "doi": "10.1080/0951192x.2015.1130251",
+   "type": "journal-article",
+   "title": "Human\n                    <b>–</b>\n                    robot interaction review and challenges on task planning and programming",
+   "venue": "International Journal of Computer Integrated Manufacturing",
+   "year": 2016,
+   "volume": "29",
+   "issue": "8",
+   "page": "916-931",
+   "article": null,
+   "authors": [
+    "Tsarouchi, Panagiota",
+    "Makris, Sotiris",
+    "Chryssolouris, George"
+   ],
+   "publisher": "Informa UK Limited"
+  },
+  "ouelhadj2009survey": {
+   "doi": "10.1007/s10951-008-0090-8",
+   "type": "journal-article",
+   "title": "A survey of dynamic scheduling in manufacturing systems",
+   "venue": "Journal of Scheduling",
+   "year": 2008,
+   "volume": "12",
+   "issue": "4",
+   "page": "417-431",
+   "article": null,
+   "authors": [
+    "Ouelhadj, Djamila",
+    "Petrovic, Sanja"
+   ],
+   "publisher": "Springer Science and Business Media LLC"
+  },
+  "vepsalainen1987atc": {
+   "doi": "10.1287/mnsc.33.8.1035",
+   "type": "journal-article",
+   "title": "Priority Rules for Job Shops with Weighted Tardiness Costs",
+   "venue": "Management Science",
+   "year": 1987,
+   "volume": "33",
+   "issue": "8",
+   "page": "1035-1047",
+   "article": null,
+   "authors": [
+    "Vepsalainen, Ari P. J.",
+    "Morton, Thomas E."
+   ],
+   "publisher": "Institute for Operations Research and the Management Sciences (INFORMS)"
+  },
+  "ropke2006alns": {
+   "doi": "10.1287/trsc.1050.0135",
+   "type": "journal-article",
+   "title": "An Adaptive Large Neighborhood Search Heuristic for the Pickup and Delivery Problem with Time Windows",
+   "venue": "Transportation Science",
+   "year": 2006,
+   "volume": "40",
+   "issue": "4",
+   "page": "455-472",
+   "article": null,
+   "authors": [
+    "Ropke, Stefan",
+    "Pisinger, David"
+   ],
+   "publisher": "Institute for Operations Research and the Management Sciences (INFORMS)"
+  },
+  "huangfu2018highs": {
+   "doi": "10.1007/s12532-017-0130-5",
+   "type": "journal-article",
+   "title": "Parallelizing the dual revised simplex method",
+   "venue": "Mathematical Programming Computation",
+   "year": 2017,
+   "volume": "10",
+   "issue": "1",
+   "page": "119-142",
+   "article": null,
+   "authors": [
+    "Huangfu, Q.",
+    "Hall, J. A. J."
+   ],
+   "publisher": "Springer Science and Business Media LLC"
+  },
+  "song2023fjsp": {
+   "doi": "10.1109/tii.2022.3189725",
+   "type": "journal-article",
+   "title": "Flexible Job-Shop Scheduling via Graph Neural Network and Deep Reinforcement Learning",
+   "venue": "IEEE Transactions on Industrial Informatics",
+   "year": 2023,
+   "volume": "19",
+   "issue": "2",
+   "page": "1600-1610",
+   "article": null,
+   "authors": [
+    "Song, Wen",
+    "Chen, Xinyang",
+    "Li, Qiqiang",
+    "Cao, Zhiguang"
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "luo2020dfjsp": {
+   "doi": "10.1016/j.asoc.2020.106208",
+   "type": "journal-article",
+   "title": "Dynamic scheduling for flexible job shop with new job insertions by deep reinforcement learning",
+   "venue": "Applied Soft Computing",
+   "year": 2020,
+   "volume": "91",
+   "issue": null,
+   "page": "106208",
+   "article": "106208",
+   "authors": [
+    "Luo, Shu"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "bengio2021tour": {
+   "doi": "10.1016/j.ejor.2020.07.063",
+   "type": "journal-article",
+   "title": "Machine learning for combinatorial optimization: A methodological tour d’horizon",
+   "venue": "European Journal of Operational Research",
+   "year": 2021,
+   "volume": "290",
+   "issue": "2",
+   "page": "405-421",
+   "article": null,
+   "authors": [
+    "Bengio, Yoshua",
+    "Lodi, Andrea",
+    "Prouvost, Antoine"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "holm1979": [
+   {
+    "doi": "10.2307/2532027",
+    "type": "journal-article",
+    "title": "Correction: An Improved Sequentially Rejective Bonferroni Test Procedure",
+    "venue": "Biometrics",
+    "year": 1987,
+    "volume": "43",
+    "issue": "3",
+    "page": "737",
+    "article": null,
+    "authors": [],
+    "publisher": "JSTOR"
+   },
+   {
+    "doi": "10.2307/2531823",
+    "type": "journal-article",
+    "title": "An Improved Sequentially Rejective Bonferroni Test Procedure",
+    "venue": "Biometrics",
+    "year": 1987,
+    "volume": "43",
+    "issue": "2",
+    "page": "417",
+    "article": null,
+    "authors": [
+     "Holland, Burt S.",
+     "Copenhaver, Margaret DiPonzio"
+    ],
+    "publisher": "JSTOR"
+   },
+   {
+    "doi": "10.1093/biomet/77.3.663",
+    "type": "journal-article",
+    "title": "A sequentially rejective test procedure based on a modified Bonferroni inequality",
+    "venue": "Biometrika",
+    "year": 1990,
+    "volume": "77",
+    "issue": "3",
+    "page": "663-665",
+    "article": null,
+    "authors": [
+     "ROM, DROR M."
+    ],
+    "publisher": "Oxford University Press (OUP)"
+   }
+  ],
+  "burke2013hh": {
+   "doi": "10.1057/jors.2013.71",
+   "type": "journal-article",
+   "title": "Hyper-heuristics: a survey of the state of the art",
+   "venue": "Journal of the Operational Research Society",
+   "year": 2013,
+   "volume": "64",
+   "issue": "12",
+   "page": "1695-1724",
+   "article": null,
+   "authors": [
+    "Burke, Edmund K",
+    "Gendreau, Michel",
+    "Hyde, Matthew",
+    "Kendall, Graham",
+    "Ochoa, Gabriela",
+    "Özcan, Ender",
+    "Qu, Rong"
+   ],
+   "publisher": "Informa UK Limited"
+  },
+  "wu2025ecllm": [
+   {
+    "doi": "10.1109/tevc.2024.3506731",
+    "type": "journal-article",
+    "title": "Evolutionary Computation in the Era of Large Language Model: Survey and Roadmap",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2025,
+    "volume": "29",
+    "issue": "2",
+    "page": "534-554",
+    "article": null,
+    "authors": [
+     "Wu, Xingyu",
+     "Wu, Sheng-Hao",
+     "Wu, Jibin",
+     "Feng, Liang",
+     "Tan, Kay Chen"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/tevc.2025.3606613",
+    "type": "journal-article",
+    "title": "Spike-Driven Lightweight Large Language Model With Evolutionary Computation",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2026,
+    "volume": "30",
+    "issue": "4",
+    "page": "1333-1346",
+    "article": null,
+    "authors": [
+     "Zhang, Malu",
+     "Wei, Wenjie",
+     "Zhou, Zijian",
+     "Liu, Wanlong",
+     "Zhang, Jie",
+     "Belatreche, Ammar",
+     "Yang, Yang"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/tevc.2026.3704808",
+    "type": "journal-article",
+    "title": "Guest Editorial: Evolutionary Computation Meets Large Language Models",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2026,
+    "volume": "30",
+    "issue": "4",
+    "page": "1330-1332",
+    "article": null,
+    "authors": [
+     "Jiang, Min",
+     "Feng, Liang",
+     "Zhang, Qingfu",
+     "Tan, Kay Chen"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   }
+  ],
+  "llamea2025": [
+   {
+    "doi": "10.1109/tevc.2024.3497793/mm1",
+    "type": "component",
+    "title": "LLaMEA: A Large Language Model Evolutionary Algorithm for Automatically Generating Metaheuristics_supp1-3497793.pdf",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Stein, Niki van"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1145/3712255.3734231",
+    "type": "proceedings-article",
+    "title": "LLaMEA: Automatically Generating Metaheuristics with Large Language Models",
+    "venue": "Proceedings of the Genetic and Evolutionary Computation Conference Companion",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": "81-82",
+    "article": null,
+    "authors": [
+     "van Stein, Niki",
+     "Bäck, Thomas"
+    ],
+    "publisher": "ACM"
+   },
+   {
+    "doi": "10.1109/tevc.2024.3497793",
+    "type": "journal-article",
+    "title": "LLaMEA: A Large Language Model Evolutionary Algorithm for Automatically Generating Metaheuristics",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2025,
+    "volume": "29",
+    "issue": "2",
+    "page": "331-345",
+    "article": null,
+    "authors": [
+     "Stein, Niki van",
+     "Bäck, Thomas"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   }
+  ],
+  "weckenborg2020": [
+   {
+    "doi": "10.1007/s40685-019-0101-y",
+    "type": "journal-article",
+    "title": "Balancing of assembly lines with collaborative robots",
+    "venue": "Business Research",
+    "year": 2019,
+    "volume": "13",
+    "issue": "1",
+    "page": "93-132",
+    "article": null,
+    "authors": [
+     "Weckenborg, Christian",
+     "Kieckhäfer, Karsten",
+     "Müller, Christoph",
+     "Grunewald, Martin",
+     "Spengler, Thomas S."
+    ],
+    "publisher": "Springer Science and Business Media LLC"
+   },
+   {
+    "doi": "10.1016/j.ifacol.2019.11.473",
+    "type": "journal-article",
+    "title": "Assembly Line Balancing with Collaborative Robots under consideration of Ergonomics: a cost-oriented approach",
+    "venue": "IFAC-PapersOnLine",
+    "year": 2019,
+    "volume": "52",
+    "issue": "13",
+    "page": "1860-1865",
+    "article": null,
+    "authors": [
+     "Weckenborg, Christian",
+     "Spengler, Thomas S."
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1016/j.jmsy.2022.02.005",
+    "type": "journal-article",
+    "title": "Harmonizing ergonomics and economics of assembly lines using collaborative robots and exoskeletons",
+    "venue": "Journal of Manufacturing Systems",
+    "year": 2022,
+    "volume": "62",
+    "issue": null,
+    "page": "681-702",
+    "article": null,
+    "authors": [
+     "Weckenborg, Christian",
+     "Thies, Christian",
+     "Spengler, Thomas S."
+    ],
+    "publisher": "Elsevier BV"
+   }
+  ],
+  "hildebrandt2015surrogate": [
+   {
+    "doi": "10.1162/evco_a_00133",
+    "type": "journal-article",
+    "title": "On Using Surrogates with Genetic Programming",
+    "venue": "Evolutionary Computation",
+    "year": 2015,
+    "volume": "23",
+    "issue": "3",
+    "page": "343-367",
+    "article": null,
+    "authors": [
+     "Hildebrandt, Torsten",
+     "Branke, Jürgen"
+    ],
+    "publisher": "MIT Press - Journals"
+   },
+   {
+    "doi": "10.1162/evco_a_00267",
+    "type": "journal-article",
+    "title": "Genetic Programming Hyper-Heuristics with Vehicle Collaboration for Uncertain Capacitated Arc Routing Problems",
+    "venue": "Evolutionary Computation",
+    "year": 2020,
+    "volume": "28",
+    "issue": "4",
+    "page": "563-593",
+    "article": null,
+    "authors": [
+     "MacLachlan, Jordan",
+     "Mei, Yi",
+     "Branke, Juergen",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "MIT Press"
+   },
+   {
+    "doi": "10.1007/978-1-4615-0911-0",
+    "type": "book",
+    "title": "Evolutionary Optimization in Dynamic Environments",
+    "venue": "Genetic Algorithms and Evolutionary Computation",
+    "year": 2002,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Branke, Jürgen"
+    ],
+    "publisher": "Springer US"
+   }
+  ],
+  "nguyen2017surrogate": [
+   {
+    "doi": "10.26686/wgtn.13151330.v1",
+    "type": "posted-content",
+    "title": "Surrogate-assisted Genetic Programming with Simplified Models for Automated Design of Dispatching Rules",
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Zhang, Mengjie"
+    ],
+    "publisher": "Victoria University of Wellington Library"
+   },
+   {
+    "doi": "10.26686/wgtn.13151330",
+    "type": "posted-content",
+    "title": "Surrogate-assisted Genetic Programming with Simplified Models for Automated Design of Dispatching Rules",
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Zhang, Mengjie"
+    ],
+    "publisher": "Victoria University of Wellington Library"
+   },
+   {
+    "doi": "10.1109/tcyb.2016.2562674",
+    "type": "journal-article",
+    "title": "Surrogate-Assisted Genetic Programming With Simplified Models for Automated Design of Dispatching Rules",
+    "venue": "IEEE Transactions on Cybernetics",
+    "year": 2017,
+    "volume": "47",
+    "issue": "9",
+    "page": "2951-2965",
+    "article": null,
+    "authors": [
+     "Nguyen, Su",
+     "Zhang, Mengjie",
+     "Tan, Kay Chen"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   }
+  ],
+  "rakshit2017noisy": [
+   {
+    "doi": "10.1016/j.swevo.2016.09.002",
+    "type": "journal-article",
+    "title": "Noisy evolutionary optimization algorithms – A comprehensive survey",
+    "venue": "Swarm and Evolutionary Computation",
+    "year": 2017,
+    "volume": "33",
+    "issue": null,
+    "page": "18-45",
+    "article": null,
+    "authors": [
+     "Rakshit, Pratyusha",
+     "Konar, Amit",
+     "Das, Swagatam"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1007/978-981-10-8642-7_3",
+    "type": "book-chapter",
+    "title": "Recent Advances in Evolutionary Optimization in Noisy Environment—A Comprehensive Survey",
+    "venue": "Cognitive Intelligence and Robotics",
+    "year": 2018,
+    "volume": null,
+    "issue": null,
+    "page": "89-169",
+    "article": null,
+    "authors": [
+     "Rakshit, Pratyusha",
+     "Konar, Amit"
+    ],
+    "publisher": "Springer Singapore"
+   },
+   {
+    "doi": "10.1109/cec.2005.1554892",
+    "type": "proceedings-article",
+    "title": "Improved Differential Evolution Algorithms for Handling Noisy Optimization Problems",
+    "venue": "2005 IEEE Congress on Evolutionary Computation",
+    "year": null,
+    "volume": "2",
+    "issue": null,
+    "page": "1691-1698",
+    "article": null,
+    "authors": [
+     "Das, S.",
+     "Konar, A.",
+     "Chakraborty, U.K."
+    ],
+    "publisher": "IEEE"
+   }
+  ],
+  "meyerson2024lmx": [
+   {
+    "doi": "10.1145/3694791",
+    "type": "journal-article",
+    "title": "Language Model Crossover: Variation through Few-Shot Prompting",
+    "venue": "ACM Transactions on Evolutionary Learning and Optimization",
+    "year": 2024,
+    "volume": "4",
+    "issue": "4",
+    "page": "1-40",
+    "article": null,
+    "authors": [
+     "Meyerson, Elliot",
+     "Nelson, Mark J.",
+     "Bradley, Herbie",
+     "Gaier, Adam",
+     "Moradi, Arash",
+     "Hoover, Amy K.",
+     "Lehman, Joel"
+    ],
+    "publisher": "Association for Computing Machinery (ACM)"
+   },
+   {
+    "doi": "10.1101/2025.07.27.25332255",
+    "type": "posted-content",
+    "title": "Evaluating Few-Shot Prompting for Spectrogram-Based Lung Sound Classification Using a Multimodal Language Model",
+    "venue": "",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Dietrich, Nicholas",
+     "Rzepka, Mark F."
+    ],
+    "publisher": "openRxiv"
+   },
+   {
+    "doi": "10.1002/9781394406432.ch6",
+    "type": "other",
+    "title": "Zero‐Shot to Few‐Shot Prompting",
+    "venue": "DATA SCIENCE FIRST",
+    "year": 2026,
+    "volume": null,
+    "issue": null,
+    "page": "143-166",
+    "article": null,
+    "authors": [],
+    "publisher": "Wiley"
+   }
+  ],
+  "sutton1999smdp": {
+   "doi": "10.1016/s0004-3702(99)00052-1",
+   "type": "journal-article",
+   "title": "Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning",
+   "venue": "Artificial Intelligence",
+   "year": 1999,
+   "volume": "112",
+   "issue": "1-2",
+   "page": "181-211",
+   "article": null,
+   "authors": [
+    "Sutton, Richard S.",
+    "Precup, Doina",
+    "Singh, Satinder"
+   ],
+   "publisher": "Elsevier BV"
+  }
+ },
+ "batch2": {
+  "llamea2025": {
+   "doi": "10.1109/tevc.2024.3497793",
+   "type": "journal-article",
+   "title": "LLaMEA: A Large Language Model Evolutionary Algorithm for Automatically Generating Metaheuristics",
+   "venue": "IEEE Transactions on Evolutionary Computation",
+   "year": 2025,
+   "volume": "29",
+   "issue": "2",
+   "page": "331-345",
+   "article": null,
+   "authors": [
+    "Stein, Niki van",
+    "Bäck, Thomas"
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "nguyen2017surrogate": {
+   "doi": "10.1109/tcyb.2016.2562674",
+   "type": "journal-article",
+   "title": "Surrogate-Assisted Genetic Programming With Simplified Models for Automated Design of Dispatching Rules",
+   "venue": "IEEE Transactions on Cybernetics",
+   "year": 2017,
+   "volume": "47",
+   "issue": "9",
+   "page": "2951-2965",
+   "article": null,
+   "authors": [
+    "Nguyen, Su",
+    "Zhang, Mengjie",
+    "Tan, Kay Chen"
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "zhang2023taskrel": [
+   {
+    "doi": "10.1109/tevc.2022.3199783",
+    "type": "journal-article",
+    "title": "Task Relatedness-Based Multitask Genetic Programming for Dynamic Flexible Job Shop Scheduling",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2023,
+    "volume": "27",
+    "issue": "6",
+    "page": "1705-1719",
+    "article": null,
+    "authors": [
+     "Zhang, Fangfang",
+     "Mei, Yi",
+     "Nguyen, Su",
+     "Tan, Kay Chen",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/tevc.2026.3734959",
+    "type": "journal-article",
+    "title": "TransGP: Task-Conditioned Transformer-Guided Genetic Programming for Multitask Dynamic Flexible Job Shop Scheduling",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2026,
+    "volume": null,
+    "issue": null,
+    "page": "1-1",
+    "article": null,
+    "authors": [
+     "Xu, Meng",
+     "Liu, Jiao",
+     "Yu, Hua",
+     "Ong, Yew Soon"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/tevc.2021.3065707",
+    "type": "journal-article",
+    "title": "Surrogate-Assisted Evolutionary Multitask Genetic Programming for Dynamic Flexible Job Shop Scheduling",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2021,
+    "volume": "25",
+    "issue": "4",
+    "page": "651-665",
+    "article": null,
+    "authors": [
+     "Zhang, Fangfang",
+     "Mei, Yi",
+     "Nguyen, Su",
+     "Zhang, Mengjie",
+     "Tan, Kay Chen"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   }
+  ],
+  "zhang2022mtgp": [
+   {
+    "doi": "10.1109/tcyb.2021.3065340",
+    "type": "journal-article",
+    "title": "Multitask Genetic Programming-Based Generative Hyperheuristics: A Case Study in Dynamic Scheduling",
+    "venue": "IEEE Transactions on Cybernetics",
+    "year": 2022,
+    "volume": "52",
+    "issue": "10",
+    "page": "10515-10528",
+    "article": null,
+    "authors": [
+     "Zhang, Fangfang",
+     "Mei, Yi",
+     "Nguyen, Su",
+     "Tan, Kay Chen",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1007/978-981-16-4859-5_14",
+    "type": "book-chapter",
+    "title": "Adaptive Multitask Genetic Programming for Dynamic Job Shop Scheduling",
+    "venue": "Machine Learning: Foundations, Methodologies, and Applications",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": "271-290",
+    "article": null,
+    "authors": [
+     "Zhang, Fangfang",
+     "Nguyen, Su",
+     "Mei, Yi",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "Springer Singapore"
+   },
+   {
+    "doi": "10.1145/3512290.3528730",
+    "type": "proceedings-article",
+    "title": "Graph-based linear genetic programming",
+    "venue": "Proceedings of the Genetic and Evolutionary Computation Conference",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": "955-963",
+    "article": null,
+    "authors": [
+     "Huang, Zhixing",
+     "Mei, Yi",
+     "Zhang, Fangfang",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "ACM"
+   }
+  ],
+  "evodr": [
+   {
+    "doi": "10.1109/tevc.2026.3751778",
+    "type": "journal-article",
+    "title": "EvoDR: Evolving Dispatching Rules via Large Language Model for Dynamic Flexible Assembly Flow Shop Scheduling",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2026,
+    "volume": null,
+    "issue": null,
+    "page": "1-1",
+    "article": null,
+    "authors": [
+     "Qiu, Junhao",
+     "Zhuang, Haoyang",
+     "Liu, Fei",
+     "Liu, Jianjun",
+     "Zhang, Qingfu"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/cec69861.2026.11727429",
+    "type": "proceedings-article",
+    "title": "Challenges in Evolving Dispatching Rules for Flexible Assembly Scheduling",
+    "venue": "2026 IEEE Congress on Evolutionary Computation (CEC)",
+    "year": 2026,
+    "volume": null,
+    "issue": null,
+    "page": "1-6",
+    "article": null,
+    "authors": [
+     "Micota, Flavia",
+     "Mafteiu-Scai, Roxana",
+     "Zaharie, Daniela"
+    ],
+    "publisher": "IEEE"
+   },
+   {
+    "doi": "10.1109/cec.2017.7969335",
+    "type": "proceedings-article",
+    "title": "Evolving dispatching rules for dynamic Job shop scheduling with uncertain processing times",
+    "venue": "2017 IEEE Congress on Evolutionary Computation (CEC)",
+    "year": 2017,
+    "volume": null,
+    "issue": null,
+    "page": "364-371",
+    "article": null,
+    "authors": [
+     "Karunakaran, Deepak",
+     "Yi Mei, ",
+     "Gang Chen, ",
+     "Mengjie Zhang, "
+    ],
+    "publisher": "IEEE"
+   }
+  ],
+  "llm_djsp": [
+   {
+    "doi": "10.1109/tfuzz.2025.3650586/mm1",
+    "type": "component",
+    "title": "Automatic programming via large language models with population self-evolution for dynamic fuzzy job shop scheduling problem_supp1-3650586.pdf",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Li, Xinyu"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/tfuzz.2025.3650586",
+    "type": "journal-article",
+    "title": "Automatic Programming via Large Language Models With Population Self-Evolution for Dynamic Fuzzy Job Shop Scheduling Problem",
+    "venue": "IEEE Transactions on Fuzzy Systems",
+    "year": 2026,
+    "volume": "34",
+    "issue": "3",
+    "page": "896-908",
+    "article": null,
+    "authors": [
+     "Huang, Jin",
+     "Liu, Qihao",
+     "Li, Xinyu",
+     "Gao, Liang",
+     "Teng, Yue"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.26686/wgtn.13150949.v1",
+    "type": "posted-content",
+    "title": "Automatic Design of Scheduling Policies for Dynamic Multi-objective Job Shop Scheduling via Cooperative Coevolution Genetic Programming",
+    "venue": "",
+    "year": 2020,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Nguyen, S",
+     "Zhang, Mengjie",
+     "Johnston, M",
+     "Tan, K Chen"
+    ],
+    "publisher": "Victoria University of Wellington Library"
+   }
+  ],
+  "hrc_sched1": [
+   {
+    "doi": "10.1016/j.jmsy.2023.11.010",
+    "type": "journal-article",
+    "title": "Multirobot collaborative task dynamic scheduling based on multiagent reinforcement learning with heuristic graph convolution considering robot service performance",
+    "venue": "Journal of Manufacturing Systems",
+    "year": 2024,
+    "volume": "72",
+    "issue": null,
+    "page": "122-141",
+    "article": null,
+    "authors": [
+     "Zhou, Jian",
+     "Zheng, Lianyu",
+     "Fan, Wei"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1016/j.jmsy.2022.05.006",
+    "type": "journal-article",
+    "title": "A graph-based reinforcement learning-enabled approach for adaptive human-robot collaborative assembly operations",
+    "venue": "Journal of Manufacturing Systems",
+    "year": 2022,
+    "volume": "63",
+    "issue": null,
+    "page": "491-503",
+    "article": null,
+    "authors": [
+     "Zhang, Rong",
+     "Lv, Jianhao",
+     "Li, Jie",
+     "Bao, Jinsong",
+     "Zheng, Pai",
+     "Peng, Tao"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1016/j.jmsy.2026.09.012",
+    "type": "journal-article",
+    "title": "Temporal task graph-based multi-agent reinforcement learning for efficient human-robot collaborative assembly planning",
+    "venue": "Journal of Manufacturing Systems",
+    "year": 2026,
+    "volume": "89",
+    "issue": null,
+    "page": "364-392",
+    "article": null,
+    "authors": [
+     "Gao, Jiaxu",
+     "Chen, Qi",
+     "Zhong, Yong",
+     "Li, Weihua",
+     "Wu, Kai"
+    ],
+    "publisher": "Elsevier BV"
+   }
+  ],
+  "hrc_sched2": [
+   {
+    "doi": "10.1016/j.rcim.2024.102942",
+    "type": "journal-article",
+    "title": "Safety-efficiency integrated assembly: The next-stage adaptive task allocation and planning framework for human–robot collaboration",
+    "venue": "Robotics and Computer-Integrated Manufacturing",
+    "year": 2025,
+    "volume": "94",
+    "issue": null,
+    "page": "102942",
+    "article": "102942",
+    "authors": [
+     "Zhao, Ruihan",
+     "Tao, Sichen",
+     "Li, Pengzhong"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1016/j.rcim.2023.102620",
+    "type": "journal-article",
+    "title": "Fast scheduling of human-robot teams collaboration on synchronised production-logistics tasks in aircraft assembly",
+    "venue": "Robotics and Computer-Integrated Manufacturing",
+    "year": 2024,
+    "volume": "85",
+    "issue": null,
+    "page": "102620",
+    "article": "102620",
+    "authors": [
+     "Guo, Daqiang"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1016/j.rcim.2021.102306",
+    "type": "journal-article",
+    "title": "Task allocation and planning for product disassembly with human–robot collaboration",
+    "venue": "Robotics and Computer-Integrated Manufacturing",
+    "year": 2022,
+    "volume": "76",
+    "issue": null,
+    "page": "102306",
+    "article": "102306",
+    "authors": [
+     "Lee, Meng-Lun",
+     "Behdad, Sara",
+     "Liang, Xiao",
+     "Zheng, Minghui"
+    ],
+    "publisher": "Elsevier BV"
+   }
+  ],
+  "matrix2014": [
+   {
+    "doi": "10.1016/j.procir.2014.02.040",
+    "type": "journal-article",
+    "title": "Matrix Structures for High Volumes and Flexibility in Production Systems",
+    "venue": "Procedia CIRP",
+    "year": 2014,
+    "volume": "17",
+    "issue": null,
+    "page": "160-165",
+    "article": null,
+    "authors": [
+     "Greschke, P.",
+     "Schönemann, M.",
+     "Thiede, S.",
+     "Herrmann, C."
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.3182/20120523-3-ro-2023.00442",
+    "type": "journal-article",
+    "title": "Production Systems Flexibility: Theory and Practice",
+    "venue": "IFAC Proceedings Volumes",
+    "year": 2012,
+    "volume": "45",
+    "issue": "6",
+    "page": "15-21",
+    "article": null,
+    "authors": [
+     "Chryssolouris, George",
+     "Georgoulias, Konstantinos",
+     "Michalos, George"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.1016/j.jmsy.2015.09.002",
+    "type": "journal-article",
+    "title": "Simulation of matrix-structured manufacturing systems",
+    "venue": "Journal of Manufacturing Systems",
+    "year": 2015,
+    "volume": "37",
+    "issue": null,
+    "page": "104-112",
+    "article": null,
+    "authors": [
+     "Schönemann, Malte",
+     "Herrmann, Christoph",
+     "Greschke, Peter",
+     "Thiede, Sebastian"
+    ],
+    "publisher": "Elsevier BV"
+   }
+  ],
+  "lineless2019": [
+   {
+    "doi": "10.36227/techrxiv.19773352.v1",
+    "type": "posted-content",
+    "title": "Ontology-based task allocation for heterogeneous resources in Line-less Mobile Assembly Systems",
+    "venue": "",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Kluge-Wilkes, Aline"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.36227/techrxiv.19773352",
+    "type": "posted-content",
+    "title": "Ontology-based task allocation for heterogeneous resources in Line-less Mobile Assembly Systems",
+    "venue": "",
+    "year": 2022,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Kluge-Wilkes, Aline"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1016/j.procir.2019.03.184",
+    "type": "journal-article",
+    "title": "Modelling and Assessing Line-less Mobile Assembly Systems",
+    "venue": "Procedia CIRP",
+    "year": 2019,
+    "volume": "81",
+    "issue": null,
+    "page": "724-729",
+    "article": null,
+    "authors": [
+     "Hüttemann, Guido",
+     "Buckhorst, Armin F.",
+     "Schmitt, Robert H."
+    ],
+    "publisher": "Elsevier BV"
+   }
+  ],
+  "mobile_robot_reconfig": [
+   {
+    "doi": "10.1109/globecom59602.2025.11432821",
+    "type": "proceedings-article",
+    "title": "A Joint Optimization Framework for Mobile Computing Resource Allocation with a Novel Dynamic Reconfigurable Battery System",
+    "venue": "GLOBECOM 2025 - 2025 IEEE Global Communications Conference",
+    "year": 2025,
+    "volume": null,
+    "issue": null,
+    "page": "5441-5446",
+    "article": null,
+    "authors": [
+     "Jin, Siyu",
+     "Zhou, Yanglin",
+     "Liang, Junrui",
+     "Ci, Song"
+    ],
+    "publisher": "IEEE"
+   },
+   {
+    "doi": "10.32920/ryerson.14668395",
+    "type": "posted-content",
+    "title": "Context-aware resource allocation and scheduling of hybrid mobile cloud",
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Ghouma, Hager  M."
+    ],
+    "publisher": "Ryerson University Library and Archives"
+   },
+   {
+    "doi": "10.32920/ryerson.14668395.v1",
+    "type": "posted-content",
+    "title": "Context-aware resource allocation and scheduling of hybrid mobile cloud",
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Ghouma, Hager  M."
+    ],
+    "publisher": "Ryerson University Library and Archives"
+   }
+  ],
+  "efron1993": [
+   {
+    "doi": "10.1201/9780429246593",
+    "type": "book",
+    "title": "An Introduction to the Bootstrap",
+    "venue": "",
+    "year": 1994,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Efron, Bradley",
+     "Tibshirani, R.J."
+    ],
+    "publisher": "Chapman and Hall/CRC"
+   },
+   {
+    "doi": "10.1007/978-1-4899-4541-9",
+    "type": "book",
+    "title": "An Introduction to the Bootstrap",
+    "venue": "",
+    "year": 1993,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Efron, Bradley",
+     "Tibshirani, Robert J."
+    ],
+    "publisher": "Springer US"
+   },
+   {
+    "doi": "10.1007/978-1-4899-4541-9_1",
+    "type": "book-chapter",
+    "title": "Introduction",
+    "venue": "An Introduction to the Bootstrap",
+    "year": 1993,
+    "volume": null,
+    "issue": null,
+    "page": "1-9",
+    "article": null,
+    "authors": [
+     "Efron, Bradley",
+     "Tibshirani, Robert J."
+    ],
+    "publisher": "Springer US"
+   }
+  ],
+  "lehman2023elm": [
+   {
+    "doi": "10.1007/978-981-99-3814-8_11",
+    "type": "book-chapter",
+    "title": "Evolution Through Large Models",
+    "venue": "Genetic and Evolutionary Computation",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": "331-366",
+    "article": null,
+    "authors": [
+     "Lehman, Joel",
+     "Gordon, Jonathan",
+     "Jain, Shawn",
+     "Ndousse, Kamal",
+     "Yeh, Cathy",
+     "Stanley, Kenneth O."
+    ],
+    "publisher": "Springer Nature Singapore"
+   },
+   {
+    "doi": "10.1162/evco_a_00025",
+    "type": "journal-article",
+    "title": "Abandoning Objectives: Evolution Through the Search for Novelty Alone",
+    "venue": "Evolutionary Computation",
+    "year": 2011,
+    "volume": "19",
+    "issue": "2",
+    "page": "189-223",
+    "article": null,
+    "authors": [
+     "Lehman, Joel",
+     "Stanley, Kenneth O."
+    ],
+    "publisher": "MIT Press - Journals"
+   },
+   {
+    "doi": "10.1109/cec.2011.5949955",
+    "type": "proceedings-article",
+    "title": "Improving evolvability through novelty search and self-adaptation",
+    "venue": "2011 IEEE Congress of Evolutionary Computation (CEC)",
+    "year": 2011,
+    "volume": null,
+    "issue": null,
+    "page": "2693-2700",
+    "article": null,
+    "authors": [
+     "Lehman, Joel",
+     "Stanley, Kenneth O."
+    ],
+    "publisher": "IEEE"
+   }
+  ],
+  "mei2017gpfeature": [
+   {
+    "doi": "10.26686/wgtn.14344040.v1",
+    "type": "posted-content",
+    "title": "Feature selection in evolving job shop dispatching rules with genetic programming",
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Mei, Yi",
+     "Zhang, Mengjie",
+     "Nyugen, Su"
+    ],
+    "publisher": "Victoria University of Wellington Library"
+   },
+   {
+    "doi": "10.26686/wgtn.14344040",
+    "type": "posted-content",
+    "title": "Feature selection in evolving job shop dispatching rules with genetic programming",
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Mei, Yi",
+     "Zhang, Mengjie",
+     "Nyugen, Su"
+    ],
+    "publisher": "Victoria University of Wellington Library"
+   },
+   {
+    "doi": "10.26686/wgtn.14245721",
+    "type": "posted-content",
+    "title": "An efficient feature selection algorithm for evolving job shop scheduling rules with genetic programming",
+    "venue": "",
+    "year": 2021,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Mei, Yi",
+     "Nguyen, Su",
+     "Xue, Bing",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "Victoria University of Wellington Library"
+   }
+  ],
+  "zhang2019dfjss_surrogate": [
+   {
+    "doi": "10.1109/tevc.2026.3752395/mm1",
+    "type": "component",
+    "title": "Lifelong Learning of Scheduling Rules with Surrogate-assisted Genetic Programming for Dynamic Flexible Job Shop Scheduling_supp1-3752395.pdf",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Chen, Ke"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1109/tevc.2021.3065707",
+    "type": "journal-article",
+    "title": "Surrogate-Assisted Evolutionary Multitask Genetic Programming for Dynamic Flexible Job Shop Scheduling",
+    "venue": "IEEE Transactions on Evolutionary Computation",
+    "year": 2021,
+    "volume": "25",
+    "issue": "4",
+    "page": "651-665",
+    "article": null,
+    "authors": [
+     "Zhang, Fangfang",
+     "Mei, Yi",
+     "Nguyen, Su",
+     "Zhang, Mengjie",
+     "Tan, Kay Chen"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.1145/3583131.3590440",
+    "type": "proceedings-article",
+    "title": "Sample-Aware Surrogate-Assisted Genetic Programming for Scheduling Heuristics Learning in Dynamic Flexible Job Shop Scheduling",
+    "venue": "Proceedings of the Genetic and Evolutionary Computation Conference",
+    "year": 2023,
+    "volume": null,
+    "issue": null,
+    "page": "384-392",
+    "article": null,
+    "authors": [
+     "Zhu, Luyao",
+     "Zhang, Fangfang",
+     "Zhu, Xiaodong",
+     "Chen, Ke",
+     "Zhang, Mengjie"
+    ],
+    "publisher": "ACM"
+   }
+  ],
+  "hrc_review_sched": [
+   {
+    "doi": "10.1109/tase.2025.3595413/mm1",
+    "type": "component",
+    "title": "A Human-Centered Task Allocation And Scheduling Framework For Multi-Human-Multi-Robot Collaboration In Precision Agriculture Settings_supp1-3595413.mp4",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Lippi, Martina"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   },
+   {
+    "doi": "10.14711/thesis-hdl152302",
+    "type": "dissertation",
+    "title": "Optimizing Task Scheduling for Efficient and Ergonomic Human-Robot Collaboration in Construction Tasks",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Tian, Fei"
+    ],
+    "publisher": "The Hong Kong University of Science and Technology Library"
+   },
+   {
+    "doi": "10.1109/access.2024.3486913/mm1",
+    "type": "component",
+    "title": "Assembly Task Allocation for Human-Robot Collaboration Considering Stability and Assembly Complexity_supp1-3486913.mp4",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "WANG, ZHENTING"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   }
+  ],
+  "llm_sched_survey": [
+   {
+    "doi": "10.1016/j.swevo.2026.102477",
+    "type": "journal-article",
+    "title": "DGEvo: Automatic heuristic design via dual-feature-guided evolution with large language models for job shop scheduling problem with fixed preventive maintenance",
+    "venue": "Swarm and Evolutionary Computation",
+    "year": 2026,
+    "volume": "107",
+    "issue": null,
+    "page": "102477",
+    "article": "102477",
+    "authors": [
+     "Liu, Lili",
+     "Zhang, Jingfei",
+     "Cheng, Weiyao",
+     "Meng, Leilei",
+     "Gao, Fangzheng"
+    ],
+    "publisher": "Elsevier BV"
+   },
+   {
+    "doi": "10.3390/app15158735",
+    "type": "journal-article",
+    "title": "A Memetic and Reflective Evolution Framework for Automatic Heuristic Design Using Large Language Models",
+    "venue": "Applied Sciences",
+    "year": 2025,
+    "volume": "15",
+    "issue": "15",
+    "page": "8735",
+    "article": null,
+    "authors": [
+     "Qi, Fubo",
+     "Wang, Tianyu",
+     "Zheng, Ruixiang",
+     "Li, Mian"
+    ],
+    "publisher": "MDPI AG"
+   },
+   {
+    "doi": "10.1109/tfuzz.2025.3650586/mm1",
+    "type": "component",
+    "title": "Automatic programming via large language models with population self-evolution for dynamic fuzzy job shop scheduling problem_supp1-3650586.pdf",
+    "venue": "",
+    "year": null,
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article": null,
+    "authors": [
+     "Li, Xinyu"
+    ],
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+   }
+  ]
+ }
+}
