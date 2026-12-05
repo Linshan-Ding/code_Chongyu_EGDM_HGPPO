@@ -16,6 +16,11 @@ PRIMARY = REGISTERED_PRIMARY  # Historical result schemas and callers use this n
 GENERATIVE = ("always", "adaptive", "random-workflow", "fixed-pooled", "eoh", "evodr")
 RULES = ("Periodic-ATC", "Urgent-ATC", "RH-MILP", "RH-ALNS")
 METHODS = (*GENERATIVE, "Graph-Residual", *RULES)
+PCE_PROFILE = "pce-ablation"
+PCE_STUDY = "pce-ablation-v1"
+PCE_ARMS = ("fixed-pooled", "pce-incumbent-only", "pce-u-only")
+PCE_HISTORICAL = ("always", "eoh", "evodr", "Graph-Residual", *RULES)
+PCE_CONTRASTS = ((PCE_ARMS[0], PCE_ARMS[1]), (PCE_ARMS[1], PCE_ARMS[2]))
 LABELS = {
     "always": "GPT 外层始终改写 + DeepSeek",
     "adaptive": "条件启用 GPT 改写",

@@ -94,6 +94,7 @@ def compile_pair(
     action_mode=None,
     refinement=False,
     typed=False,
+    unconditional_only=False,
 ):
     if typed:
         from .framework_syntax import ROUTE, condition, formula
@@ -180,6 +181,9 @@ def compile_pair(
         for key in path[:-1]:
             node = node[key]
         node[path[-1]] = leaf_new
+    if unconditional_only:
+        # The paired study's U-only arm never constructs or validates a guard.
+        return child
     # Avoid deeply nested duplicate trees while preserving P as the exact fallback.
     if sum(1 for _ in sites(child)) + sum(1 for _ in sites(parent)) > 12:
         child = leaf_new

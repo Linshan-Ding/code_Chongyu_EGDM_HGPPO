@@ -42,7 +42,16 @@ from .outer import (
     submit_outer,
     write_request,
 )
-from .protocol import LIMIT, PHASES, STUDY, immutable, seed_for
+from .protocol import (
+    GENERATIVE,
+    LIMIT,
+    PCE_ARMS,
+    PCE_PROFILE,
+    PHASES,
+    STUDY,
+    immutable,
+    seed_for,
+)
 from .simulation import descriptor
 from .variation import collect_edits
 
@@ -225,7 +234,7 @@ def _workflow(directory, identity, history, population, pool, incumbent):
     method = identity["method"]
     if method not in (*OUTER_METHODS, "random-workflow"):
         label = {
-            "fixed-pooled": "preregistered-pooled",
+            **dict.fromkeys(PCE_ARMS, "preregistered-pooled"),
             "eoh": "preregistered-eoh",
             "evodr": "preregistered-evodr",
         }[method]
@@ -276,8 +285,11 @@ def _choose(rule, options, newest, rng):
 
 def _parent_selection(identity, active, population, pool, incumbent, cold):
     oldest = {key: item["generation"] for key, item in population.items()}
+    method = (
+        PCE_ARMS[0] if identity.get("profile") == PCE_PROFILE else identity["method"]
+    )
     rng_seed = seed_for(
-        f"{identity['study']}/{identity['method']}/{identity['seed']}/{identity['generation']}/parents"
+        f"{identity['study']}/{method}/{identity['seed']}/{identity['generation']}/parents"
     )
     rng = random.Random(rng_seed)
     rule = active["parent_rule"]
@@ -446,6 +458,8 @@ def _generate(
         "representation": representation,
         "slots": [_prompt_task(task, catalog, representation) for task in slots],
     }
+    if identity["profile"] == PCE_PROFILE:
+        packet["scope"]["method"] = PCE_ARMS[0]
     diagnosis, error = ask(
         "diagnosis",
         DIAGNOSE,
@@ -483,6 +497,7 @@ def _generate(
         candidates,
         first,
         charges[-1]["request_hash"],
+        u_only=identity["method"] == "pce-u-only",
     )
     repair_error = None
     if first:
@@ -507,6 +522,7 @@ def _generate(
             candidates,
             second,
             charges[-1]["request_hash"],
+            u_only=identity["method"] == "pce-u-only",
         )
     return (
         sorted(edits.values(), key=lambda x: x["slot"]),
@@ -754,8 +770,9 @@ def _complete(directory, identity, history, panels, evaluate, *, live):
     if not all(all_valid(r, incumbent) for r in rows.values()):
         raise ValueError("Incumbent failed on a confirmation panel")
     rule = active["confirmation_rule"]
+    require_matched = method != "pce-incumbent-only"
     quality, eligible, ranked, controls, failures = confirm_variants(
-        rows, selected, references, incumbent, rule
+        rows, selected, references, incumbent, rule, require_matched=require_matched
     )
     lineup, nominations = nominate(eligible, controls, incumbent)
     promotion_rows = _measure(
@@ -763,7 +780,13 @@ def _complete(directory, identity, history, panels, evaluate, *, live):
     )
     if not all_valid(promotion_rows, incumbent):
         raise ValueError("Incumbent failed on the promotion panel")
-    promotion = promote(promotion_rows, nominations, incumbent, controls)
+    promotion = promote(
+        promotion_rows,
+        nominations,
+        incumbent,
+        controls,
+        require_matched=require_matched,
+    )
     new_incumbent = promotion["winner"]
     members = _member_catalog(working, candidates, edits, generation)
     unavailable = {
@@ -869,7 +892,8 @@ def _run(root, registry, method, seed, generation, evaluate, *, live, replay):
     directory = round_dir(root, method, seed, generation)
     profile = registry["profile"]
     if (
-        profile not in ("formal", "smoke")
+        profile not in ("formal", "smoke", PCE_PROFILE)
+        or method not in (PCE_ARMS if profile == PCE_PROFILE else GENERATIVE)
         or seed not in registry["seeds"]
         or generation > registry["rounds"]
         or registry.get("budgets", LIMIT) != LIMIT

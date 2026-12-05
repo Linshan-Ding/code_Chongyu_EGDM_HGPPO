@@ -4,7 +4,16 @@ from statistics import mean
 
 from agent.paper.storage import json_digest, read_json
 
-from .protocol import EPS, GENERATIVE, METHODS, PRIMARY, RULES, immutable
+from .protocol import (
+    EPS,
+    GENERATIVE,
+    METHODS,
+    PCE_ARMS,
+    PCE_PROFILE,
+    PRIMARY,
+    RULES,
+    immutable,
+)
 from .simulation import descriptor_key, materialize, measure, prefix_equal
 
 
@@ -58,10 +67,9 @@ def freeze(root, reg, pool):
         if result["registry"] != json_digest(reg):
             raise ValueError("Freeze and registration differ")
         return result
-    graph = read_json(root / "graph" / "complete.json")
-    tuned = read_json(root / "tuning" / "selected.json")
+    supplement = reg["profile"] == PCE_PROFILE
     catalog, by_run, by_method = {}, {}, {}
-    for method in GENERATIVE:
+    for method in PCE_ARMS if supplement else GENERATIVE:
         for seed in reg["seeds"]:
             path = (
                 root
@@ -81,18 +89,21 @@ def freeze(root, reg, pool):
         by_method[method] = sorted(
             {k for s in reg["seeds"] for k in by_run[f"{method}/{s}"]}
         )
-    for seed in reg["seeds"]:
-        desc = graph[str(seed)]["model"]
-        k = descriptor_key(desc)
-        catalog[k] = desc
-        by_run[f"Graph-Residual/{seed}"] = [k]
-    by_method["Graph-Residual"] = [
-        k for s in reg["seeds"] for k in by_run[f"Graph-Residual/{s}"]
-    ]
-    for method in RULES:
-        opts = {descriptor_key(d): d for d in tuned[method]["shortlist"]}
-        by_method[method] = list(opts)
-        catalog.update(opts)
+    if not supplement:
+        graph = read_json(root / "graph" / "complete.json")
+        tuned = read_json(root / "tuning" / "selected.json")
+        for seed in reg["seeds"]:
+            desc = graph[str(seed)]["model"]
+            k = descriptor_key(desc)
+            catalog[k] = desc
+            by_run[f"Graph-Residual/{seed}"] = [k]
+        by_method["Graph-Residual"] = [
+            k for s in reg["seeds"] for k in by_run[f"Graph-Residual/{s}"]
+        ]
+        for method in RULES:
+            opts = {descriptor_key(d): d for d in tuned[method]["shortlist"]}
+            by_method[method] = list(opts)
+            catalog.update(opts)
     selected = reg["panels"]["selection"]
     materialize(root, selected)
     scores = per_option(root, pool, catalog, selected, reg)
@@ -105,8 +116,8 @@ def freeze(root, reg, pool):
         selection=json_digest(selected),
         scores=scores,
         catalog=catalog,
-        primary=PRIMARY,
-        methods={m: best(by_method[m]) for m in METHODS},
+        primary=PCE_ARMS[0] if supplement else PRIMARY,
+        methods={m: best(by_method[m]) for m in (PCE_ARMS if supplement else METHODS)},
         runs={n: best(keys) for n, keys in by_run.items()},
         eligible=by_run,
     )

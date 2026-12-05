@@ -15,7 +15,7 @@ from agent.paper.deepseek_api import (
 )
 from agent.paper.storage import json_digest, read_json, write_json
 
-from .protocol import immutable
+from .protocol import LIMIT, PCE_PROFILE, immutable
 
 ROLES = {"diagnosis": "01-diagnosis", "design": "02-design", "repair": "03-repair"}
 REJECTED_HTTP = {400, 401, 402, 403, 404, 405, 413, 415, 422, 429}
@@ -219,6 +219,15 @@ def _dispatch(directory, request):
     _check_catalog(directory, request, key_file)
 
     for attempt in range(attempts + 1, MAX_PHYSICAL + 1):
+        if request["identity"]["profile"] == PCE_PROFILE:
+            remaining = _remaining_output(directory.parent.parent)
+            if request["max_tokens"] > remaining:
+                raise PendingInner(
+                    "inner_uncertain",
+                    directory,
+                    "A prior dispatch has an unknown receipt. Reissuing this "
+                    "request would exceed the registered output-token ceiling.",
+                )
         if attempt > 1:
             sleep(2 ** (attempt - 1))
         path = directory / f"attempt-{attempt:04d}.json"
@@ -322,9 +331,31 @@ def transport_totals(round_directory):
     return totals
 
 
+def _remaining_output(round_directory):
+    transport = transport_totals(round_directory)
+    return (
+        LIMIT["output_tokens"]
+        - transport["known_physical_output_tokens"]
+        - transport["unknown_output_token_upper_bound"]
+    )
+
+
 def request_inner(round_directory, identity, role, system, packet, max_tokens, *, live):
     """Return the sealed response and the charge for this single logical request."""
     directory = round_directory / "inner" / ROLES[role]
+    if identity["profile"] == PCE_PROFILE:
+        previous = directory / "request.json"
+        if previous.exists():
+            recorded = read_json(previous)["max_tokens"]
+            if type(recorded) is not int or not 0 < recorded <= max_tokens:
+                raise ValueError("Saved request exceeds its role's token allocation")
+            max_tokens = recorded
+        else:
+            max_tokens = min(max_tokens, _remaining_output(round_directory))
+        if max_tokens < 1:
+            raise PendingInner(
+                "inner_uncertain", directory, "Round output-token budget exhausted"
+            )
     payload = {
         "identity": identity,
         "role": role,

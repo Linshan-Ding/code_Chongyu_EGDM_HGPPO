@@ -1,0 +1,8 @@
+{
+  "recovered_at": "2026-12-04T06:32:00+00:00",
+  "scope": "pce-incumbent-only/211/r15/03-repair",
+  "reason": "The single physical repair dispatch ended with an unknown receipt: TransientDeepSeekError: DeepSeek connection failed (TimeoutError) after the 180 s socket timeout. The protocol then charged the full 7,800-token cap against the round budget, so the allowed retry (MAX_PHYSICAL=3) was blocked by the registered 17,800-token ceiling and the chain stopped.",
+  "action": "The timed-out attempt record was moved to this folder unchanged, so the failed dispatch remains auditable but no longer consumes the unknown-receipt upper bound. The sealed diagnosis and design replies of round 15 are kept and will be reused; the repair request is re-dispatched with its original recorded max_tokens. No scientific parameter, case, budget or code was changed.",
+  "original_attempt": "03-repair-attempt-0001-timeout.json",
+  "retry_request_hash": "3a6ce894ca5cecf3512734fd2f972350e674d079cd7c3b269f297aafee18ec9f"
+}

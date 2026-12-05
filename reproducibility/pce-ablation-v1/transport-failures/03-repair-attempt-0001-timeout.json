@@ -1,0 +1,9 @@
+{
+  "request_hash": "3a6ce894ca5cecf3512734fd2f972350e674d079cd7c3b269f297aafee18ec9f",
+  "at": "2026-12-04T06:23:17.842981+00:00",
+  "status": "uncertain",
+  "attempt": 1,
+  "max_tokens": 7800,
+  "error": "TransientDeepSeekError: DeepSeek connection failed (TimeoutError)",
+  "reported_at": "2026-12-04T06:27:01.942367+00:00"
+}

@@ -1,0 +1,40 @@
+{
+  "study": "pce-ablation-v1",
+  "result_root": "outputs/pce-ablation-v1",
+  "result_archive": {
+    "file": "pce-ablation-results.tar.gz",
+    "sha256": "99bbcd593ae5b9699a5570479227287345f8833890ea4ebd8fa441a9c769e00a"
+  },
+  "server_files": {
+    "blind/by-seed.csv": "719950ceab9441af4e14ff51eabec78f27d18fe8506633fc72470d0e5ff2f827",
+    "blind/deployment-cases.csv": "fb567af831f2d21306d8240142a3dc45cc8f9b44fc2947d973a74e8b677b23d1",
+    "blind/deployment-ranking.csv": "84218924ac24edd4da171f3fee6608a40aa92ae05af00d9469e48742ceac3065",
+    "blind/paired-contrasts-by-seed.csv": "3ceaafbc637b5db2f9603abb627a0bcb06072bbbf70a4afe239a888ff572ab63",
+    "blind/paired-contrasts.csv": "9ee65f62625d4771d11d187559ef2539b6f32d3fe90365c8ce6d0a7628f39971",
+    "blind/seed-cases.csv": "4a320be65e17644ad3f11f219ddaf444ec9e37d326b021009fd99f5f91885daf",
+    "blind/seed-means.csv": "7a96352c2b7c814375f7c674f31163f1db0f6a66bb16b67af14049795acfbb23",
+    "blind/three-seed-case-means.csv": "ecfa76f3f1b18f57943932d2a2326c30157cbcf29ef3c8c65297bc334540ada2",
+    "freeze.json": "7380acf04409cc3697f5fc7ef500a2829f869ebed6e452bd94d329ffa50cc32e",
+    "round-costs.csv": "fc3e2979368b1687f4d3954f588ae101ae7de479f0cbea2df5afa76e3797062d",
+    "search-curves.csv": "bd4082d5f2957f83b466fc4718c1bc0730d7d6eb6b1a06a10e77ddcadd1d9e0d",
+    "search-curves.pdf": "56d45977c6a304acea828af243a7369b05a79bb1e4ec3135ad92ba29b3deb179",
+    "summary.json": "2d21e2be031085192e38bacb65599463d3d964cb6a399027f340a129a9f90f74",
+    "transfer/by-seed.csv": "a2ca25e0e1b84799fea5a158308bdec1fd17bac43f2fcaa4c399137fac8b3a46",
+    "transfer/deployment-cases.csv": "b655553d4a5c65ccd9a7f95b710f0ca1d651bcf286a08cd784035b163d8f75fb",
+    "transfer/deployment-ranking.csv": "0b0e444901e276dbe3a92e16c949ca1c1596267a2e31cee39b1be40890de4d58",
+    "transfer/seed-cases.csv": "1fe345943566418b42971e178b27c6e88727ba731a8f275dff16f65f026e36da",
+    "transfer/seed-means.csv": "14c2b78607234a85101be42a7d0246da5b18ab4e4783c646dc500c2088522a6e",
+    "transfer/three-seed-case-means.csv": "d108882dbe20f4f8024b87641f13d5bb6fc9e0eba6dd185a857389749376b9ad",
+    "报告.md": "310269b294c3f0f9e74f8ba7e790a548a2c0ae40c25de1aea5bc42c904ab0bf8"
+  },
+  "local_preview": {
+    "search-curves.png": "b825b4980a7a332d99d73dff356a88f5e4a78372f0512ab709dc53bbe81e5b14"
+  },
+  "run_records": {
+    "file": "pce-run-records.tar.gz",
+    "sha256": "7a1d16248dfa0cce9e4d2bfdbd75c3133b27cba71b1d6c037ec8bd7676e83e09",
+    "source_archive_sha256": "6f9dcf8ede161bf5a334861595246276b210960143dc061c082102ae069dcafc",
+    "regular_files": 17464,
+    "public_archive_ownership": "Tar member uid and gid set to zero, owner and group names omitted. Member paths and file contents match the returned source archive."
+  }
+}

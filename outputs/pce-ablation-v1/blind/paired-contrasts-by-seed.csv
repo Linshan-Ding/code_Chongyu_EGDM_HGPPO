@@ -1,0 +1,7 @@
+﻿method_a,method_b,design_seed,cases,a_minus_b_minutes
+fixed-pooled,pce-incumbent-only,101,288,2.3905674155425687
+fixed-pooled,pce-incumbent-only,211,288,-0.3373205624635053
+fixed-pooled,pce-incumbent-only,307,288,2.5466066116475887
+pce-incumbent-only,pce-u-only,101,288,-1.9504505919090347
+pce-incumbent-only,pce-u-only,211,288,-1.3649731298106045
+pce-incumbent-only,pce-u-only,307,288,-0.664651069191894

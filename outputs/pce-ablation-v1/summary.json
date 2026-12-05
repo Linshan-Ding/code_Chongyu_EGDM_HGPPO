@@ -1,0 +1,363 @@
+{
+  "study": "pce-ablation-v1",
+  "analysis": "supplement_on_previously_unblinded_fixed_cases",
+  "freeze": "c814d66f199f34e0a32038f5e88dc74c3e1de2b3b04ce88a7ae366dbc35e94a1",
+  "source_registry": "87e191c322bae12d01177d7a5970226b02b59df82c25c598ee3bb2ff9b67db5f",
+  "historical_inputs": {
+    "freeze.json": "89b6f10c4abb8af3bf9d37deae1d567d074bb40157e6a1035eeaa8cda3211390",
+    "blind/per-case.csv": "715c472046912edd783067a986716f723ffbfbe3505cd135146a251d2cdeda69",
+    "transfer/per-case.csv": "cb63ef7d3f31d02494700c0e0949e8c823a8017d6465565ab3aa424613a16ad2"
+  },
+  "design": {
+    "study": "pce-ablation-v1",
+    "completed_rounds": 270,
+    "independent_chains": 9,
+    "paired_development_panels": 90,
+    "reviewed_unique_replies": 742,
+    "common_cold_program": "3a3c1dd6b595035b1c6812b0450ccb8ca519985da7e6f5ec4bed4352fadda6cf",
+    "logical_inner_calls": 742,
+    "registered_logical_call_limit": 810,
+    "largest_observed_round": {
+      "calls": 3,
+      "output_tokens": 17800,
+      "candidate_episodes": 60,
+      "promotion_episodes": 6
+    },
+    "registered_round_limits": {
+      "calls": 3,
+      "output_tokens": 17800,
+      "candidate_episodes": 64,
+      "promotion_episodes": 6
+    }
+  },
+  "design_replay": {
+    "registry": "38a37c98f2eaa3403f6d8ddc6bb50a022bc93438e0c136edbf2867d72cf26eb6",
+    "replayed_rounds": 270,
+    "chain_tips": {
+      "fixed-pooled/101": "0a70a52801bac9c5aa4327f36a4f8a3a5e6a9917a84b331bfc7a44ac595796b2",
+      "fixed-pooled/211": "4d2d2c63508c49c3b64ed62071a921c65ac042fa3881e002fbcf5e35d79a8a40",
+      "fixed-pooled/307": "0e80151b44c588c01d3e12758e84e26b9bdee60ecc19291958cec2a4f6348499",
+      "pce-incumbent-only/101": "0acd803121efe5e07003792e74c6c691b9126b0780cdb3716dff44513a25f44a",
+      "pce-incumbent-only/211": "98b0e6fc49ef2d78c8a3e6602b1461c05a27d0ca2c266a7deaed36aea756f497",
+      "pce-incumbent-only/307": "887efe1f8f2de3a921b1488588286d6cefd44c808979e3dc577cbd626db553cc",
+      "pce-u-only/101": "e8a7fb062fea7987644b25273a4add14225d7b828c7f5cb296882edc739d9d6b",
+      "pce-u-only/211": "5bb47ca5469df2e33753f27f5173b07dff9d5df32a1c94f8779b25e843fd91d1",
+      "pce-u-only/307": "4ab238b125484e711939554ba4ae27015517535ab161f18bd4f07dd7831e357a"
+    }
+  },
+  "panels": {
+    "blind": {
+      "seed_rows": 2592,
+      "deployment_rows": 3168,
+      "verified_new_schedules": 2592,
+      "seed_means": [
+        {
+          "method": "pce-incumbent-only",
+          "seeds": 3,
+          "cases": 288,
+          "mean_tardiness": 227.03772757079264,
+          "seed_sample_sd": 1.144426669692988
+        },
+        {
+          "method": "pce-u-only",
+          "seeds": 3,
+          "cases": 288,
+          "mean_tardiness": 228.36441916776315,
+          "seed_sample_sd": 0.8391641035785982
+        },
+        {
+          "method": "fixed-pooled",
+          "seeds": 3,
+          "cases": 288,
+          "mean_tardiness": 228.57101205903484,
+          "seed_sample_sd": 1.2369215423049982
+        }
+      ],
+      "deployment_ranking": [
+        {
+          "method": "pce-incumbent-only",
+          "source": "pce-ablation-v1",
+          "mean_tardiness": 225.75139957174474,
+          "cases": 288,
+          "case_best": 79,
+          "mean_case_p95_ms": 122.75173279793103,
+          "mean_decision_ms_per_case": 47054.810466904506,
+          "rank": 1
+        },
+        {
+          "method": "always",
+          "source": "formal-v4",
+          "mean_tardiness": 227.21415026794278,
+          "cases": 288,
+          "case_best": 60,
+          "mean_case_p95_ms": 181.21425534790833,
+          "mean_decision_ms_per_case": 64947.41633056967,
+          "rank": 2
+        },
+        {
+          "method": "fixed-pooled",
+          "source": "pce-ablation-v1",
+          "mean_tardiness": 227.60574005914188,
+          "cases": 288,
+          "case_best": 40,
+          "mean_case_p95_ms": 112.83731325335488,
+          "mean_decision_ms_per_case": 41890.77402740562,
+          "rank": 3
+        },
+        {
+          "method": "pce-u-only",
+          "source": "pce-ablation-v1",
+          "mean_tardiness": 227.70185016365377,
+          "cases": 288,
+          "case_best": 44,
+          "mean_case_p95_ms": 108.37847184286346,
+          "mean_decision_ms_per_case": 39523.379343251385,
+          "rank": 4
+        },
+        {
+          "method": "eoh",
+          "source": "formal-v4",
+          "mean_tardiness": 231.1756354894551,
+          "cases": 288,
+          "case_best": 27,
+          "mean_case_p95_ms": 151.83261857612248,
+          "mean_decision_ms_per_case": 63707.77932604162,
+          "rank": 5
+        },
+        {
+          "method": "evodr",
+          "source": "formal-v4",
+          "mean_tardiness": 232.94052403752468,
+          "cases": 288,
+          "case_best": 17,
+          "mean_case_p95_ms": 32.567972864366205,
+          "mean_decision_ms_per_case": 12872.094170145223,
+          "rank": 6
+        },
+        {
+          "method": "Urgent-ATC",
+          "source": "formal-v4",
+          "mean_tardiness": 235.29040250436054,
+          "cases": 288,
+          "case_best": 28,
+          "mean_case_p95_ms": 6.857306215359432,
+          "mean_decision_ms_per_case": 2159.11023334234,
+          "rank": 7
+        },
+        {
+          "method": "Graph-Residual",
+          "source": "formal-v4",
+          "mean_tardiness": 236.5564429704562,
+          "cases": 288,
+          "case_best": 16,
+          "mean_case_p95_ms": 46.127538592870415,
+          "mean_decision_ms_per_case": 16554.07565589788,
+          "rank": 8
+        },
+        {
+          "method": "Periodic-ATC",
+          "source": "formal-v4",
+          "mean_tardiness": 273.29152951253525,
+          "cases": 288,
+          "case_best": 2,
+          "mean_case_p95_ms": 9.58077026042095,
+          "mean_decision_ms_per_case": 2435.0569347263645,
+          "rank": 9
+        },
+        {
+          "method": "RH-ALNS",
+          "source": "formal-v4",
+          "mean_tardiness": 278.1609009761799,
+          "cases": 288,
+          "case_best": 0,
+          "mean_case_p95_ms": 29.124139762724433,
+          "mean_decision_ms_per_case": 9186.813519782288,
+          "rank": 10
+        },
+        {
+          "method": "RH-MILP",
+          "source": "formal-v4",
+          "mean_tardiness": 301.3064163373673,
+          "cases": 288,
+          "case_best": 2,
+          "mean_case_p95_ms": 12.197309514368094,
+          "mean_decision_ms_per_case": 4083.7498687362513,
+          "rank": 11
+        }
+      ]
+    },
+    "transfer": {
+      "seed_rows": 432,
+      "deployment_rows": 528,
+      "verified_new_schedules": 432,
+      "seed_means": [
+        {
+          "method": "pce-u-only",
+          "seeds": 3,
+          "cases": 48,
+          "mean_tardiness": 196.73306820116932,
+          "seed_sample_sd": 1.614092164243137
+        },
+        {
+          "method": "pce-incumbent-only",
+          "seeds": 3,
+          "cases": 48,
+          "mean_tardiness": 196.80499527862926,
+          "seed_sample_sd": 0.8071015697823969
+        },
+        {
+          "method": "fixed-pooled",
+          "seeds": 3,
+          "cases": 48,
+          "mean_tardiness": 197.51558170716854,
+          "seed_sample_sd": 2.628242780059169
+        }
+      ],
+      "deployment_ranking": [
+        {
+          "method": "fixed-pooled",
+          "source": "pce-ablation-v1",
+          "mean_tardiness": 194.49243668433567,
+          "cases": 48,
+          "case_best": 5,
+          "mean_case_p95_ms": 82.24812768166883,
+          "mean_decision_ms_per_case": 22682.140115105238,
+          "rank": 1
+        },
+        {
+          "method": "pce-u-only",
+          "source": "pce-ablation-v1",
+          "mean_tardiness": 195.2401140758274,
+          "cases": 48,
+          "case_best": 9,
+          "mean_case_p95_ms": 83.3394894104761,
+          "mean_decision_ms_per_case": 22229.44532901359,
+          "rank": 2
+        },
+        {
+          "method": "pce-incumbent-only",
+          "source": "pce-ablation-v1",
+          "mean_tardiness": 195.96531883857094,
+          "cases": 48,
+          "case_best": 13,
+          "mean_case_p95_ms": 96.02567217467971,
+          "mean_decision_ms_per_case": 26542.62728220783,
+          "rank": 3
+        },
+        {
+          "method": "always",
+          "source": "formal-v4",
+          "mean_tardiness": 197.0542574967512,
+          "cases": 48,
+          "case_best": 3,
+          "mean_case_p95_ms": 100.37175427002389,
+          "mean_decision_ms_per_case": 26357.384289528756,
+          "rank": 4
+        },
+        {
+          "method": "evodr",
+          "source": "formal-v4",
+          "mean_tardiness": 199.7242346497763,
+          "cases": 48,
+          "case_best": 6,
+          "mean_case_p95_ms": 27.86690718633811,
+          "mean_decision_ms_per_case": 8449.336837432687,
+          "rank": 5
+        },
+        {
+          "method": "eoh",
+          "source": "formal-v4",
+          "mean_tardiness": 199.97913404813804,
+          "cases": 48,
+          "case_best": 5,
+          "mean_case_p95_ms": 120.68311666710845,
+          "mean_decision_ms_per_case": 36596.9946417105,
+          "rank": 6
+        },
+        {
+          "method": "Urgent-ATC",
+          "source": "formal-v4",
+          "mean_tardiness": 201.09561459516357,
+          "cases": 48,
+          "case_best": 5,
+          "mean_case_p95_ms": 7.585699998647515,
+          "mean_decision_ms_per_case": 1674.6457437578404,
+          "rank": 7
+        },
+        {
+          "method": "Graph-Residual",
+          "source": "formal-v4",
+          "mean_tardiness": 205.63732779187387,
+          "cases": 48,
+          "case_best": 2,
+          "mean_case_p95_ms": 43.399519685226544,
+          "mean_decision_ms_per_case": 11684.964858281091,
+          "rank": 8
+        },
+        {
+          "method": "Periodic-ATC",
+          "source": "formal-v4",
+          "mean_tardiness": 238.56927758643954,
+          "cases": 48,
+          "case_best": 0,
+          "mean_case_p95_ms": 9.175467083302157,
+          "mean_decision_ms_per_case": 1614.361831282925,
+          "rank": 9
+        },
+        {
+          "method": "RH-ALNS",
+          "source": "formal-v4",
+          "mean_tardiness": 241.73777417122002,
+          "cases": 48,
+          "case_best": 0,
+          "mean_case_p95_ms": 28.115753020948517,
+          "mean_decision_ms_per_case": 6336.145015301453,
+          "rank": 10
+        },
+        {
+          "method": "RH-MILP",
+          "source": "formal-v4",
+          "mean_tardiness": 261.26991537139736,
+          "cases": 48,
+          "case_best": 0,
+          "mean_case_p95_ms": 11.789564687266344,
+          "mean_decision_ms_per_case": 2943.320889609822,
+          "rank": 11
+        }
+      ]
+    }
+  },
+  "contrasts": [
+    {
+      "method_a": "fixed-pooled",
+      "method_b": "pce-incumbent-only",
+      "seeds": 3,
+      "cases": 288,
+      "a_minus_b_minutes": 1.5332844882422174,
+      "ci95_low": 0.4750107926735467,
+      "ci95_high": 2.7150242139785847,
+      "wins": 91,
+      "ties": 1,
+      "losses": 196,
+      "paired_p": 9.999750006249843e-05,
+      "holm_family_size": 2,
+      "holm_p": 0.00019999500012499687
+    },
+    {
+      "method_a": "pce-incumbent-only",
+      "method_b": "pce-u-only",
+      "seeds": 3,
+      "cases": 288,
+      "a_minus_b_minutes": -1.326691596970511,
+      "ci95_low": -2.5903468405667973,
+      "ci95_high": -0.22070027953528717,
+      "wins": 169,
+      "ties": 2,
+      "losses": 117,
+      "paired_p": 0.003324916877078073,
+      "holm_family_size": 2,
+      "holm_p": 0.003324916877078073
+    }
+  ],
+  "logical_calls": 742
+}

@@ -23,7 +23,7 @@ PARAMETERS = {
 STRUCTURE = {"family", "generators", "pairs", "gate", "layout", "dispatch", "order"}
 
 
-def compile_edit(task, item, catalog, representation):
+def compile_edit(task, item, catalog, representation, *, u_only=False):
     idea = item.get("idea")
     if not isinstance(idea, str) or not 1 <= len(idea.strip()) <= 400:
         raise ValueError("Expected an idea of at most 400 characters")
@@ -53,13 +53,33 @@ def compile_edit(task, item, catalog, representation):
         "structure": "rewrite",
         "explore": "rewrite",
     }.get(op, op)
-    compiled = {**item, "condition": item["condition"] if paired else "1"}
+    if u_only and not isinstance(item["condition"], str):
+        raise ValueError("Expected a condition string for the proposal audit")
+    compiled = {
+        **item,
+        "condition": item["condition"] if paired and not u_only else "1",
+    }
+    if u_only:
+        return {
+            "u": compile_pair(
+                parent, donor, compiled, operator, unconditional_only=True
+            )
+        }
     u, h = compile_pair(parent, donor, compiled, operator)
     return {"u": u, "h": h} if paired else {"program": u}
 
 
 def collect_edits(
-    reply, slots, catalog, representation, edits, candidates, failures, source
+    reply,
+    slots,
+    catalog,
+    representation,
+    edits,
+    candidates,
+    failures,
+    source,
+    *,
+    u_only=False,
 ):
     items = reply.get("edits")
     if not isinstance(items, list):
@@ -84,14 +104,16 @@ def collect_edits(
             edits[slot] = {**task, "source": source, "skipped": True, "versions": {}}
             continue
         try:
-            programs = compile_edit(task, item, catalog, representation)
+            programs = compile_edit(task, item, catalog, representation, u_only=u_only)
             descriptions = {
                 version: descriptor(body) for version, body in programs.items()
             }
             versions = {version: json_digest(d) for version, d in descriptions.items()}
             if len(set(versions.values())) != len(descriptions):
                 raise ValueError("The edit compiled to duplicate program variants")
-            main_key = versions.get("h", versions.get("program"))
+            main_key = (
+                versions["u"] if u_only else versions.get("h", versions.get("program"))
+            )
             if main_key in catalog or main_key in candidates:
                 raise ValueError("The principal variant duplicates an existing program")
         except (
@@ -109,4 +131,6 @@ def collect_edits(
             "idea": item["idea"],
             "versions": versions,
         }
+        if u_only:
+            edits[slot]["condition_audit"] = item["condition"]
         candidates.update((versions[version], d) for version, d in descriptions.items())

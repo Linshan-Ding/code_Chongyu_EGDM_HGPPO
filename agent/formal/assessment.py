@@ -5,7 +5,7 @@ from statistics import mean, pstdev
 
 from agent.paper.storage import json_digest, read_json
 
-from .protocol import GENERATIVE, METHODS, PRIMARY, immutable
+from .protocol import GENERATIVE, METHODS, PCE_ARMS, PCE_PROFILE, PRIMARY, immutable
 from .selection import choose, deployed, deployment_catalog, per_option
 from .selection import freeze as freeze
 from .selection import tuning as tuning
@@ -120,7 +120,8 @@ def curves(root, reg, pool):
     diag = reg["panels"]["diagnostic"]
     rows = []
     programs = {}
-    for method, seed in itertools.product(GENERATIVE, reg["seeds"]):
+    methods = PCE_ARMS if reg["profile"] == PCE_PROFILE else GENERATIVE
+    for method, seed in itertools.product(methods, reg["seeds"]):
         charged = 0
         for gen in range(reg["rounds"] + 1):
             archive = archive_candidates(root, method, seed, gen)

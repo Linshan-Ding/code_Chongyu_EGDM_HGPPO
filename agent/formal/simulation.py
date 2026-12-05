@@ -22,7 +22,7 @@ from agent.paper.config import project_config, settings
 from agent.paper.flow_clearance import joint_action
 from agent.paper.flow_graph import FlowCandidates, GraphFlowPolicy
 from agent.paper.policies import BetaView, Policy, dispatch_atc_after
-from agent.paper.storage import json_digest, read_json
+from agent.paper.storage import json_digest, read_json, write_json
 from data.generator import InstanceGenerator
 from data.io import load_instance_csv, save_instance_csv
 from environment.env import AssemblyEnv
@@ -216,7 +216,7 @@ def terminal(state, count):
 
 
 def run_episode(task):
-    root, spec, desc, allow_invalid = task
+    root, spec, desc, allow_invalid, *accounting = task
     key = descriptor_key(desc)
     cid = spec["instance_id"]
     path = witness_path(root, key, cid)
@@ -229,8 +229,12 @@ def run_episode(task):
             if row["identity"] != identity:
                 raise ValueError("Episode identity changed")
             return row
+        receipt = None
+        if accounting:
+            receipt = accounting[0] / (uuid.uuid4().hex + ".json")
+            write_json(receipt, dict(identity=identity, status="started"))
         try:
-            return simulate(root, spec, desc, path, identity)
+            row = simulate(root, spec, desc, path, identity)
         except (ValueError, RuntimeError, ArithmeticError, AssertionError) as e:
             if not allow_invalid or "evolved" not in desc:
                 raise
@@ -240,7 +244,16 @@ def run_episode(task):
                 "invalid": f"{type(e).__name__}: {e}",
             }
             packed_write(root / "rejections" / key[:16] / path.name, failure)
-            return failure
+            row = failure
+        if receipt:
+            write_json(
+                receipt,
+                dict(
+                    identity=identity,
+                    status="invalid" if "invalid" in row else "complete",
+                ),
+            )
+        return row
 
 
 @torch.inference_mode()
@@ -289,7 +302,7 @@ def simulate(root, spec, desc, path, identity):
     return row
 
 
-def measure(root, pool, descs, cases, *, candidates=False):
+def measure(root, pool, descs, cases, *, candidates=False, accounting=None):
     unique = {descriptor_key(d): d for d in descs}
     protected = {s["split"] for s in cases if s.get("split") in ("blind", "transfer")}
     if protected:
@@ -314,7 +327,8 @@ def measure(root, pool, descs, cases, *, candidates=False):
             raise ValueError("Unregistered test program or instance")
     for key, d in unique.items():
         immutable(root / "solvers" / (key + ".json"), d)
-    tasks = ((root, s, d, candidates) for d in unique.values() for s in cases)
+    extra = (accounting,) if accounting is not None else ()
+    tasks = ((root, s, d, candidates, *extra) for d in unique.values() for s in cases)
     rows = {k: [] for k in unique}
     it = (
         map(run_episode, tasks)

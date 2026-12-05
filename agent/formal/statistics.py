@@ -124,3 +124,61 @@ def all_pairs(records, first):
         )
     _holm(rows)
     return rows
+
+
+def paired_seed_contrasts(records, arms, seeds, contrasts):
+    """Paired seed differences within case, then case-equal, size-stratified inference."""
+    index = {}
+    cases = sorted({r["case"] for r in records})
+    for row in records:
+        key = (row["method"], int(row["design_seed"]), row["case"])
+        if key in index:
+            raise ValueError("Duplicate method-seed-case result")
+        index[key] = row
+    if not cases or set(index) != {
+        (m, s, c) for m in arms for s in seeds for c in cases
+    }:
+        raise ValueError("Incomplete method-seed-case rectangle")
+    metadata = {(arms[0], c): index[arms[0], seeds[0], c] for c in cases}
+    for (_, _, case), row in index.items():
+        if any(row[k] != metadata[arms[0], case][k] for k in ("size", "cell")):
+            raise ValueError("Inconsistent physical configuration across pairs")
+    sampling = _resampling(metadata, cases, arms[0])
+    comparisons, per_seed = [], []
+    for a, b in contrasts:
+        delta = np.array(
+            [
+                [
+                    float(index[a, s, c]["mean_tardiness"])
+                    - float(index[b, s, c]["mean_tardiness"])
+                    for c in cases
+                ]
+                for s in seeds
+            ]
+        )
+        if not np.isfinite(delta).all():
+            raise ValueError("Non-finite paired score")
+        per_seed.extend(
+            dict(
+                method_a=a,
+                method_b=b,
+                design_seed=s,
+                cases=len(cases),
+                a_minus_b_minutes=float(d.mean()),
+            )
+            for s, d in zip(seeds, delta, strict=True)
+        )
+        summary = _contrast(delta.mean(axis=0), *sampling)
+        comparisons.append(
+            dict(
+                method_a=a,
+                method_b=b,
+                seeds=len(seeds),
+                cases=len(cases),
+                a_minus_b_minutes=summary.pop("primary_minus_method"),
+                **summary,
+                holm_family_size=len(contrasts),
+            )
+        )
+    _holm(comparisons)
+    return comparisons, per_seed

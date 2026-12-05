@@ -20,7 +20,15 @@ from agent.paper.storage import json_digest, read_json, write_json
 
 from .assessment import curves, panel
 from .graph_learning import train as train_graph
-from .protocol import GENERATIVE, PROJECT, immutable, register, source_hashes
+from .protocol import (
+    GENERATIVE,
+    PCE_ARMS,
+    PCE_PROFILE,
+    PROJECT,
+    immutable,
+    register,
+    source_hashes,
+)
 from .selection import freeze, tuning
 from .simulation import descriptor, file_hash, measure, prefix_equal, replay
 
@@ -62,6 +70,16 @@ def generation(root, reg, pool, method, seed, n, args):
         return replay_round(root, reg, method, seed, n)
 
     def evaluate(descs, cases):
+        if reg["profile"] == PCE_PROFILE:
+            phase = cases[0]["split"].rsplit("/", 1)[-1]
+            return measure(
+                root,
+                pool,
+                descs,
+                cases,
+                candidates=True,
+                accounting=directory / "physical-simulations" / phase,
+            )
         return measure(root, pool, descs, cases, candidates=True)
 
     def execute():
@@ -72,7 +90,7 @@ def generation(root, reg, pool, method, seed, n, args):
             seed,
             n,
             evaluate,
-            live=reg["profile"] == "formal" and not args.offline,
+            live=reg["profile"] in ("formal", PCE_PROFILE) and not args.offline,
         )
         if (
             out.get("status") == "awaiting_outer"
@@ -120,11 +138,38 @@ def train_all(root, reg, pool, args, *, controls=True):
     tasks = {}
     problems = []
     through = min(args.through or reg["rounds"], reg["rounds"])
-    methods = [args.method] if args.method else GENERATIVE
+    methods = (
+        [args.method]
+        if args.method
+        else (PCE_ARMS if reg["profile"] == PCE_PROFILE else GENERATIVE)
+    )
     seeds = [args.seed] if args.seed is not None else reg["seeds"]
     if not set(seeds) <= set(reg["seeds"]):
         raise ValueError("Unregistered design seed")
-    for dirname in ("variants", "solvers", "episodes", "locks", "graph", "tuning"):
+    error_log = root / "run-errors.json"
+    shared_errors = reg["profile"] == PCE_PROFILE
+
+    def owns_my_chains(item):
+        return (
+            item["method"] in methods
+            and item["seed"] in seeds
+            and item["generation"] <= through
+        )
+
+    def publish_errors(items):
+        """Merge one design shard's failures into the shared campaign log."""
+        if not shared_errors:
+            write_json(error_log, items)
+            return
+        with FileLock(str(error_log) + ".lock", timeout=120):
+            current = read_json(error_log) if error_log.is_file() else []
+            merged = [item for item in current if not owns_my_chains(item)] + items
+            if merged:
+                write_json(error_log, merged)
+            else:
+                error_log.unlink(missing_ok=True)
+
+    for dirname in ("variants", "solvers", "episodes", "locks"):
         (root / dirname).mkdir(parents=True, exist_ok=True)
     for method in methods:
         for seed in seeds:
@@ -166,7 +211,7 @@ def train_all(root, reg, pool, args, *, controls=True):
                     problems.append(item)
                     traceback.print_exc()
                     print("RUN REQUIRES ATTENTION", item, flush=True)
-                    write_json(root / "run-errors.json", problems)
+                    publish_errors(problems)
                     continue
                 if n:
                     print(
@@ -185,7 +230,10 @@ def train_all(root, reg, pool, args, *, controls=True):
         raise RuntimeError(
             f"{len(problems)} run chains need recovery; see {root / 'run-errors.json'}"
         )
-    (root / "run-errors.json").unlink(missing_ok=True)
+    if shared_errors:
+        publish_errors([])
+    else:
+        error_log.unlink(missing_ok=True)
     write_json(
         root / "last-training-invocation.json",
         dict(elapsed_seconds=perf_counter() - first),
@@ -194,6 +242,9 @@ def train_all(root, reg, pool, args, *, controls=True):
 
 def sign(root, reg):
     files = source_hashes()
+    if reg["profile"] == PCE_PROFILE:
+        for name in ("scripts/run_pce_ablation.sh", "reproducibility/pce_inputs.py"):
+            files[name] = file_hash(PROJECT / name)
     immutable(
         root / "engine.json", dict(registry=json_digest(reg), scientific_sources=files)
     )
@@ -379,7 +430,9 @@ def solve(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--profile", choices=["formal", "smoke"], default="formal")
+    p.add_argument(
+        "--profile", choices=["formal", "smoke", PCE_PROFILE], default="formal"
+    )
     p.add_argument(
         "--phase",
         choices=[
@@ -399,6 +452,8 @@ def main(argv=None):
             "status",
             "protocol-pdf",
             "solve",
+            "preflight",
+            "bundle",
         ],
         default="all",
     )
@@ -411,7 +466,7 @@ def main(argv=None):
         action="store_true",
         help="Use this formal run's saved model answers only",
     )
-    p.add_argument("--method", choices=GENERATIVE)
+    p.add_argument("--method", choices=tuple(dict.fromkeys((*GENERATIVE, *PCE_ARMS))))
     p.add_argument("--seed", type=int)
     p.add_argument("--through", type=int)
     p.add_argument("--program", type=Path)
@@ -426,6 +481,16 @@ def main(argv=None):
         a.method or a.seed is not None or a.through is not None
     ):
         p.error("Partial runs require --phase design")
+    if a.profile == PCE_PROFILE:
+        from .pce_study import PHASE_NAMES, run_supplement
+
+        if a.phase not in PHASE_NAMES or (a.method and a.method not in PCE_ARMS):
+            p.error("Unsupported PCE ablation phase or design method")
+        if a.seed not in (None, 101, 211, 307) or (a.through and a.through > 30):
+            p.error("PCE design uses seeds 101, 211, 307 and rounds 1 through 30")
+        return run_supplement(a)
+    if a.phase in ("preflight", "bundle") or (a.method and a.method not in GENERATIVE):
+        p.error("This method or phase requires --profile pce-ablation")
     root = (a.root or PROJECT / "result" / "formal-v4" / a.profile).resolve()
     if (PROJECT / "outputs/formal-v4/formal/交付复现核验.json").is_file():
         from reproducibility.legacy import handle

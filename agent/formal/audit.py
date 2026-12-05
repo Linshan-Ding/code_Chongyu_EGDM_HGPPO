@@ -10,7 +10,7 @@ import shutil
 
 from agent.paper.storage import json_digest, read_json
 
-from .protocol import EPS, GENERATIVE, METHODS, immutable
+from .protocol import EPS, GENERATIVE, METHODS, PCE_ARMS, PCE_PROFILE, immutable
 from .selection import deployed
 from .tables import csv_file
 
@@ -144,7 +144,8 @@ def verify_design_records(root, reg):
     founders, requests, panels = set(), set(), {}
     peaks = dict.fromkeys(reg["budgets"], 0)
     nrounds = calls = 0
-    for method in GENERATIVE:
+    methods = PCE_ARMS if reg["profile"] == PCE_PROFILE else GENERATIVE
+    for method in methods:
         for seed in reg["seeds"]:
             previous = None
             for generation in range(1, reg["rounds"] + 1):
@@ -180,7 +181,7 @@ def verify_design_records(root, reg):
                 calls += budget["calls"]
                 for inner in record["inner"]:
                     if (
-                        reg["profile"] == "formal"
+                        reg["profile"] in ("formal", PCE_PROFILE)
                         and inner["source"] != "official-deepseek"
                     ):
                         raise ValueError(
@@ -200,7 +201,7 @@ def verify_design_records(root, reg):
         dict(
             study=reg["study"],
             completed_rounds=nrounds,
-            independent_chains=len(GENERATIVE) * len(reg["seeds"]),
+            independent_chains=len(methods) * len(reg["seeds"]),
             paired_development_panels=len(panels),
             reviewed_unique_replies=len(requests),
             common_cold_program=founders.pop(),

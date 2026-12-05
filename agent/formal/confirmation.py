@@ -77,7 +77,9 @@ def _confirmation_rank(summary, rule, key):
     return score, key
 
 
-def confirm_variants(rows, selected, references, incumbent, rule):
+def confirm_variants(
+    rows, selected, references, incumbent, rule, *, require_matched=True
+):
     def complete(key):
         return all(all_valid(rows[name], key) for name in ("a", "b"))
 
@@ -108,7 +110,9 @@ def confirm_variants(rows, selected, references, incumbent, rule):
                 u = variants["u"]
                 guard_control[key] = u
                 result["versus_u"] = compare_panels(rows, key, u, rule)
-            if all(comparison["passes"] for comparison in result.values()):
+            if versus_incumbent["passes"] and (
+                version != "h" or not require_matched or result["versus_u"]["passes"]
+            ):
                 eligible.add(key)
             quality[key] = result
     ranked = sorted(
@@ -135,7 +139,7 @@ def nominate(eligible, guard_control, incumbent):
     return lineup, nominated
 
 
-def promote(rows, nominated, incumbent, guard_control):
+def promote(rows, nominated, incumbent, guard_control, *, require_matched=True):
     scores, options = {}, []
     for key in nominated:
         if not all_valid(rows, key):
@@ -149,9 +153,8 @@ def promote(rows, nominated, incumbent, guard_control):
         if (u := guard_control.get(key)) is not None:
             if all_valid(rows, u):
                 score["versus_u"] = paired_difference(rows, key, u)
-                score["passes"] = (
-                    score["passes"] and score["versus_u"]["delta_minutes"] < -EPS
-                )
+                if require_matched:
+                    score["passes"] &= score["versus_u"]["delta_minutes"] < -EPS
             else:
                 score.update(
                     {

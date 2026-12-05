@@ -9,7 +9,7 @@ from pathlib import Path
 
 from agent.paper.storage import json_digest, read_json
 
-from .protocol import GENERATIVE, immutable, seed_for
+from .protocol import GENERATIVE, PCE_ARMS, immutable, seed_for
 
 OUTER_METHODS = ("always", "adaptive")
 ALLOCATIONS = {  # slots are U/H edit pairs, confirmation always uses two panels
@@ -58,7 +58,7 @@ FIXTURE = {"model": "independent-engineering-fixture", "access": "diagnostic-onl
 
 def round_dir(root, method, seed, generation):
     if (
-        method not in GENERATIVE
+        method not in (*GENERATIVE, *PCE_ARMS)
         or type(seed) is not int
         or seed < 0
         or type(generation) is not int
