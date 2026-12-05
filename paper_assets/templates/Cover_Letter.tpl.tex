@@ -1,0 +1,41 @@
+% Cover letter -- generated from submission.yaml (paper repository) by paper_assets/scripts/make_submission.py.
+% Do not edit the generated file by hand; numbers come from the manuscript's result macros.
+\documentclass[12pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7em}
+\pagestyle{empty}
+\newcommand{\journalname}[1]{\emph{#1}}   % a journal name is a title, not emphasis
+\input{../macros/results}                  % result macros: the letter and the manuscript print the same numbers
+
+\begin{document}
+
+<<date>>
+
+Dear <<editor>>,
+
+We submit the manuscript entitled ``<<title>>'' for consideration as a <<article_type>> in \journalname{<<journal>>}.
+
+<<problem>> <<idea>> <<components>> <<result>>
+
+\journalname{<<journal>>} has recently published work on <<fit_topic>> (<<fit_citations>>). % style-exempt: citation list
+<<fit_gap>> <<fit_close>> <<significance>>
+
+<<declarations>>
+
+<<reviewers>>Thank you for considering our manuscript. Please contact me if any further information is required.
+
+\begin{minipage}{\linewidth}
+Yours sincerely,
+
+\vspace{1.6em}
+<<signatory_block>>
+\end{minipage}\par
+<<references>>
+\end{document}

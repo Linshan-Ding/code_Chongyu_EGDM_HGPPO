@@ -1,0 +1,137 @@
+% Fig. 2 of the manuscript: paired conditional variation and incumbent-referenced confirmation. Two columns, 181 mm.
+% Semantics follow agent/design/framework_edits.py (compile_pair: the edit changes the active leaf, the first branch;
+% P^c = {switch: c_e, then: P^u, else: P*}) and agent/formal/confirmation.py (confirm_variants, require_matched).
+\documentclass[border=1pt]{standalone}
+\input{scifig-preamble}
+\usepackage{fontawesome5}
+\pdfmapfile{+fontawesome5.map}
+\usepackage{array,colortbl}
+\InputIfFileExists{../../../latex_ieee_chongyu_egdm_hgppo/macros/results.tex}{}{%
+  \newcommand{\NConfirm}{8}}
+\tikzset{
+  leafI/.style={draw, fill=oiblue!28, minimum width=6.4mm, minimum height=4.4mm, inner sep=0.4pt, font=\scriptsize,
+                line width=0.5pt, rounded corners=0.8pt},
+  leafU/.style={leafI, fill=oiorange!55},
+  sw/.style={draw, diamond, aspect=1.9, fill=white, inner sep=0.2pt, font=\scriptsize, line width=0.6pt},
+  prog/.style={draw=oigray, rounded corners=2pt, line width=0.5pt, inner sep=1.8pt},
+  plabel/.style={font=\scriptsize, anchor=south, inner sep=1.2pt, yshift=0.5mm},
+  edge/.style={line width=0.5pt},
+  elab/.style={font=\scriptsize, inner sep=0.5pt},
+  ptitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt},
+  chip/.style={draw, rounded corners=1.5pt, minimum width=8.6mm, minimum height=4.6mm, inner sep=0.5pt,
+               font=\scriptsize, line width=0.5pt},
+  chipC/.style={chip, fill=white, draw=oivermilion, line width=0.9pt},
+  tickon/.style={line width=1.3pt, oiorange},
+  tickoff/.style={line width=1.3pt, oiblue!75},
+  verdict/.style={font=\scriptsize, anchor=north west, align=left, inner sep=0pt},
+  sep/.style={line width=0.4pt, oigray!60, dash pattern=on 1.5pt off 1.5pt}}
+% subtree triangle: \subtree{name}{apex x}{apex y}{fill}{label}
+\newcommand{\subtree}[5]{%
+  \coordinate (#1) at (#2,#3);
+  \draw[fill=#4, line width=0.5pt, rounded corners=0.6pt] (#1) -- ++(-4.6mm,-7mm) coordinate (#1-sw) -- ++(9.2mm,0)
+    coordinate (#1-se) -- cycle;
+  \node[font=\scriptsize, inner sep=0pt] at ($(#1)+(0,-4.9mm)$) {#5};}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  % ============================ (a) paired conditional variation ============================
+  \node[ptitle] at (0,0) {(a) Paired conditional variation};
+  % incumbent P* with its active leaf
+  \node[sw] (s0) at (9.5mm,-16mm) {$c_1$};
+  \node[leafI, draw=oivermilion, line width=1pt] (a1) at (4mm,-26mm) {$\ell_1$};
+  \node[leafI] (a2) at (15mm,-26mm) {$\ell_2$};
+  \draw[edge] (s0) -- node[elab, above left=0.3mm and 0.1mm] {$>0$} (a1);
+  \draw[edge] (s0) -- node[elab, above right=0.3mm and 0.1mm] {$\le0$} (a2);
+  \node[font=\scriptsize, text=oivermilion, anchor=north, inner sep=0.8pt] (act) at (a1.south) {active leaf};
+  \node[prog, fit=(s0)(a1)(a2)(act)] (I) {};
+  \node[plabel] at (I.north) {Incumbent $P^\star$};
+  % inner LLM
+  \node[draw, rounded corners=2pt, fill=oisky!14, line width=0.5pt, align=center, font=\scriptsize,
+        inner sep=1.5pt, minimum width=10mm] (llm) at (27mm,-23mm) {{\large\color{oiblue}\faBrain}\\[0.5pt]LLM};
+  \node[font=\scriptsize, align=center, anchor=north, inner sep=1pt] (prop) at ([yshift=-1.2mm]llm.south)
+    {edit $e$ of $\ell_1$ and\\[0.8pt]condition $c_e$};
+  \draw[main] (I.east |- llm) -- (llm.west);
+  % unconditional child P^u
+  \node[sw] (s1) at (48mm,-12.5mm) {$c_1$};
+  \node[leafU] (b1) at (42.5mm,-22mm) {$\tilde\ell_1$};
+  \node[leafI] (b2) at (53.5mm,-22mm) {$\ell_2$};
+  \draw[edge] (s1) -- node[elab, above left=0.3mm and 0.1mm] {$>0$} (b1);
+  \draw[edge] (s1) -- node[elab, above right=0.3mm and 0.1mm] {$\le0$} (b2);
+  \node[prog, fit=(s1)(b1)(b2)] (U) {};
+  \node[plabel] at (U.north) {Unconditional child $P^{\mathrm{u}}$};
+  % conditional child P^c = switch(c_e, P^u, P*)
+  \node[sw, draw=oivermilion, line width=0.9pt] (s2) at (48mm,-36mm) {$c_e$};
+  \subtree{tu}{42.5mm}{-42mm}{oiorange!55}{$P^{\mathrm{u}}$}
+  \subtree{ti}{53.5mm}{-42mm}{oiblue!28}{$P^\star$}
+  \draw[edge] (s2) -- node[elab, above left=0.3mm and 0.1mm] {$>0$} (tu);
+  \draw[edge] (s2) -- node[elab, above right=0.3mm and 0.1mm] {$\le0$} (ti);
+  \node[prog, fit=(s2)(tu-sw)(ti-se)] (H) {};
+  \node[plabel] at (H.north) {Conditional child $P^{\mathrm{c}}$};
+  \draw[main] (llm.east) -- ++(3.2mm,0) coordinate (fork) |- (U.west);
+  \draw[main] (fork) |- (H.west);
+  % ============================ (b) incumbent-referenced confirmation ============================
+  \draw[sep] (60.5mm,-1mm) -- (60.5mm,-50mm);
+  \begin{scope}[xshift=63mm]
+    \node[ptitle] at (0,0) {(b) Incumbent-referenced confirmation};
+    \node[chip, fill=oiblue!28] (cI) at (5mm,-9mm) {$P^\star$};
+    \node[chip, fill=oiorange!55] (cU) at (5mm,-15mm) {$P^{\mathrm{u}}$};
+    \node[chipC] (cH) at (5mm,-21mm) {$P^{\mathrm{c}}$};
+    % confirmation cases: panels A and B
+    \foreach \k in {0,...,3} {\pic[scale=0.6] at ({17.5mm+\k*3.4mm},-15mm) {instances};}
+    \foreach \k in {0,...,3} {\pic[scale=0.6] at ({32.5mm+\k*3.4mm},-15mm) {instances};}
+    \node[font=\scriptsize, anchor=north] at (22.6mm,-17.6mm) {panel A};
+    \node[font=\scriptsize, anchor=north] at (37.6mm,-17.6mm) {panel B};
+    \node[font=\scriptsize, anchor=south] at (30.1mm,-12.4mm) {\NConfirm{} common short cases};
+    \node[prog, fit={(15.6mm,-9mm) (44.6mm,-20.6mm)}] (cases) {};
+    \foreach \c in {cI,cU,cH} \draw[edge, -{Stealth[length=1.5mm]}] (\c.east) -- (cases.west |- \c);
+    \node[font=\large, text=oivermilion] (bal) at (52.5mm,-15mm) {\faBalanceScale};
+    \draw[main] (cases.east) -- (bal.west);
+    \node[font=\scriptsize, align=center, anchor=north, inner sep=1pt] at (bal.south) {paired\\[0.5pt]differences};
+    \node[font=\scriptsize, anchor=north west, inner sep=0pt] at (0,-26.5mm)
+      {$\Delta(X,Y)=\sum_{k}\bigl[z_k(X)-z_k(Y)\bigr]/\NConfirm$ \ ($z_k$: mean tardiness)};
+    \node[font=\scriptsize, anchor=north west, inner sep=0pt] at (0,-31.8mm)
+      {All variants admit $P^{\mathrm{u}}$ if $\Delta(P^{\mathrm{u}},P^\star)<-\varepsilon$.};
+    \node[anchor=north west, inner sep=0pt, font=\scriptsize] at (0,-35.8mm) {%
+      \renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{2.4pt}%
+      \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{45.5mm}@{}}
+        \hline
+        Variant & $P^{\mathrm{c}}$ is admitted if \\
+        \hline
+        \rowcolor{oiorange!20}\textbf{PCE} & $\Delta(P^{\mathrm{c}},P^\star)<-\varepsilon$ \\
+        PCE-T & $\Delta(P^{\mathrm{c}},P^\star)<-\varepsilon$ and $\Delta(P^{\mathrm{c}},P^{\mathrm{u}})<-\varepsilon$ \\
+        PCE-U & $P^{\mathrm{c}}$ is not formed \\
+        \hline
+      \end{tabular}};
+  \end{scope}
+  % ============================ (c) what the cases reveal about c_e ============================
+  \draw[sep] (122.5mm,-1mm) -- (122.5mm,-50mm);
+  \begin{scope}[xshift=125mm]
+    \node[ptitle] at (0,0) {(c) What the cases reveal about $c_e$};
+    % legend
+    \draw[tickon] (0.6mm,-6.2mm) -- ++(0,-2.4mm);
+    \node[font=\scriptsize, anchor=west, inner sep=1pt] at (1.6mm,-7.4mm) {$c_e>0$: runs $P^{\mathrm{u}}$};
+    \draw[tickoff] (25.6mm,-6.2mm) -- ++(0,-2.4mm);
+    \node[font=\scriptsize, anchor=west, inner sep=1pt] at (26.6mm,-7.4mm) {$c_e\le0$: runs $P^\star$};
+    \foreach \row/\pattern/\name/\icon/\textA/\textB in {
+        0/{0,0,0,0,0,0,0,0,0,0,0,0}/Never on/{\color{oivermilion}\faTimesCircle}%
+          /{$P^{\mathrm{c}}$ repeats $P^\star$, so $\Delta(P^{\mathrm{c}},P^\star)=0$;}%
+          /{rejected by PCE and PCE-T},
+        1/{1,1,1,1,1,1,1,1,1,1,1,1}/Always on/{\color{oigray!85!black}\faEquals}%
+          /{$P^{\mathrm{c}}$ repeats $P^{\mathrm{u}}$: PCE admits it exactly}%
+          /{when it admits $P^{\mathrm{u}}$; PCE-T rejects it},
+        2/{0,1,1,0,0,1,0,1,1,1,0,1}/Mixed/{\color{oigreen}\faCheckCircle}%
+          /{$P^{\mathrm{c}}$ differs from both children;}%
+          /{admitted if it beats $P^\star$ (PCE-T: and $P^{\mathrm{u}}$)}} {
+      \begin{scope}[yshift={-13mm-\row*12.4mm}]
+        \node[font=\scriptsize\bfseries, anchor=west, inner sep=0pt] at (0,0) {\name};
+        \foreach \bit [count=\k from 0] in \pattern {
+          \ifnum\bit=1 \draw[tickon] ({16.5mm+\k*2.1mm},1.2mm) -- ++(0,-2.4mm);
+          \else \draw[tickoff] ({16.5mm+\k*2.1mm},1.2mm) -- ++(0,-2.4mm); \fi
+        }
+        \node[font=\normalsize, inner sep=0pt] at (44mm,0) {\icon};
+        \node[verdict] at (0,-2.9mm) {\textA\\[1.2pt]\textB};
+      \end{scope}
+    }
+  \end{scope}
+\end{tikzpicture}
+\end{document}

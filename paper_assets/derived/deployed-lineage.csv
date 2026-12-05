@@ -1,0 +1,4 @@
+design_seed,generation,operator,condition,confirmation_h_minus_i,confirmation_h_minus_u,eligible,promoted,promotion_h_minus_i,promotion_h_minus_u,h
+101,7,transfer,route_spread + transit + queue - late,-0.07134551405957379,0.0,True,True,-4.206600748498682,0.0,ccd051a286f5f3a46d8f41cefcb0557b98a7234891d3ae6c3f7c099a71fdac24
+101,11,local,transit + queue - late,-0.03786139499699592,0.2888716234998787,True,True,-8.863270910417867,0.0,342397a0e46f9714d93010cb5429f44fd7778d5842995310d8312572f2087d13
+101,14,local,queue + transit - late - urgent,-1.6858999036324396,0.3153528129909573,True,False,0.06995090094341094,0.3852724969732435,a604d4ed6995be396d00b947518074cfe95dc3178a189e09f418879e0c3305d9
