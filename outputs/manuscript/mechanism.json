@@ -1,0 +1,33 @@
+{
+  "method": "pce-incumbent-only",
+  "solver": "a604d4ed6995be396d00b947518074cfe95dc3178a189e09f418879e0c3305d9",
+  "rounds": 90,
+  "confirmed_h": 77,
+  "better_than_incumbent": 31,
+  "better_than_both": 4,
+  "better_than_incumbent_only": 27,
+  "incumbent_only_round_winners": 8,
+  "deployment_origins": [
+    {
+      "design_seed": 101,
+      "generation": 14,
+      "h": "a604d4ed6995be396d00b947518074cfe95dc3178a189e09f418879e0c3305d9",
+      "matched_u": "f12c16d8e42c7cf0e148f138420cc2df062368e3e121b09f5422305424120d0d",
+      "incumbent": "21067059a80f9abb0a48637166527f30a97ffb01f5b2689b7315364074e166ad",
+      "pooled_h_minus_i_minutes": -1.6858999036324396,
+      "pooled_h_minus_u_minutes": 0.3153528129909573,
+      "beats_incumbent": true,
+      "beats_matched_u": false,
+      "confirmation_eligible": true,
+      "promotion_nominated": true,
+      "promotion_passed": false,
+      "promotion_winner": "f12c16d8e42c7cf0e148f138420cc2df062368e3e121b09f5422305424120d0d",
+      "retained_in_pool": true,
+      "operator": "local",
+      "slot": 0,
+      "archive_member": "variants/pce-incumbent-only/seed-101/r14/round.json",
+      "selection_h_minutes": 233.99209436917894,
+      "selection_u_minutes": 234.31736795313134
+    }
+  ]
+}

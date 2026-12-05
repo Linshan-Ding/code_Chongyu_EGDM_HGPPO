@@ -3,10 +3,10 @@
 
 Run from the code repository root, after `latexmk -pdf main.tex` in the manuscript folder:
 
-    python paper_assets/scripts/check.py                       # manuscript: PAPER_ROOT, else ../paper, else ./paper
-    python paper_assets/scripts/check.py --paper ../my-paper --venue ieee-trans
-    python paper_assets/scripts/check.py --zh ../paper/zh-draft.tex      # Chinese blueprint: style checks only
-    python paper_assets/scripts/check.py --submission ../paper/submission
+    python paper_assets/formal-v4/scripts/check.py                       # manuscript: PAPER_ROOT, else ../paper, else ./paper
+    python paper_assets/formal-v4/scripts/check.py --paper ../my-paper --venue ieee-trans
+    python paper_assets/formal-v4/scripts/check.py --zh ../paper/zh-draft.tex      # Chinese blueprint: style checks only
+    python paper_assets/formal-v4/scripts/check.py --submission ../paper/submission
 
 Checks (new checks are folded into the existing items; the numbering is shared with the sister skills)
   1. references and names resolve: every \\ref / \\eqref / \\cref target has a matching \\label; the manuscript
@@ -29,14 +29,14 @@ Checks (new checks are folded into the existing items; the numbering is shared w
  11. the highlights are within the venue's count and character limits and use no such term either
  12. the keyword count is within the venue's range
  13. title and layout: the title is not overlong and does not repeat a word root; the headings and the
-     back-matter sections are those of the outline the author confirmed (paper_assets/outline.md); the
+     back-matter sections are those of the outline the author confirmed (paper_assets/formal-v4/outline.md); the
      experiments carry no third-level headings; the contribution list is three or four plain items; no
      table has three data rows or fewer
  14-27, 30-33. prose style (see stylecheck.py; run on each section as it is drafted)
  28. the submission package (title page, cover letter) agrees with the manuscript
  29. an anonymized manuscript leaks no identity (switch, author block, reviewer's view)
 
-The working files of the writing process live in the code repository under paper_assets/ (outline.md,
+The working files of the writing process live in the code repository under paper_assets/formal-v4/ (outline.md,
 facts/*.md, facts/notation.csv, facts/glossary.csv, revision/); formats in the skill's
 references/journal-layout.md. A line that legitimately breaks a layout rule carries `% layout-exempt:
 <reason>`, an algorithm `% algo-exempt: <reason>`.
@@ -58,7 +58,7 @@ from pathlib import Path
 
 from stylecheck import prose_of, run_style_checks
 
-ASSETS = Path(__file__).resolve().parents[1]      # paper_assets/ in the code repository: outline, fact lists, revision notes
+ASSETS = Path(__file__).resolve().parents[1]      # paper_assets/formal-v4/ in the code repository: outline, fact lists, revision notes
 
 # Submission limits, per the venues' guides for authors. Confirm against the
 # guide at submission time -- publishers do revise these.
@@ -78,7 +78,7 @@ def default_paper() -> Path:
     """PAPER_ROOT, else the sibling checkout ../paper, else paper/ inside the code repository."""
     if os.environ.get("PAPER_ROOT"):
         return Path(os.environ["PAPER_ROOT"])
-    repo = Path(__file__).resolve().parents[2]
+    repo = Path(__file__).resolve().parents[3]
     return next((c for c in (repo.parent / "paper", repo / "paper") if (c / "main.tex").exists()), repo.parent / "paper")
 
 
@@ -133,7 +133,7 @@ def title_of(src: str) -> str | None:
 
 
 def facts_table(name: str):
-    """Rows of paper_assets/facts/<name> as dicts, or None when the file does not exist."""
+    """Rows of paper_assets/formal-v4/facts/<name> as dicts, or None when the file does not exist."""
     f = ASSETS / "facts" / name
     if not f.exists():
         return None
@@ -288,7 +288,7 @@ if not ZH:
                         f"-- delete the publisher's sample files, or Overleaf compiles one of them instead of the paper")
     notation = facts_table("notation.csv")
     if notation is None:
-        problems.append("paper_assets/facts/notation.csv not found: register every symbol (columns symbol, meaning, defined_in) "
+        problems.append("paper_assets/formal-v4/facts/notation.csv not found: register every symbol (columns symbol, meaning, defined_in) "
                         "before a new one is introduced")
     else:
         meaning: dict[str, str] = {}
@@ -300,7 +300,7 @@ if not ZH:
     glossary = facts_table("glossary.csv")
     prose_all = prose_of(body).lower()
     if glossary is None:
-        problems.append("paper_assets/facts/glossary.csv not found: list the code-side names and the terms the paper uses for them "
+        problems.append("paper_assets/formal-v4/facts/glossary.csv not found: list the code-side names and the terms the paper uses for them "
                         "(columns code_term, paper_term, abstract) before drafting")
     else:
         for row in glossary:
@@ -410,7 +410,7 @@ if not ZH:
     # ---- 4 (cont.): a qualitative claim of the fact lists is guarded by an assertion ----
     fact_files = sorted((ASSETS / "facts").glob("*.md"))
     if not fact_files:
-        problems.append("paper_assets/facts/ holds no fact list: every section is written from one (<section>.md)")
+        problems.append("paper_assets/formal-v4/facts/ holds no fact list: every section is written from one (<section>.md)")
     else:
         facts = read(fact_files)
         tables_py = Path(__file__).resolve().parent / "make_tables.py"
@@ -529,12 +529,12 @@ if not ZH:
     starred = [m.group(1).strip() for m in re.finditer(r"\\section\*\{([^}]*)\}", flat)]
     outline_path = ASSETS / "outline.md"
     if not outline_path.exists():
-        problems.append("paper_assets/outline.md not found: the outline (sections to the second level, back matter, figure, "
+        problems.append("paper_assets/formal-v4/outline.md not found: the outline (sections to the second level, back matter, figure, "
                         "table and algorithm plan) is confirmed by the author before drafting")
     else:
         outline = outline_path.read_text(encoding="utf-8")
         if not re.search(r"^status:\s*confirmed\b", outline, re.M | re.I):
-            problems.append("paper_assets/outline.md is not marked 'status: confirmed (<date>)': the author has not confirmed the outline")
+            problems.append("paper_assets/formal-v4/outline.md is not marked 'status: confirmed (<date>)': the author has not confirmed the outline")
         part = {k.lower(): v for k, v in re.findall(r"^##\s+(.+?)\s*\n(.*?)(?=^##\s|\Z)", outline, re.M | re.S)}
         want = [(1 if re.match(r"\s*(?:\d+|[A-Z])\.\s", ln) else 2, re.sub(r"^\s*(?:\d+\.\d+|\d+\.|[A-Z]\.\d+|[A-Z]\.)\s+", "", ln).strip())
                 for key in ("sections", "appendix") for ln in part.get(key, "").splitlines()

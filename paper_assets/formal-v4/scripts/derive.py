@@ -3,10 +3,10 @@
 
 Run from the code repository root:
 
-    python paper_assets/scripts/derive.py
+    python paper_assets/formal-v4/scripts/derive.py
 
 Inputs (read only): outputs/formal-v4/formal/{blind,transfer}/per-case.csv, search-curves.csv.
-Outputs: paper_assets/derived/*.csv. The tests are the study's own code (agent/formal/statistics.py):
+Outputs: paper_assets/formal-v4/derived/*.csv. The tests are the study's own code (agent/formal/statistics.py):
 two-level stratified bootstrap intervals and configuration-level sign-permutation tests with Holm's
 correction. Published result files are not modified.
 """
@@ -18,14 +18,14 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
 from agent.formal.statistics import all_pairs, stats  # noqa: E402
-from reproducibility.paper import PANELS, PAPER_METHOD, _case_records  # noqa: E402
+from reproducibility.formal_v4_paper import PANELS, PAPER_METHOD, _case_records  # noqa: E402
 
 FORMAL = REPO / "outputs" / "formal-v4" / "formal"
-OUT = REPO / "paper_assets" / "derived"
+OUT = REPO / "paper_assets" / "formal-v4" / "derived"
 REGISTERED = "always"
 
 

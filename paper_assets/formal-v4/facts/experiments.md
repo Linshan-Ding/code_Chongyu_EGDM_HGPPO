@@ -1,7 +1,7 @@
 # Facts: experimental protocol (Section V-A, S4-S6)
 
 Verified against commit 7c16454 of the code repository. Numbers are printed only through the macros that
-`paper_assets/scripts/make_tables.py` writes from the result files named below.
+`paper_assets/formal-v4/scripts/make_tables.py` writes from the result files named below.
 
 ## Panels (`agent/formal/protocol.py:98-214`)
 
@@ -23,7 +23,7 @@ Verified against commit 7c16454 of the code repository. Numbers are printed only
 ## Statistics (`agent/formal/statistics.py`)
 
 - Case-equal mean tardiness; paired 95% intervals from 10,000 two-level stratified bootstrap resamples (configurations within size, cases within configuration); paired sign-permutation test at configuration level with 40,000 sign vectors, seed 20261126; Holm correction.
-- Registered family: always against the other 10 methods. Post hoc family used in this paper: all 55 unordered pairs, Holm over 55 (`outputs/paper/blind-pairwise.csv`). Transfer comparisons are recomputed with the same code and the same 55-pair family (`paper_assets/scripts/derive.py`, `paper_assets/derived/transfer-pairs.csv`); the registered family is recomputed in `derived/blind-registered.csv` and matches `blind/summary.json`.
+- Registered family: always against the other 10 methods. Post hoc family used in this paper: all 55 unordered pairs, Holm over 55 (`outputs/paper/blind-pairwise.csv`). Transfer comparisons are recomputed with the same code and the same 55-pair family (`paper_assets/formal-v4/scripts/derive.py`, `paper_assets/formal-v4/derived/transfer-pairs.csv`); the registered family is recomputed in `derived/blind-registered.csv` and matches `blind/summary.json`.
 
 ## Registration and designation
 

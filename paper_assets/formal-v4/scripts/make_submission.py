@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Render Title_Page.tex and Cover_Letter.tex from paper/submission.yaml, compile, clean.
 
-    python paper_assets/scripts/make_submission.py            # renders + compiles (from the code repository root)
-    python paper_assets/scripts/make_submission.py --no-pdf   # renders only
-    python paper_assets/scripts/make_submission.py --paper ../my-paper
+    python paper_assets/formal-v4/scripts/make_submission.py            # renders + compiles (from the code repository root)
+    python paper_assets/formal-v4/scripts/make_submission.py --no-pdf   # renders only
+    python paper_assets/formal-v4/scripts/make_submission.py --paper ../my-paper
 
 Single source of truth: submission.yaml holds every author fact; the title comes
 from main.tex; numbers in the letter come from macros/results.tex; the journal-fit
@@ -22,7 +22,7 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ASSETS = HERE.parent                                   # paper_assets/
+ASSETS = HERE.parent                                   # paper_assets/formal-v4/
 TPL = ASSETS / "templates"
 
 
@@ -30,7 +30,7 @@ def default_paper() -> Path:
     """PAPER_ROOT, else the sibling checkout ../paper, else paper/ inside the code repository."""
     if os.environ.get("PAPER_ROOT"):
         return Path(os.environ["PAPER_ROOT"])
-    repo = ASSETS.parent
+    repo = ASSETS.parent.parent
     return next((c for c in (repo.parent / "latex_ieee_chongyu_egdm_hgppo", repo.parent / "paper", repo / "paper")
                  if (c / "main.tex").exists()), repo.parent / "paper")
 

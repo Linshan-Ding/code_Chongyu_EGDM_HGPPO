@@ -1,105 +1,56 @@
-# 基于成对复验的大模型调度程序进化
+# 基于成对复验的大模型在线调度程序进化（PCE）
 
-本仓库研究动态人机协作生产系统中的资源迁移、布局选择和派工。论文主方法 `fixed-pooled` 在离线阶段使用 DeepSeek V4.1-Flash High 生成完整的在线调度程序，按成对仿真结果决定哪些改动进入种群。在线部署执行一份冻结程序。
+论文主方法采用 **PCE（`pce-incumbent-only`，补充实验变体 1）**。DeepSeek V4.1-Flash High 离线为同一项改动生成两个可执行子代。无条件子代 `U` 直接应用改动，条件子代 `H` 仅在可观察的生产状态满足条件时启用改动。两者都与在位程序 `I` 比较。`H` 在合并复验和独立晋升阶段均以 **优于 `I`** 为通过条件，匹配 `U` 的成绩用于度量启用条件的影响。现场每个事件执行一份已经冻结的程序。[论文算法、框架图与伪代码](paper_assets/README.md) · [冻结程序](outputs/manuscript/deployment.json)
 
-**方法身份**　正式实验在训练前登记 `always`（GPT 外层始终改写）为主方法。11 种方法的部署程序均在揭盲前冻结。查看正式结果后，论文选定 `fixed-pooled` 为主方法。本文针对该选择的统计属于事后分析。原始主表、统计参照、报告和证据包按原协议保存。[正式成绩](outputs/formal-v4/formal/blind/methods.csv) · [论文主表](outputs/paper/main.csv) · [冻结程序来源](outputs/formal-v4/formal/deployment/provenance.json)
+**选择时间与证据。** 原正式协议 `formal-v4` 登记的主方法是 `always`。分析原盲测结果后，第一版论文采用 `fixed-pooled`。学校服务器随后完成三组同期补充消融，复用已经揭盲的固定题。查看这次补充分析后，论文选定 `pce-incumbent-only`。两次运行各自冻结的程序、方法标识、预指定比较及方向均可追溯。[论文方法身份](outputs/manuscript/paper-method.json) · [原正式表](outputs/formal-v4/formal/blind/methods.csv) · [补充报告](outputs/pce-ablation-v1/报告.md)
 
-学校服务器已完成 PCE 两个变体的补充消融。[实测结果与离线复现命令](#已完成的-pce-补充消融实验) · [学校服务器运行命令](#在学校-linux-服务器运行-pce-补充消融实验)
+## 论文结果
 
-## 从 GitHub 复现论文结果
+平均拖期单位为分钟/单，越小越好。先在每道题内对订单的 `max(0, 完工时刻 − 交期)` 取均值，再对算例等权平均。下表区分三种子平均表现和独立选模冻结的单个实际部署程序。
 
-GitHub 版本包含 11 种方法的全部盲测和迁移成绩、设计种子结果、训练曲线、冻结规则、统计检验和正式报告。完整逐动作证据 ZIP 与 Graph-Residual 网络权重保存在作者本地。克隆后，在仓库根目录打开 PowerShell，指定 Python 3.13 解释器并运行以下命令。
+| 评价口径 | 固定题 | PCE 平均拖期 | 排名 | 逐例最优数（含并列） |
+|---|---|---:|---:|---:|
+| 3 个同期方法，各取 3 个设计种子等权均值 | 原盲测 288 题 | **227.0377** | **1 / 3** | — |
+| 同上 | 迁移 48 题 | 196.8050 | 2 / 3 | — |
+| 11 个实际部署方法，各用选模集冻结的配置 | 原盲测 288 题 | **225.7514** | **1 / 11** | 79 |
+| 同上 | 迁移 48 题 | 195.9653 | 3 / 11 | 13 |
+
+盲测题涵盖 35、80、160 单，各 96 题。迁移题涵盖 50、100 单，各 24 题。三种子分析覆盖同期运行的 PCE、严格双参照组 `fixed-pooled` 和仅无条件子代组 `pce-u-only`。11 行部署表另纳入八个同题历史对照，即 GPT 外层始终改写 `always`、EoH、EvoDR、Graph-Residual、Periodic-ATC、Urgent-ATC、RH-MILP、RH-ALNS。逐例最优使用 `1e-8` 分钟容差。每行的 `source` 给出实验批次。[种子均值及标准差](outputs/manuscript/seed-summary.csv) · [每个种子](outputs/manuscript/by-seed.csv) · [部署排名和耗时](outputs/manuscript/deployment-ranking.csv) · [分规模结果](outputs/manuscript/deployment-by-size.csv)
+
+补充实验预指定两项原盲测题比较。差值为左侧方法减右侧方法，先在同种子、同算例上配对，95% 区间以这三个设计种子为条件，两项双侧检验共同作 Holm 校正。[统计实现](agent/formal/statistics.py) · [完整推断数据](outputs/manuscript/paired-contrasts.csv)
+
+| 预指定方向 | 平均差（分钟/单） | 逐对 95% 区间 | Holm 校正 p |
+|---|---:|---:|---:|
+| `fixed-pooled` 减 PCE | +1.5333 | [0.4750, 2.7150] | 0.000200 |
+| PCE 减 `pce-u-only` | −1.3267 | [−2.5903, −0.2207] | 0.003325 |
+
+## 从 GitHub 离线复现
+
+在完整 GitHub 克隆的根目录执行。默认入口校验学校服务器的发布文件和小型运行记录包，从逐例数据重算排名与配对统计，在 144 道独立选模题的归档成绩上重新选择冻结程序，并追溯主方法的 90 轮。所有命令均使用已有结果，本节无需模型服务。CPU 版环境的安装命令见下文 Linux 章节。
 
 ```powershell
 $py = 'E:\anaconda3\envs\python3.13\python.exe'
 & $py -m pip install -r requirements.txt
-& $py scripts/reproduce.py
+& $py -m reproducibility
+& $py -m reproducibility --tables-only --output result/reproduction/paper-tables
+& $py -m reproducibility --replay-case ft-blind-000-S-D1-65-50
+& $py -m pytest -q
 ```
 
-在 GitHub 克隆中，默认命令从已发布的逐例成绩、分种子成绩和冻结清单重建五张论文表，写入 `outputs/paper/`，可离线执行。机制分析明细、训练曲线和三份 PDF 已随库发布，可直接引用。[论文表和机制分析](outputs/paper/) · [原始表格、曲线和报告](outputs/formal-v4/formal/)
+Linux 激活 Python 3.13 环境后可执行 `python -m reproducibility`。默认论文产物位于 `outputs/manuscript/`。`--tables-only` 仅跳过逐轮机制追踪。`--replay-case` 依据公开登记表生成指定算例，运行冻结程序，逐动作回放并比对已发布的拖期。默认排程与算例写入 `result/reproduction/manuscript-case/`。复用该目录中的算例，或传入自己的同格式 CSV，可单独运行导出的程序。[离线入口](reproducibility/paper.py) · [机制追踪](reproducibility/manuscript_mechanism.py)
 
-持有完整证据 ZIP 时，可用 `--evidence` 指定路径，也可将它放在 `outputs/formal-v4/formal/正式实验证据.zip` 后运行默认命令。此时程序按原 55 文件清单校验数据，从 ZIP 读取排程、图模型权重及源码快照，重建正式表图、报告与条件筛选明细。默认恢复目录为 `result/reproduction/formal-v4/`，其中 `published/` 保存重建的正式报告。重复执行可复用已恢复文件。
-
-原正式运行使用 Python 3.13.7、NumPy 2.4.4、SciPy 1.16.2 和 PyTorch 2.11.0+cu128，在 CPU 上执行仿真与图模型训练。本次离线重构使用 Windows 上的 NumPy 2.3.3、SciPy 1.16.2、PyTorch 2.11.0+cu128、Matplotlib 3.10.6 和 PyMuPDF 1.28.2。运行 `--tables-only` 只需表格与冻结清单。完整出图还需要 Matplotlib 能识别的中文字体。
-
-| 目的 | PowerShell 命令 | 输入与产物 |
-|---|---|---|
-| 快速复现排名与推断 | `& $py scripts/reproduce.py --tables-only` | 读取已发布的逐例、分种子及冻结记录，生成主表、迁移表、分规模表、设计种子表和 55 项比较 |
-| 全量物理回放 | `& $py scripts/reproduce.py --verify-schedules --evidence 'D:\archives\正式实验证据.zip'` | 从证据包重放 9,072 份排程，核对工序、资源可行性、逐单完工与拖期，并检查重构代码的选择和部署行为。输出 `outputs/paper/schedule-replay-audit.json` |
-| 自定义证据位置 | `& $py scripts/reproduce.py --evidence 'D:\archives\正式实验证据.zip' --work-dir result/my-reproduction --output outputs/my-paper` | 指向同一 SHA-256 的证据包，在独立目录生成原报告及论文结果 |
-| 工程回归测试 | `& $py -m pytest -q` | 对临时夹具运行调度、统计与复现测试 |
-
-完整恢复涉及 94,759 个有校验值的文件。原证据 ZIP 大小为 449,828,471 字节，SHA-256 为 `1589b603a78f253ce61a7fe738dd3217ec11b9e433e25fd36248f35032c0fd7f`。GitHub 保存原清单中的 53 份文件和全部 10 份论文分析与核验文件。原交付核验逐字节检查 49 个表格、报告文本及部署文件，另外检查三份 PDF 的页数与提取文本，并记录渲染结果。[55 文件清单](reproducibility/formal-v4-sha256.json) · [原始交付核验](outputs/formal-v4/formal/交付复现核验.json)
-
-## 实验结果和统计口径
-
-| 冻结程序与面板 | 平均拖期（分钟/单） | 11 种方法中的排名 | 逐例最优数（含并列） |
-|---|---:|---:|---:|
-| 论文主方法 `fixed-pooled`，288 道盲测题 | 225.8224 | 1 | 61 |
-| 原登记主方法 `always`，288 道盲测题 | 227.2142 | 3 | 47 |
-| 论文主方法 `fixed-pooled`，48 道迁移题 | 196.5303 | 3 | 8 |
-| 条件启用 GPT 改写 `adaptive`，48 道迁移题 | 195.0685 | 1 | 10 |
-
-每个订单的拖期为 `max(0, 完工时刻 − 交期)`。先在每道题内对订单取算术平均，再对算例等权平均。RH-ALNS 在每道题内先平均三个预登记求解种子 457、631、829。逐例最优的绝对容差为 `1e-8` 分钟。表中的 `mean_case_p95_ms` 是各算例单步决策耗时 P95 的均值，`mean_decision_ms_per_case` 是各算例累计在线决策耗时的均值，均取自原始测量。
-
-| 要查阅的结果 | 文件 |
-|---|---|
-| 11 种方法的盲测、迁移和分规模排名 | [盲测主表](outputs/paper/main.csv) · [迁移表](outputs/paper/transfer.csv) · [五个规模分组](outputs/paper/by-size.csv) |
-| 设计种子的独立结果与组内离散程度 | [两个面板的种子成绩](outputs/paper/design-seeds.csv) |
-| 事后推断、条件子代的成对比较与来源 | [55 项比较](outputs/paper/blind-pairwise.csv) · [逐候选](outputs/paper/mechanism-candidates.csv) · [逐轮](outputs/paper/mechanism-by-round.csv) · [机制汇总](outputs/paper/mechanism-summary.json) |
-| 原登记的十项比较、逐例成绩与正式报告 | [原盲测逐例数据](outputs/formal-v4/formal/blind/per-case.csv) · [原迁移逐例数据](outputs/formal-v4/formal/transfer/per-case.csv) · [原实验报告 PDF](outputs/formal-v4/formal/正式实验报告.pdf) · [原框架与伪代码 PDF](outputs/formal-v4/formal/框架与伪代码.pdf) |
-| 本次离线验收 | [原报告重建核验](outputs/paper/report-rebuild-audit.json) · [排程回放和重构代码核验](outputs/paper/schedule-replay-audit.json) |
-| 搜索、学习、调参与计算成本 | [原训练曲线](outputs/formal-v4/formal/training-curves.pdf) · [固定诊断集逐轮成绩](outputs/formal-v4/formal/search-curves.csv) · [实际在位轨迹](outputs/formal-v4/formal/incumbent-trajectories.csv) · [图模型记录](outputs/formal-v4/formal/graph-training.json) · [规则调参](outputs/formal-v4/formal/rule-tuning.json) · [离线成本](outputs/formal-v4/formal/design-costs-by-method.csv) |
-
-原正式表的 `primary_minus_method` 表示 `always` 减去行方法，Holm 校正在该面板预登记的十项比较内进行。论文的 `blind-pairwise.csv` 将 11 种方法全部 55 对纳入同一个 Holm 校正族。`mean_a_minus_b_minutes` 小于零表示 A 的拖期更低。每个 95% 区间为逐对区间，按规模分层，先抽物理配置再抽同配置算例，共 10,000 次重采样。双侧检验使用 40,000 次配置级配对符号置换，随机种子为 20261126。论文主方法比 `always` 的均值低 1.3918 分钟，逐对 95% 区间为 [−3.3808, 0.4094] 分钟。[统计实现](agent/formal/statistics.py)
-
-## 论文主方法的框架与算法
-
-离线个体是一套可执行调度程序，能决定何时迁移资源、生成哪些候选布局、选择何种布局以及如何派工。`fixed-pooled` 固定父代和供体选择、变异组合与评估预算。模型在此流程内诊断开发表现，给出规则改动和可观察的启用条件，并可修复未通过检查的改动。每一项改动编译为两个完整子代。`U` 直接使用该改动，`H` 在条件成立时使用该改动，其余状态沿用父代。
-
-```mermaid
-flowchart TD
-    A[公开可行程序与开发记录] --> B[DeepSeek 诊断、生成改动和启用条件]
-    B --> C[编译 U 与 H，检查可行性，按预算修复]
-    C --> D[在相同的 4 道发现题上评估，选 1 项改动]
-    D --> E[两批独立复验题 A 和 B，每批 4 道]
-    E --> F[U 与在位程序比较，H 同时与在位程序及 U 比较]
-    F --> G[合格程序可进入种群与历史候选集合]
-    F --> H[在 2 道独立原规模题上复验，决定是否替换在位程序]
-    G --> I[下一轮]
-    H --> I
-    I --> B
-    G --> J[全部设计种子完成后，用 144 道选模题冻结 1 个程序]
-    J --> K[在线执行迁移、布局和派工决策]
+```powershell
+& $py scripts/run_all.py --phase solve --program outputs/manuscript/deployment.json --instance result/reproduction/manuscript-case/instances/ft-blind-000-S-D1-65-50.csv --root result/reproduction/single-pce
 ```
 
-| 步骤 | `fixed-pooled` 算法伪代码 |
-|---:|---|
-| 1 | 对每个设计种子，以公开可行程序初始化种群和在位程序 `I`。 |
-| 2 | 每轮根据已见开发记录进行诊断。以在位程序为首选父代，按固定混合算子提出至多 4 项改动，编译 `U,H`，校验、去重并按剩余调用预算修复。 |
-| 3 | 在共同初态分别运行候选至订单全部完工。用 4 道发现题筛选一项改动，在 A、B 两批新题上分别比较 `U−I`、`H−I` 和 `H−U`。 |
-| 4 | 按题数合并两批差值。`U−I < −ε` 时 `U` 合格。`H−I < −ε` 且 `H−U < −ε` 时 `H` 合格。按已登记名额送交晋升，`H` 参评时同时带上其 `U` 对照。 |
-| 5 | 在两道独立晋升题上复查相应差值，符合条件时更新在位程序。依次按新在位、合格候选和已有成员保留至多 6 个个体，记录种群历史。 |
-| 6 | 三个种子各完成 30 轮后，从历代获准进入种群的不同程序及冷起点中，用 144 道独立选模题选出单个部署程序。平局时优先较短表示，再按程序散列决胜。 |
-
-其中 `ε = 1e-8` 分钟。90 轮共记录 64 次条件子代成对评估。29 次 `H` 优于当时的在位程序，其中 7 次也优于对应的 `U`。其余 22 次能够通过仅对在位程序的比较。这个计数描述复验如何筛选候选。现有实验没有单独估计这道检查对最终拖期的因果效应。
-
-最终部署程序来自设计种子 307、第 25 轮的交叉改动，采用 `U` 版本并保留父代已有逻辑。恢复证据后可查 `variants/fixed-pooled/seed-307/r25/round.json` 中的子代、成对成绩与生成回执。相同程序在第 30 轮通过晋升，最终由独立选模题选中。[冻结程序](outputs/formal-v4/formal/deployment/fixed-pooled.json) · [来源与生成回执索引](outputs/formal-v4/formal/deployment/provenance.json)
-
-## 代码和正式实验设置
-
-| 职责 | 实现 |
+| 要复现的版本 | 命令或证据 |
 |---|---|
-| 算例、可见状态、动作、仿真与逐订单核验 | [数据](data/) · [环境](environment/) · [整场执行与回放](agent/formal/simulation.py) |
-| 诊断与生成、父代选择、种群更新 | [进化流程](agent/formal/evolution.py) · [模型请求与回执](agent/formal/design_client.py) |
-| 子代编译、两批比较、晋升、部署选模 | [子代生成](agent/formal/variation.py) · [程序语法](agent/design/framework_edits.py) · [成对复验与晋升](agent/formal/confirmation.py) · [冻结选模](agent/formal/selection.py) |
-| GPT 流程变体、学习与运筹对照 | [外层流程](agent/formal/outer.py) · [Graph-Residual](agent/formal/graph_learning.py) · [规则与滚动优化](agent/baselines/) |
-| 原协议、论文口径与证据读取 | [预登记配置](agent/formal/protocol.py) · [论文分析](reproducibility/paper.py) · [证据复现](reproducibility/release.py) |
-| 原登记报告、科研绘图与逐单审计 | [原报告生成](agent/formal/publication.py) · [绘图与 PDF](agent/formal/figures.py) · [审计函数](agent/formal/audit.py) |
+| 本文 PCE 主表、机制、部署程序 | `python -m reproducibility`。所有产物在 [当前论文目录](outputs/manuscript/) |
+| 学校服务器原始表格、曲线和中文报告 | 从公开归档恢复后执行 `python scripts/run_all.py --profile pce-ablation --phase report --offline --root result/reproduction/pce-ablation-v1`。[完整恢复命令](#已完成的-pce-补充消融实验) · [逐轮曲线](outputs/pce-ablation-v1/search-curves.pdf) · [发布清单](reproducibility/pce-ablation-v1/published-sha256.json) |
+| 首次正式研究的排名、五个规模分组与 55 项事后比较 | `python scripts/reproduce.py --tables-only`。该历史入口写入 [旧版论文结果](outputs/paper/)，其中 `fixed-pooled` 为当时的论文参照。原预登记的十项比较以 `always` 为参照。[原报告](outputs/formal-v4/formal/正式实验报告.pdf) · [原训练曲线](outputs/formal-v4/formal/training-curves.pdf) |
+| 持有本地正式证据 ZIP，重建原表图及回放 9,072 份排程 | `python scripts/reproduce.py --verify-schedules --evidence 'D:\archives\正式实验证据.zip'`。可用 `--work-dir` 和 `--output` 指定独立目录。原发布 55 个文件均有清单，GitHub 提供其中 53 个。大型原始证据 ZIP 与 Graph-Residual 检查点由作者离线保管。[原清单](reproducibility/formal-v4-sha256.json) · [排程核验](outputs/paper/schedule-replay-audit.json) |
 
-11 种方法包括 `fixed-pooled`、`always`、`adaptive`、`random-workflow`、EoH、EvoDR、Graph-Residual、Periodic-ATC、Urgent-ATC、RH-MILP 和 RH-ALNS。六种生成式方法均由 DeepSeek 生成程序，种子为 101、211、307。`always` 和 `adaptive` 另使用 GPT 改写外层流程。EoH 和 EvoDR 是针对本调度环境的适配。每方法每种子每轮最多 3 次内层调用、17,800 个输出 token、64 个候选仿真名额及 6 个晋升名额。图模型从三个随机初始化训练。规则和滚动搜索在开发题上标定。[方法预算](outputs/formal-v4/formal/design-budgets.csv) · [外层启用审计](outputs/formal-v4/formal/outer-activation-audit.json)
-
-盲测覆盖 4 阶段 35 单、6 阶段 80 单、8 阶段 160 单三种规模，每种各 96 题，包含三个场景、两档负荷和两档迁移时间。144 道选模题与盲测题独立。迁移面板将同一冻结程序用于 50 单和 100 单各 24 题。正式运行环境、模型尝试与实际耗时可在恢复目录的 `runtime.json` 及发布的 [用量记录](outputs/formal-v4/formal/usage.json) 中核对。
+实验实现按职责分布于[仿真与逐订单核验](agent/formal/simulation.py)、[模型诊断与进化](agent/formal/evolution.py)、[子代编译](agent/formal/variation.py)、[成对复验与晋升](agent/formal/confirmation.py)、[冻结选模](agent/formal/selection.py)和[方法登记](agent/formal/protocol.py)。补充消融全量运行与续跑命令见[学校服务器章节](#在学校-linux-服务器运行-pce-补充消融实验)。
 
 ## 从空目录独立运行原协议
 
@@ -117,7 +68,7 @@ $env:DEEPSEEK_KEY_FILE = 'D:\keys\deepseek.txt'
 & $py scripts/run_all.py --phase status --root result/independent/formal
 & $py scripts/run_all.py --help
 
-# 已做完离线恢复后，用论文冻结程序求解一例并核验
+# 已做完离线恢复后，用首次正式研究的 fixed-pooled 冻结程序求解一例并核验
 $case = Get-ChildItem -LiteralPath 'result/reproduction/formal-v4/instances' -Filter 'ft-blind-*.csv' |
     Sort-Object Name | Select-Object -First 1
 & $py scripts/run_all.py --phase solve --program 'outputs/formal-v4/formal/deployment/fixed-pooled.json' --instance $case.FullName --root result/single-formal
@@ -131,11 +82,11 @@ $case = Get-ChildItem -LiteralPath 'result/reproduction/formal-v4/instances' -Fi
 
 | 方法 | 原盲测题 | 迁移题 |
 |---|---:|---:|
-| 完整 PCE（`fixed-pooled`） | 228.5710 | 197.5156 |
-| 变体 1（`pce-incumbent-only`） | **227.0377** | 196.8050 |
-| 变体 2（`pce-u-only`） | 228.3644 | **196.7331** |
+| 严格双参照组（`fixed-pooled`） | 228.5710 | 197.5156 |
+| 论文主方法 PCE（原变体 1，`pce-incumbent-only`） | **227.0377** | 196.8050 |
+| 仅无条件子代组（`pce-u-only`） | 228.3644 | **196.7331** |
 
-每组另用独立选模题冻结一个实际部署程序，与八个历史对照共同排名。11 种部署方法中，变体 1 在原盲测题排第一（225.7514），完整 PCE 在迁移题排第一（194.4924）。[原盲测题部署排名](outputs/pce-ablation-v1/blind/deployment-ranking.csv) · [迁移题部署排名](outputs/pce-ablation-v1/transfer/deployment-ranking.csv) · [两项预指定配对检验](outputs/pce-ablation-v1/blind/paired-contrasts.csv) · [诊断曲线](outputs/pce-ablation-v1/search-curves.pdf)
+每组另用独立选模题冻结一个实际部署程序，与八个历史对照共同排名。11 种部署方法中，论文主方法 PCE 在原盲测题排第一（225.7514），严格双参照组在迁移题排第一（194.4924）。[原盲测题部署排名](outputs/pce-ablation-v1/blind/deployment-ranking.csv) · [迁移题部署排名](outputs/pce-ablation-v1/transfer/deployment-ranking.csv) · [两项预指定配对检验](outputs/pce-ablation-v1/blind/paired-contrasts.csv) · [诊断曲线](outputs/pce-ablation-v1/search-curves.pdf)
 
 **预算核对。** 服务端汇总了 742 次逻辑请求的成功回执。`pce-incumbent-only` 的种子 211 第 15 轮有一次修复请求超时，原尝试被移至单独目录后，同一请求被重新发送。该轮成功回执合计 16,641 个输出 token，超时尝试的实际消耗未知，按请求上限最多另计 7,800 个。该轮物理输出总量因此在 16,641 至 24,441 之间，无法确认是否低于或等于登记上限 17,800。服务器逐轮表中的 742 次物理尝试未计入这一次超时，结合单独记录共 743 次。论文中比较设计成本时应披露这项偏差。[服务端原始逐轮表](outputs/pce-ablation-v1/round-costs.csv) · [超时记录](reproducibility/pce-ablation-v1/transport-failures/03-repair-attempt-0001-timeout.json) · [恢复记录](reproducibility/pce-ablation-v1/transport-failures/recovery.json)
 
@@ -161,9 +112,9 @@ if ($LASTEXITCODE -ne 0) { throw '解压失败' }
 
 | 实验组 | H 在两批合并复验与独立晋升中的规则 | 进入后续反馈与选模的程序 |
 |---|---|---|
-| 完整 PCE `fixed-pooled` | H 同时胜过在位程序 I 和匹配的 U | 按原流程入选的 U、H 及公共冷起点 |
-| 变体 1 `pce-incumbent-only` | H 胜过 I 即通过。匹配的 U 随 H 晋升复验，记录 H−U | 同完整 PCE，放宽两处胜出判定 |
-| 变体 2 `pce-u-only` | 仅对 U 去重、仿真、复验和晋升。原提案的条件保存在审计记录 | U 及公共冷起点 |
+| 严格双参照组 `fixed-pooled` | H 同时胜过在位程序 I 和匹配的 U | 按原流程入选的 U、H 及公共冷起点 |
+| 论文主方法 PCE（原变体 1）`pce-incumbent-only` | H 胜过 I 即通过。匹配的 U 随 H 晋升复验，记录 H−U | 按种群规则保留的 U、H 及公共冷起点 |
+| 仅无条件子代组（原变体 2）`pce-u-only` | 仅对 U 去重、仿真、复验和晋升。原提案的条件保存在审计记录 | U 及公共冷起点 |
 
 通过两批复验的候选可以进入种群，独立晋升决定是否更换在位程序。最终冻结时，每条链已入选的程序与公共冷起点在同一套 144 道选模题上比较。
 
@@ -322,7 +273,7 @@ bash scripts/run_pce_ablation.sh report --offline
 
 ### 6. 论文产物与取回
 
-默认输出目录中的 `blind/` 与 `transfer/` 各含九条设计链的 `seed-cases.csv`、逐种子 `by-seed.csv`、三种子等权的 `seed-means.csv` 和每题三种子均值。主分析以原盲测题三种子等权平均拖期为准。预指定的两项比较为完整 PCE 减变体 1、变体 1 减变体 2，负差有利于前者。先在同种子同题配对，再按题平均三个差值。95% 区间在规模内按物理配置及配置内算例分层重采样 10,000 次，置换检验按物理配置做 40,000 次随机符号翻转。两项原盲测检验统一作 Holm 校正，区间以这三个设计种子为条件。结果见 `blind/paired-contrasts.csv`，逐种子差值另存。
+默认输出目录中的 `blind/` 与 `transfer/` 各含九条设计链的 `seed-cases.csv`、逐种子 `by-seed.csv`、三种子等权的 `seed-means.csv` 和每题三种子均值。主分析以原盲测题三种子等权平均拖期为准。预指定的两项比较为严格双参照组减论文主方法 PCE、PCE 减仅无条件子代组，负差有利于前者。先在同种子同题配对，再按题平均三个差值。95% 区间在规模内按物理配置及配置内算例分层重采样 10,000 次，置换检验按物理配置做 40,000 次随机符号翻转。两项原盲测检验统一作 Holm 校正，区间以这三个设计种子为条件。结果见 `blind/paired-contrasts.csv`，逐种子差值另存。
 
 部署表 `deployment-ranking.csv` 汇总 3 个本次冻结的部署程序与 8 个原正式对照，逐例值在 `deployment-cases.csv`。各行注明来源，排名与含并列的逐例最优数均在各自的 11 个方法内重算。历史与本次的在线耗时来自各自机器。验收数量如下。
 

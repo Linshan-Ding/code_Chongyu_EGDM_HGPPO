@@ -9,7 +9,7 @@ from agent.formal.selection import choose, deployed
 from agent.formal.simulation import descriptor_key, packed_read, simulate, witness_path
 from agent.paper.storage import read_json
 
-from .paper import PAPER_METHOD
+from .formal_v4_paper import PAPER_METHOD
 
 
 def check_current_code(work):

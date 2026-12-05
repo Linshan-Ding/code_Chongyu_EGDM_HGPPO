@@ -1,12 +1,12 @@
 # Facts: results (Sections V-B to V-H, S5-S7)
 
 Verified against commit 7c16454 of the code repository. Every number in the manuscript is printed through a
-macro or table written by `paper_assets/scripts/make_tables.py`; the values below are for the author's reading.
+macro or table written by `paper_assets/formal-v4/scripts/make_tables.py`; the values below are for the author's reading.
 
 Sources: `outputs/paper/{main,by-size,transfer,blind-pairwise,design-seeds,mechanism-*}.csv`,
 `outputs/formal-v4/formal/{design-costs-by-method,design-budgets,search-curves,outer-activation}.csv`,
-`outputs/formal-v4/formal/deployment/fixed-pooled.json`, and the recomputed files in `paper_assets/derived/`
-(written by `paper_assets/scripts/derive.py`; the blind all-pairs family is reproduced exactly, 55 of 55 rows).
+`outputs/formal-v4/formal/deployment/fixed-pooled.json`, and the recomputed files in `paper_assets/formal-v4/derived/`
+(written by `paper_assets/formal-v4/scripts/derive.py`; the blind all-pairs family is reproduced exactly, 55 of 55 rows).
 
 ## Blind panel, 288 cases (Section V-C)
 

@@ -59,14 +59,20 @@ def check_inputs(names=None, evidence=None):
     return checks
 
 
-def isolated(path):
+def isolated(path, *, manuscript=False):
     path = path.resolve()
     protected = (
         PROJECT / "outputs/formal-v4",
+        PROJECT / "outputs/pce-ablation-v1",
+        DEFAULT_OUTPUT if manuscript else PROJECT / "outputs/manuscript",
         PROJECT / "result/formal-v4",
+        PROJECT / "reproducibility",
+        PROJECT / "paper_assets",
         PROJECT / ".cleanup-work",
         PROJECT / ".git",
     )
+    if manuscript:
+        protected += (PROJECT / "result/pce-ablation-v1", PROJECT / "result/school-results")
     if any(path.is_relative_to(p) or p.is_relative_to(path) for p in protected):
         raise ValueError(f"Choose a separate reproduction directory: {path}")
     return path

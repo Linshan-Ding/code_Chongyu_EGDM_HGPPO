@@ -7,8 +7,8 @@
 机检命令（在代码仓库根目录执行）：
 
 ```
-python paper_assets/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.tex --method-name PCE --display-style cited --outline-dir paper_assets/revision
-PAPER_ROOT=<paper> python paper_assets/scripts/check.py
+python paper_assets/formal-v4/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.tex --method-name PCE --display-style cited --outline-dir paper_assets/formal-v4/revision
+PAPER_ROOT=<paper> python paper_assets/formal-v4/scripts/check.py
 ```
 
 ## 第 1 轮 逻辑审读

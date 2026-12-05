@@ -1,0 +1,7 @@
+﻿panel,paper_primary,method,seeds,cases,mean_tardiness,seed_sample_sd,rank
+blind,True,pce-incumbent-only,3,288,227.03772757079264,1.144426669692988,1
+blind,False,pce-u-only,3,288,228.36441916776315,0.8391641035785982,2
+blind,False,fixed-pooled,3,288,228.57101205903484,1.2369215423049982,3
+transfer,False,pce-u-only,3,48,196.73306820116932,1.614092164243137,1
+transfer,True,pce-incumbent-only,3,48,196.80499527862926,0.8071015697823969,2
+transfer,False,fixed-pooled,3,48,197.51558170716854,2.628242780059169,3

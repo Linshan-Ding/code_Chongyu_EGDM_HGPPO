@@ -6,10 +6,10 @@ import matplotlib as mpl
 
 from scifig_style import CYCLE, MM, OI, use_scifig  # noqa: F401
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 PAPER_OUT = REPO / "outputs" / "paper"
 FORMAL = REPO / "outputs" / "formal-v4" / "formal"
-DERIVED = REPO / "paper_assets" / "derived"
+DERIVED = REPO / "paper_assets" / "formal-v4" / "derived"
 COL1, COL2 = 88.0, 181.0            # IEEE column and page widths (88.9 mm, 181.8 mm) less a small margin
 
 PCE = "fixed-pooled"

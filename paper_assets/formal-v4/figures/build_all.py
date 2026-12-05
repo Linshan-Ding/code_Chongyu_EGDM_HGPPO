@@ -28,10 +28,10 @@ for pdf in sorted(HERE.glob("fig-*.pdf")):            # 碰撞与闭口机检:�
 for pdf in sorted(HERE.glob("fig-*.pdf")):            # PNG 目检稿
     if stale(pdf, pdf.with_suffix(".png")):
         run(["pdftoppm", "-png", "-r", "130", "-singlefile", pdf.name, pdf.stem], pdf.name)
-# 与 manuscript 技能同用时本目录在代码仓库的 paper_assets/figures/:论文仓库只收成品 PDF(源码、CSV、PNG 留在这里)
+# 与 manuscript 技能同用时本目录在代码仓库的 paper_assets/formal-v4/figures/:论文仓库只收成品 PDF(源码、CSV、PNG 留在这里)
 paper = os.environ.get("PAPER_ROOT")
 target = Path(paper) / "figures" if paper else next(
-    (c / "figures" for c in (HERE.parents[2] / "paper", HERE.parents[1] / "paper") if (c / "main.tex").exists()), None)
+    (c / "figures" for c in (HERE.parents[3] / "paper", HERE.parents[2] / "paper") if (c / "main.tex").exists()), None)
 if target is not None and target.resolve() != HERE:
     target.mkdir(parents=True, exist_ok=True)
     for pdf in sorted(HERE.glob("fig-*.pdf")):

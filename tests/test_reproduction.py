@@ -12,7 +12,7 @@ from agent.formal.evidence import file_hash
 from agent.formal.protocol import PRIMARY
 from agent.formal.statistics import all_pairs, stats
 from reproducibility import release
-from reproducibility.paper import PAPER_METHOD
+from reproducibility.formal_v4_paper import PAPER_METHOD
 from reproducibility.release import RELEASE, isolated, prepare
 
 

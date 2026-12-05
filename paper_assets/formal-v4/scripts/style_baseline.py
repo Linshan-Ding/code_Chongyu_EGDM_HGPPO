@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure the prose style of published papers and write style_baseline.json.
 
-    python scripts/style_baseline.py                      # reads paper_assets/style_corpus/*
+    python scripts/style_baseline.py                      # reads paper_assets/formal-v4/style_corpus/*
     python scripts/style_baseline.py --corpus ~/venue-papers
 
 Statistics: mean sentence length, sentence-length CV, sentence-initial connective

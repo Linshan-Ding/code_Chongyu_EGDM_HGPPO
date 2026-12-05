@@ -1,0 +1,190 @@
+{
+  "format": "formal-tardiness-deployment-1",
+  "method": "pce-incumbent-only",
+  "solver": "a604d4ed6995be396d00b947518074cfe95dc3178a189e09f418879e0c3305d9",
+  "descriptor": {
+    "evolved": {
+      "switch": "queue + transit - late - urgent",
+      "then": {
+        "switch": "transit + queue - late",
+        "then": {
+          "switch": "route_spread + transit + queue - late",
+          "then": {
+            "generators": [
+              "short_forecast",
+              "weighted_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 4,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 8,
+              "buffer": 0.25
+            }
+          },
+          "else": {
+            "generators": [
+              "forecast",
+              "short_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 2,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 0,
+              "buffer": 0.1
+            }
+          }
+        },
+        "else": {
+          "switch": "route_spread + transit + queue - late",
+          "then": {
+            "generators": [
+              "short_forecast",
+              "weighted_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 3,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 2,
+              "buffer": 0.5
+            }
+          },
+          "else": {
+            "generators": [
+              "forecast",
+              "short_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 2,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 0,
+              "buffer": 0.1
+            }
+          }
+        }
+      },
+      "else": {
+        "switch": "transit + queue - late",
+        "then": {
+          "switch": "route_spread + transit + queue - late",
+          "then": {
+            "generators": [
+              "short_forecast",
+              "weighted_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 3,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 8,
+              "buffer": 0.5
+            }
+          },
+          "else": {
+            "generators": [
+              "forecast",
+              "short_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 2,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 0,
+              "buffer": 0.1
+            }
+          }
+        },
+        "else": {
+          "switch": "route_spread + transit + queue - late",
+          "then": {
+            "generators": [
+              "short_forecast",
+              "weighted_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 3,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 2,
+              "buffer": 0.5
+            }
+          },
+          "else": {
+            "generators": [
+              "forecast",
+              "short_forecast",
+              "visible",
+              "urgent",
+              "neighbors"
+            ],
+            "width": 2,
+            "pairs": false,
+            "margin": 0.05,
+            "gate": "1",
+            "layout": "z",
+            "dispatch": "atc",
+            "projection": {
+              "arrivals": 0,
+              "starts": 0,
+              "buffer": 0.1
+            }
+          }
+        }
+      }
+    },
+    "unit": true,
+    "seed": 0
+  }
+}

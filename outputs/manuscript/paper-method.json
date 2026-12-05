@@ -1,0 +1,39 @@
+{
+  "paper_primary": "pce-incumbent-only",
+  "selection": "post_hoc_after_supplemental_results",
+  "study": "pce-ablation-v1",
+  "analysis": "supplement_on_previously_unblinded_fixed_cases",
+  "formal_v4_registered_primary": "always",
+  "formal_v4_retrospective_paper_method": "fixed-pooled",
+  "supplemental_registered_primary": "fixed-pooled",
+  "registered_contrasts": [
+    [
+      "fixed-pooled",
+      "pce-incumbent-only"
+    ],
+    [
+      "pce-incumbent-only",
+      "pce-u-only"
+    ]
+  ],
+  "design_seeds": [
+    101,
+    211,
+    307
+  ],
+  "selection_cases": 144,
+  "panels": {
+    "blind": {
+      "cases": 288,
+      "seed_rows": 2592,
+      "deployment_rows": 3168
+    },
+    "transfer": {
+      "cases": 48,
+      "seed_rows": 432,
+      "deployment_rows": 528
+    }
+  },
+  "solver": "a604d4ed6995be396d00b947518074cfe95dc3178a189e09f418879e0c3305d9",
+  "freeze_digest": "c814d66f199f34e0a32038f5e88dc74c3e1de2b3b04ce88a7ae366dbc35e94a1"
+}

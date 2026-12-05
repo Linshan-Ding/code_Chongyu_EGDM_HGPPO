@@ -1,232 +1,256 @@
-"""Build the manuscript's analysis from the frozen November 2026 release."""
+"""Rebuild the current paper from the released case scores and frozen programs."""
 
-import csv
-from collections import Counter
-from math import isfinite
+import argparse
+import json
+from math import isclose
 from pathlib import Path
 
-from agent.formal.protocol import EPS, GENERATIVE, METHODS
-from agent.formal.protocol import PRIMARY as REGISTERED_PRIMARY
-from agent.formal.statistics import all_pairs, stats
+from agent.formal.evidence import file_hash
+from agent.formal.pce_assessment import check_freeze, read_csv
+from agent.formal.pce_report import deployment_ranking, seed_tables
+from agent.formal.protocol import (
+    EPS,
+    PCE_ARMS,
+    PCE_CONTRASTS,
+    PCE_STUDY,
+    REGISTERED_PRIMARY,
+    immutable,
+)
+from agent.formal.selection import choose
+from agent.formal.statistics import paired_seed_contrasts
 from agent.formal.tables import csv_file
 from agent.paper.storage import json_digest, read_json, write_json
 
-# A presentation decision made after the original blind evaluation.
-PAPER_METHOD = "fixed-pooled"
-PANELS = {
-    "blind": {"S": (35, 96), "M": (80, 96), "L": (160, 96)},
-    "transfer": {"M": (50, 24), "L": (100, 24)},
-}
-TABLE_INPUTS = [
-    "freeze.json",
-    *(
-        f"{split}/{name}"
-        for split in PANELS
-        for name in ("per-case.csv", "design-seeds.csv", "summary.json")
-    ),
+# The signed formal-v4 command imports these three historical entry points by name.
+from .formal_v4_paper import PAPER_METHOD as ORIGINAL_PAPER_METHOD
+from .formal_v4_paper import TABLE_INPUTS, build_tables, mechanism
+from .pce_inputs import SPLITS, registration
+from .release import PROJECT, isolated
+
+__all__ = [
+    "PAPER_METHOD",
+    "TABLE_INPUTS",
+    "build_tables",
+    "main",
+    "mechanism",
+    "rebuild",
+    "replay_case",
 ]
 
-
-def _read_csv(path):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        return list(csv.DictReader(stream))
-
-
-def _case_records(folder, sizes):
-    records = _read_csv(folder / "per-case.csv")
-    cases = {}
-    for row in records:
-        for field in ("mean_tardiness", "decision_ms", "p95_ms"):
-            row[field] = float(row[field])
-            if not isfinite(row[field]) or row[field] < 0:
-                raise ValueError(f"Invalid {field} for {row['case']}")
-        group = (row["size"], row["cell"])
-        if cases.setdefault(row["case"], group) != group:
-            raise ValueError("A paired case changed its physical setting")
-        seeds = int(row["online_runs"])
-        if seeds != (3 if row["method"] == "RH-ALNS" else 1):
-            raise ValueError("Unexpected online seed count")
-    if Counter(size for size, _ in cases.values()) != {
-        s: n for s, (_, n) in sizes.items()
-    } or {r["method"] for r in records} != set(METHODS):
-        raise ValueError("Incomplete registered panel")
-    return records
+# This is a manuscript decision after the supplemental results were available.
+# The primary recorded by each experiment is read separately from its protocol.
+PAPER_METHOD = "pce-incumbent-only"
+SOURCE = PROJECT / "outputs" / PCE_STUDY
+EVIDENCE = PROJECT / "reproducibility" / PCE_STUDY
+OUTPUT = PROJECT / "outputs/manuscript"
 
 
-def _ranking(rows):
+def verified_deployment(frozen, reg):
+    """Repeat selection on the recorded independent scores, without consulting either test panel."""
+    if (
+        frozen["selection"] != json_digest(reg["panels"]["selection"])
+        or frozen["primary"] != reg["primary"]
+    ):
+        raise ValueError("The supplemental freeze and its registration disagree")
+    scores, catalog = frozen["scores"], frozen["catalog"]
+    for method in reg["methods"]:
+        options = {}
+        for seed in reg["seeds"]:
+            run = f"{method}/{seed}"
+            pool = {key: catalog[key] for key in frozen["eligible"][run]}
+            if choose(pool, scores) != frozen["runs"][run]:
+                raise ValueError(f"Seed-level freeze differs: {run}")
+            options.update(pool)
+        if choose(options, scores) != frozen["methods"][method]:
+            raise ValueError(f"Deployment freeze differs: {method}")
+    solver = frozen["methods"][PAPER_METHOD]
+    return {
+        "format": "formal-tardiness-deployment-1",
+        "method": PAPER_METHOD,
+        "solver": solver,
+        "descriptor": catalog[solver],
+    }
+
+
+def _label(split, rows):
     return [
-        dict(
-            rank=i,
-            method=r["method"],
-            paper_primary=r["method"] == PAPER_METHOD,
-            registered_primary=r["method"] == REGISTERED_PRIMARY,
-            cases=r["cases"],
-            mean_tardiness_minutes=r["mean_tardiness"],
-            case_best=r["case_best"],
-            mean_case_p95_ms=r["mean_case_p95_ms"],
-            mean_decision_ms_per_case=r["mean_decision_ms_per_case"],
-        )
-        for i, r in enumerate(rows, start=1)
+        dict(panel=split, paper_primary=r["method"] == PAPER_METHOD, **r) for r in rows
     ]
 
 
-def build_tables(release, output):
-    frozen = read_json(release / "freeze.json")
-    if frozen["primary"] != REGISTERED_PRIMARY or set(frozen["methods"]) != set(
-        METHODS
-    ):
-        raise ValueError("Published deployment roster differs from the registration")
-    tables, size_rows, seed_rows = {}, [], []
-    for split, sizes in PANELS.items():
-        folder = release / split
-        records = _case_records(folder, sizes)
-        original = read_json(folder / "summary.json")
-        full = stats(records)
-        if full != original["methods"]:
-            raise ValueError(
-                f"Recalculated {split} statistics differ from the original"
-            )
-        ranking = _ranking(full)
-        if split == "blind":
-            pairs = all_pairs(records, first=PAPER_METHOD)
-            against = {r["method_b"]: r for r in pairs if r["method_a"] == PAPER_METHOD}
-            for row in ranking:
-                comparison = against.get(row["method"], {})
-                row.update(
-                    fixed_pooled_minus_method_minutes=comparison.get(
-                        "mean_a_minus_b_minutes", 0.0
-                    ),
-                    paired_ci95_low_minutes=comparison.get("ci95_low"),
-                    paired_ci95_high_minutes=comparison.get("ci95_high"),
-                    posthoc_holm_p_all_55=comparison.get("holm_p"),
-                )
-            tables["blind-pairwise.csv"] = pairs
-        tables["main.csv" if split == "blind" else "transfer.csv"] = ranking
-        for size, (orders, _) in sizes.items():
-            result = stats([r for r in records if r["size"] == size])
-            if result != original["by_size"][size]:
-                raise ValueError(f"Recalculated statistics differ for {split}/{size}")
-            size_rows.extend(
-                dict(panel=split, size=size, orders=orders, **r)
-                for r in _ranking(result)
-            )
-        for r in _read_csv(folder / "design-seeds.csv"):
-            key = f"{r['method']}/{r['design_seed']}"
-            if float(r["mean_tardiness"]) != original["seed_scores"][key]:
-                raise ValueError(f"Design-seed score differs for {key}")
-            seed_rows.append(
-                dict(
-                    panel=split,
-                    **r,
-                    matches_deployment=frozen["runs"][key]
-                    == frozen["methods"][r["method"]],
-                )
-            )
-    if len(seed_rows) != len(PANELS) * (len(GENERATIVE) + 1) * 3:
-        raise ValueError("Incomplete design-seed results")
-    tables.update({"by-size.csv": size_rows, "design-seeds.csv": seed_rows})
-    for name, records in tables.items():
-        csv_file(output / name, records)
+def verified_inputs():
+    manifest = read_json(EVIDENCE / "published-sha256.json")
+    for name, digest in manifest["server_files"].items():
+        if file_hash(SOURCE / name) != digest:
+            raise ValueError(f"Supplemental release checksum mismatch: {name}")
+    reg = registration()
+    frozen = check_freeze(SOURCE, reg)
+    summary = read_json(SOURCE / "summary.json")
+    if summary["freeze"] != json_digest(frozen):
+        raise ValueError("Published scores refer to a different supplemental freeze")
+    return reg, frozen, summary, manifest
 
 
-def mechanism(work, output):
-    """Trace each evaluated conditional program to its matched unconditional version."""
-    reg = read_json(work / "registry.json")
-    frozen = read_json(work / "freeze.json")["methods"][PAPER_METHOD]
-    candidates, rounds, origins = [], [], []
-    for seed in reg["seeds"]:
-        previous_hash = None
-        for generation in range(1, reg["rounds"] + 1):
-            path = Path(
-                "variants",
-                PAPER_METHOD,
-                f"seed-{seed}",
-                f"r{generation:02d}",
-                "round.json",
-            )
-            record = read_json(work / path)
-            digest = record.pop("record_hash")
-            if (
-                json_digest(record) != digest
-                or record["previous_record_hash"] != previous_hash
-                or (record["method"], record["seed"], record["generation"])
-                != (PAPER_METHOD, seed, generation)
-            ):
-                raise ValueError(f"Invalid design lineage: {path}")
-            previous_hash = digest
-            confirm, promo = record["confirmation"], record["promotion"]
-            if confirm["rule"] != "pooled":
-                raise ValueError("Unexpected confirmation rule")
-            counts = Counter()
-            for h, u in confirm["guard_controls"].items():
-                scores = confirm["scores"][h]
-                inc, control = scores["versus_incumbent"], scores["versus_u"]
-                wins_inc = inc["pooled_delta_minutes"] < -EPS
-                wins_u = control["pooled_delta_minutes"] < -EPS
-                if (wins_inc, wins_u) != (inc["passes"], control["passes"]):
-                    raise ValueError(f"Invalid recorded comparison: {path}")
-                counts["evaluated"] += 1
-                counts["beats_incumbent"] += wins_inc
-                counts["beats_both"] += wins_inc and wins_u
-                counts["beats_incumbent_only"] += wins_inc and not wins_u
-                candidates.append(
-                    dict(
-                        design_seed=seed,
-                        generation=generation,
-                        conditional=h,
-                        unconditional=u,
-                        incumbent=promo["previous_incumbent"],
-                        h_minus_incumbent_minutes=inc["pooled_delta_minutes"],
-                        h_minus_u_minutes=control["pooled_delta_minutes"],
-                        beats_incumbent=wins_inc,
-                        beats_both=wins_inc and wins_u,
-                        round_record=path.as_posix(),
-                        record_hash=digest,
-                    )
-                )
-            rounds.append(
-                dict(
-                    design_seed=seed,
-                    generation=generation,
-                    **{
-                        name: counts[name]
-                        for name in (
-                            "evaluated",
-                            "beats_incumbent",
-                            "beats_both",
-                            "beats_incumbent_only",
-                        )
-                    },
-                    round_record=path.as_posix(),
-                    record_hash=digest,
-                )
-            )
-            member = record["population"].get(frozen)
-            if member and member["generation"] == generation:
-                origins.append(
-                    dict(
-                        seed=seed,
-                        generation=generation,
-                        operator=member["operator"],
-                        version=member["version"],
-                        round_record=path.as_posix(),
-                        record_hash=digest,
-                    )
-                )
-    totals = {
-        k: sum(r[k] for r in rounds)
-        for k in ("evaluated", "beats_incumbent", "beats_both", "beats_incumbent_only")
+def rebuild(output=OUTPUT, *, tables_only=False):
+    output = isolated(output, manuscript=True)
+    reg, frozen, summary, manifest = verified_inputs()
+    deployment = verified_deployment(frozen, reg)
+    tables = {
+        name: []
+        for name in (
+            "seed-summary",
+            "by-seed",
+            "deployment-ranking",
+            "deployment-by-size",
+            "paired-contrasts",
+        )
     }
-    csv_file(output / "mechanism-candidates.csv", candidates)
-    csv_file(output / "mechanism-by-round.csv", rounds)
-    write_json(
-        output / "mechanism-summary.json",
-        dict(
-            method=PAPER_METHOD,
-            analysis="post_hoc",
-            rounds=len(rounds),
-            **totals,
-            frozen_program=frozen,
-            origins=origins,
-        ),
+    counts = {}
+    for split in SPLITS:
+        cases = reg["panels"][split]
+        rows = read_csv(SOURCE / split / "seed-cases.csv")
+        for row in rows:
+            if frozen["runs"][f"{row['method']}/{row['design_seed']}"] != row["solver"]:
+                raise ValueError(
+                    f"Seed score belongs to another frozen solver: {row['case']}"
+                )
+        means, per_seed, _ = seed_tables(rows, reg, split)
+        for row in means:
+            row["rank"] = 1 + sum(
+                m["mean_tardiness"] < row["mean_tardiness"] for m in means
+            )
+        tables["seed-summary"].extend(_label(split, means))
+        tables["by-seed"].extend(_label(split, per_seed))
+        deployed = read_csv(SOURCE / split / "deployment-cases.csv")
+        ranking = deployment_ranking(deployed, cases)
+        if ranking != summary["panels"][split]["deployment_ranking"]:
+            raise ValueError(
+                f"Deployment ranking differs from the published {split} results"
+            )
+        tables["deployment-ranking"].extend(_label(split, ranking))
+        for size in dict.fromkeys(c["size"] for c in cases):
+            part = deployment_ranking(
+                [r for r in deployed if r["size"] == size],
+                [c for c in cases if c["size"] == size],
+            )
+            tables["deployment-by-size"].extend(
+                dict(size=size, **r) for r in _label(split, part)
+            )
+        counts[split] = {
+            "cases": len(cases),
+            "seed_rows": len(rows),
+            "deployment_rows": len(deployed),
+        }
+        if split == "blind":
+            contrasts, _ = paired_seed_contrasts(
+                rows, PCE_ARMS, reg["seeds"], PCE_CONTRASTS
+            )
+            if contrasts != summary["contrasts"]:
+                raise ValueError(
+                    "Recomputed paired contrasts differ from the registered analysis"
+                )
+            tables["paired-contrasts"] = contrasts
+
+    identity = {
+        "paper_primary": PAPER_METHOD,
+        "selection": "post_hoc_after_supplemental_results",
+        "study": PCE_STUDY,
+        "analysis": reg["analysis"],
+        "formal_v4_registered_primary": REGISTERED_PRIMARY,
+        "formal_v4_retrospective_paper_method": ORIGINAL_PAPER_METHOD,
+        "supplemental_registered_primary": reg["primary"],
+        "registered_contrasts": reg["contrasts"],
+        "design_seeds": reg["seeds"],
+        "selection_cases": len(reg["panels"]["selection"]),
+        "panels": counts,
+        "solver": deployment["solver"],
+        "freeze_digest": summary["freeze"],
+    }
+    if not tables_only:
+        from .manuscript_mechanism import trace_guards
+
+        records = manifest["run_records"]
+        archive = EVIDENCE / records["file"]
+        if file_hash(archive) != records["sha256"]:
+            raise ValueError("Supplemental round archive checksum mismatch")
+        guards, mechanism = trace_guards(
+            archive, PAPER_METHOD, reg, frozen, summary["design_replay"]
+        )
+        tables["conditional-candidates"] = guards
+        write_json(output / "mechanism.json", mechanism)
+    for name, data in tables.items():
+        csv_file(output / f"{name}.csv", data)
+    write_json(output / "deployment.json", deployment)
+    write_json(output / "paper-method.json", identity)
+    return output
+
+
+def replay_case(case_id, work):
+    from agent.formal.simulation import materialize, measure, replay
+
+    work = isolated(work, manuscript=True)
+    if work.is_relative_to(OUTPUT) or OUTPUT.is_relative_to(work):
+        raise ValueError("Use a work directory outside the manuscript tables")
+    reg, frozen, _, _ = verified_inputs()
+    cases = {
+        c["instance_id"]: (split, c) for split in SPLITS for c in reg["panels"][split]
+    }
+    if case_id not in cases:
+        raise ValueError(f"Unknown blind or transfer case ID: {case_id}")
+    split, case = cases[case_id]
+    deployment = verified_deployment(frozen, reg)
+    desc, solver = deployment["descriptor"], deployment["solver"]
+    immutable(work / "registry.json", reg)
+    immutable(work / "freeze.json", frozen)
+    materialize(work, [case])
+    row = measure(work, None, [desc], [case])[solver][0]
+    replay((work, case, desc))
+    reference = next(
+        r
+        for r in read_csv(SOURCE / split / "deployment-cases.csv")
+        if r["method"] == PAPER_METHOD and r["case"] == case_id
     )
+    expected = float(reference["mean_tardiness"])
+    if not isclose(row["z"], expected, abs_tol=EPS, rel_tol=0):
+        raise ValueError(
+            f"Single-case tardiness differs from the published score: {case_id}"
+        )
+    return {
+        "method": PAPER_METHOD,
+        "solver": solver,
+        "case": case_id,
+        "mean_tardiness": row["z"],
+        "published_mean_tardiness": expected,
+        "trace": row["trace"],
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--tables-only",
+        action="store_true",
+        help="Skip the round-by-round mechanism audit",
+    )
+    modes.add_argument(
+        "--replay-case",
+        metavar="ID",
+        help="Run the frozen manuscript program and verify one published case",
+    )
+    parser.add_argument(
+        "--work-dir", type=Path, help="Working directory for --replay-case"
+    )
+    parser.add_argument(
+        "--output", type=Path, help="Destination for the current manuscript results"
+    )
+    args = parser.parse_args(argv)
+    if args.replay_case:
+        if args.output:
+            parser.error("--output applies to tables; use --work-dir for case replay")
+        work = args.work_dir or PROJECT / "result/reproduction/manuscript-case"
+        print(json.dumps(replay_case(args.replay_case, work), indent=2))
+    else:
+        if args.work_dir:
+            parser.error("--work-dir requires --replay-case")
+        print(rebuild(args.output or OUTPUT, tables_only=args.tables_only), flush=True)
