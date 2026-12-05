@@ -1,0 +1,59 @@
+% Fig. 1 of the manuscript: framework of paired-confirmation evolution (PCE). Two columns, 181 mm.
+\documentclass[border=1pt]{standalone}
+\input{scifig-preamble}
+\usepackage{fontawesome5}
+\pdfmapfile{+fontawesome5.map}
+% Protocol constants come from the result macros of the manuscript (make_tables.py); the fallback values are the
+% registered constants of agent/formal/protocol.py.
+\InputIfFileExists{../../../latex_ieee_chongyu_egdm_hgppo/macros/results.tex}{}{%
+  \newcommand{\NDiscovery}{4}\newcommand{\NConfirm}{8}\newcommand{\NPromotion}{2}%
+  \newcommand{\NCasesSelection}{144}\newcommand{\NRounds}{30}\newcommand{\BudgetCalls}{3}%
+  \newcommand{\BudgetTokens}{17,800}\newcommand{\BudgetCandidates}{64}\newcommand{\BudgetPromotion}{6}}
+\setlength{\colw}{29.0mm}
+\setlength{\rowh}{42mm}
+\tikzset{
+  card/.style={draw, rounded corners=2pt, text width=22.6mm, minimum height=27mm, inner sep=1.6pt, align=center,
+               font=\scriptsize, fill=oisky!14, line width=0.6pt, anchor=center},
+  keycard/.style={card, fill=oiorange!22, line width=0.9pt},
+  datacard/.style={card, fill=oigreen!14},
+  ttl/.style={font=\footnotesize\bfseries},
+  ico/.style={font=\large, text=oigray!80!black},
+  group/.append style={inner sep=2.6mm}}
+\newcommand{\cardtext}[3]{{\large\color{#1}#2}\\[1.2pt]#3}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  % ---------------- row 0: one design round ----------------
+  \node[datacard] (pop) at (0,0) {\cardtext{oigreen!70!black}{\faSitemap}{\textbf{\footnotesize Incumbent and\\population}\\[1pt]incumbent $P^\star$,\\up to six programs $\Pi$,\\donor from $\Pi$}};
+  \node[card] (llm) at (\colw,0) {\cardtext{oiblue}{\faBrain}{\textbf{\footnotesize Inner LLM}\\[1pt]diagnosis of the\\evidence, design of\\four edits, repair}};
+  \node[keycard] (var) at (2\colw,0) {\cardtext{oivermilion}{\faCodeBranch}{\textbf{\footnotesize Paired conditional\\variation}\\[1pt]each edit $e$ with its\\condition $c_e$ yields\\[1.5pt]$P^{\mathrm{u}}$ and $P^{\mathrm{c}}$}};
+  \node[card] (dis) at (3\colw,0) {\cardtext{oiblue}{\faFilter}{\textbf{\footnotesize Discovery}\\[1pt]\NDiscovery{} short cases,\\best edit forwarded}};
+  \node[keycard] (con) at (4\colw,0) {\cardtext{oivermilion}{\faBalanceScale}{\textbf{\footnotesize Incumbent-\\referenced\\confirmation}\\[1pt]admits a child that\\beats $P^\star$ on \NConfirm{} cases}};
+  \node[card] (pro) at (5\colw,0) {\cardtext{oiblue}{\faTrophy}{\textbf{\footnotesize Promotion}\\[1pt]\NPromotion{} full-size cases,\\best admitted child\\may replace $P^\star$}};
+  \foreach \a/\b in {pop/llm, llm/var, var/dis, dis/con, con/pro} \draw[main] (\a) -- (\b);
+  \node[note, anchor=north east, text=black] (budget) at ([yshift=-1.2mm]pro.south east) {\color{oigray!80!black}\faStopwatch\enspace\color{black}%
+    Per round: at most \BudgetCalls{} LLM calls, \BudgetTokens{} output tokens, \BudgetCandidates{} candidate and \BudgetPromotion{} promotion episodes};
+  \draw[feedback] (pro.north) -- ++(0,5mm) -| node[lbl, pos=0.25] {new incumbent $P^\star$; population $\Pi\gets$ first six distinct programs of $(P^\star,E,\Pi)$} (pop.north);
+  % ---------------- row 1: archive, freeze and online use ----------------
+  \node[datacard] (arc) at (0,-\rowh) {\cardtext{oigreen!70!black}{\faArchive}{\textbf{\footnotesize Archive}\\[1pt]cold program and\\every program that\\entered $\Pi$}};
+  \node[card] (frz) at (\colw,-\rowh) {\cardtext{oiblue}{\faSnowflake}{\textbf{\footnotesize Freeze}\\[1pt]lowest mean on\\\NCasesSelection{} selection cases}};
+  \node[card] (prg) at (2\colw,-\rowh) {\cardtext{oiblue}{\faFileCode}{\textbf{\footnotesize Frozen program $P$}\\[1pt]switches over state\\features, planning\\leaves; no LLM online}};
+  \node[card, text width=40mm] (sys) at (3.75\colw,-\rowh) {{\large\color{oiblue}\faIndustry\enspace\color{oiorange!80!black}\faUserCog\enspace\color{oigray!80!black}\faRobot}\\[1.2pt]\textbf{\footnotesize Reconfigurable human--robot\\collaborative assembly}\\[1pt]orders arrive online; workers\\and robots relocate between cells};
+  \node[datacard] (out) at (5\colw,-\rowh) {\cardtext{oigreen!70!black}{\faChartLine}{\textbf{\footnotesize Outcome}\\[1pt]realized schedule,\\mean tardiness $\bar{T}$}};
+  \draw[main] (pop) -- node[lbl, right=1pt, align=left] {all members of all\\rounds and runs} (arc);
+  \draw[main] (arc) -- (frz);
+  \draw[main] (frz) -- node[lbl, above=1pt] {$P$} (prg);
+  \draw[main] (prg) -- node[lbl, above=1pt] {action $\alpha_t$} (sys);
+  \draw[main] (sys) -- (out);
+  \draw[feedback] (sys.south) -- ++(0,-4.5mm) -| node[lbl, pos=0.25] {event at time $t$, state $s_t$} (prg.south);
+  % ---------------- group frames ----------------
+  \begin{scope}[on background layer]
+    \coordinate (dtop) at ($(pro.north)+(0,6mm)$);
+    \node[group, fit=(pop)(pro)(dtop)(budget)] (design) {};
+    \coordinate (dbot) at ($(sys.south)+(0,-5.5mm)$);
+    \node[group, fit=(arc)(out)(dbot)] (deploy) {};
+  \end{scope}
+  \node[grouptab, anchor=north east] at ([xshift=-1.5mm, yshift=-0.8mm]design.north east) {Offline design: one round, \NRounds{} rounds per run};
+  \node[grouptab, anchor=south west] at ([xshift=1.5mm, yshift=0.8mm]deploy.south west) {Freeze and online deployment};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,3 @@
+# LaTeX build products of the TikZ figures
+*.aux
+*.log

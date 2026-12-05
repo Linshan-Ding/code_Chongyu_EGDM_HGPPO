@@ -1,0 +1,9 @@
+{
+ "switches": 7,
+ "leaves": 8,
+ "conditions": [
+  "queue + transit - late - urgent",
+  "transit + queue - late",
+  "route_spread + transit + queue - late"
+ ]
+}

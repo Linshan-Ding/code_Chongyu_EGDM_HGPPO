@@ -1,0 +1,211 @@
+{
+ "note": "Marks rest on the titles of the studies; partial means that the title implies the attribute without stating it.",
+ "columns": [
+  {
+   "key": "automated",
+   "header": "Automated\\\\design"
+  },
+  {
+   "key": "llm",
+   "header": "LLM\\\\variation"
+  },
+  {
+   "key": "dynamic",
+   "header": "Dynamic\\\\scheduling"
+  },
+  {
+   "key": "efficient",
+   "header": "Costly\\\\evaluation"
+  },
+  {
+   "key": "conditional",
+   "header": "Conditional\\\\variation"
+  }
+ ],
+ "studies": [
+  {
+   "group": "Genetic programming and algorithm configuration",
+   "citekey": "birattari2002racing",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "configuring metaheuristics"
+    },
+    "efficient": {
+     "value": "yes",
+     "evidence": "A racing algorithm"
+    }
+   }
+  },
+  {
+   "group": "Genetic programming and algorithm configuration",
+   "citekey": "lopez2016irace",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "automatic algorithm configuration"
+    },
+    "efficient": {
+     "value": "yes",
+     "evidence": "Iterated racing"
+    }
+   }
+  },
+  {
+   "group": "Genetic programming and algorithm configuration",
+   "citekey": "nguyen2017surrogate",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Automated Design of Dispatching Rules"
+    },
+    "dynamic": {
+     "value": "partial",
+     "evidence": "Dispatching Rules"
+    },
+    "efficient": {
+     "value": "yes",
+     "evidence": "Surrogate-Assisted Genetic Programming"
+    }
+   }
+  },
+  {
+   "group": "Genetic programming and algorithm configuration",
+   "citekey": "zhang2021surrogate",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Evolutionary Multitask Genetic Programming"
+    },
+    "dynamic": {
+     "value": "yes",
+     "evidence": "for Dynamic Flexible Job Shop Scheduling"
+    },
+    "efficient": {
+     "value": "yes",
+     "evidence": "Surrogate-Assisted"
+    }
+   }
+  },
+  {
+   "group": "Genetic programming and algorithm configuration",
+   "citekey": "zhang2021featsel",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Evolving Scheduling Heuristics via Genetic Programming"
+    },
+    "dynamic": {
+     "value": "yes",
+     "evidence": "in Dynamic Flexible Job-Shop Scheduling"
+    }
+   }
+  },
+  {
+   "group": "Genetic programming and algorithm configuration",
+   "citekey": "zhang2023taskrel",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Multitask Genetic Programming"
+    },
+    "dynamic": {
+     "value": "yes",
+     "evidence": "for Dynamic Flexible Job Shop Scheduling"
+    }
+   }
+  },
+  {
+   "group": "Heuristic design with LLMs",
+   "citekey": "romera2024funsearch",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "program search"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "with large language models"
+    }
+   }
+  },
+  {
+   "group": "Heuristic design with LLMs",
+   "citekey": "liu2024eoh",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "automatic algorithm design"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "using large language model"
+    }
+   }
+  },
+  {
+   "group": "Heuristic design with LLMs",
+   "citekey": "ye2024reevo",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "hyper-heuristics with reflective evolution"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "Large language models as hyper-heuristics"
+    }
+   }
+  },
+  {
+   "group": "Heuristic design with LLMs",
+   "citekey": "zheng2025mctsahd",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "automatic heuristic design"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "LLM-based automatic heuristic design"
+    }
+   }
+  },
+  {
+   "group": "Heuristic design with LLMs",
+   "citekey": "huang2026llmdjsp",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Automatic Programming"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "via Large Language Models"
+    },
+    "dynamic": {
+     "value": "yes",
+     "evidence": "for Dynamic Fuzzy Job Shop Scheduling Problem"
+    }
+   }
+  },
+  {
+   "group": "Heuristic design with LLMs",
+   "citekey": "qiu2026evodr",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Evolving Dispatching Rules"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "via Large Language Model"
+    },
+    "dynamic": {
+     "value": "yes",
+     "evidence": "for Dynamic Flexible Assembly Flow Shop Scheduling"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+arm,pairs_compiled,pairs_then_is_u,rounds,u_confirmed,u_beat_incumbent,u_eligible,h_confirmed,h_beat_incumbent,h_eligible,h_never_on,h_beat_both,h_tied_u,h_worse_than_u,incumbent_changes,incumbent_changes_u,archive,archive_with_switch,frozen_101_switches,frozen_101_version,frozen_101_round,frozen_101_selection,frozen_211_switches,frozen_211_version,frozen_211_round,frozen_211_selection,frozen_307_switches,frozen_307_version,frozen_307_round,frozen_307_selection,incumbent_changes_h,incumbent_changes_h_tied_u
+fixed-pooled,225,225,90,66,29,29,66,28,9,13,9,16,3,17,17,31,9,1,h,24,234.26922368643017,1,h,10,233.21179063452976,0,u,30,235.6642913542158,0,0
+pce-incumbent-only,287,287,90,77,38,38,77,31,31,16,4,18,9,25,17,63,47,7,h,14,233.99209436917894,1,u,19,234.47369581811896,3,u,27,235.0078140636374,8,6
+pce-u-only,0,0,90,66,26,26,0,0,0,0,0,0,0,15,15,26,0,0,u,14,233.2714468010091,0,u,9,235.22207591201646,0,u,10,234.46082391905014,0,0

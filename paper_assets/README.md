@@ -35,3 +35,5 @@ flowchart TD
 最终条件程序出自种子 101 第 14 轮的局部改动。它在合并复验中比 I 少 1.6859 分钟，比匹配的 U 多 0.3154 分钟。U 赢得当轮晋升，H 进入当轮种群。到独立选模时，H 为 233.9921 分钟，U 为 234.3174 分钟，最终冻结 H。完整程序、对应候选标识和归档内原始轮次路径均可复核。[部署程序](../outputs/manuscript/deployment.json) · [复验、晋升与选模记录](../outputs/manuscript/mechanism.json) · [服务器运行记录包](../reproducibility/pce-ablation-v1/pce-run-records.tar.gz)
 
 当前论文的指标、两项预指定比较、迁移结果及选择时间见[仓库首页](../README.md)。原正式实验及第一版稿件的写作资料集中在[历史版本](formal-v4/README.md)。
+
+当前稿件（IEEE TEVC 第二版）的生成链在本目录。`scripts/` 从归档结果生成表格、数字宏和交叉引用，并检查稿件的一致性与文体。`facts/` 和 `derived/` 存放事实表与衍生数据，`figures/` 存放绘图脚本和图，`refs/` 存放已核实的文献记录，`revision/` 存放修订记录与反向大纲。运行命令见[修订记录](revision/revision-notes.md)。

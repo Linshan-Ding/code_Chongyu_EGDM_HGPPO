@@ -1,0 +1,111 @@
+% Fig. 6 of the manuscript: the deployed program (outputs/manuscript/deployment.json, solver a604d4ed...).
+% Tree: root c1 = g - urgent, then c2 = g, then c3 = g + route_spread, g = queue + transit - late; first child if c > 0.
+% Leaves (code = branch taken at c1 c2 c3): 111 w4 s8 b.25; 011 w3 s8 b.5; 001 w3 s2 b.5; 000, 110, 100, 010 w2 s0 b.1;
+% 101 w3 s2 b.5. Unreachable: 110, 010 (c2 > 0 implies c3 > 0), 10x (c1 > 0 implies c2 > 0).
+% Leaf 000 needs g + route_spread <= 0, i.e. route_spread = 1, queue = 0, transit = 0 and late = 1.
+\documentclass[border=1pt]{standalone}
+\input{scifig-preamble}
+\usepackage{fontawesome5}
+\pdfmapfile{+fontawesome5.map}
+\colorlet{rH}{oivermilion!70}\colorlet{rM}{oiorange!70}\colorlet{rL}{oiyellow!70}\colorlet{rF}{oigray!35}
+\tikzset{
+  sw/.style={draw, diamond, aspect=1.6, fill=white, inner sep=0.6pt, font=\scriptsize, line width=0.6pt},
+  dead/.style={draw=oigray!70, dash pattern=on 1.2pt off 1pt, text=oigray},
+  leaf/.style={draw, rounded corners=0.8pt, minimum width=7.4mm, minimum height=4.6mm, inner sep=0.3pt,
+               font=\scriptsize, line width=0.5pt},
+  edge/.style={line width=0.55pt},
+  deadedge/.style={line width=0.5pt, oigray!70, dash pattern=on 1.2pt off 1pt},
+  ptitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt},
+  stepbox/.style={draw, rounded corners=2pt, fill=oisky!12, line width=0.5pt, minimum height=8.6mm,
+               text width=39.8mm, align=left, font=\scriptsize, inner sep=1.4pt, anchor=north west},
+  ico/.style={font=\normalsize, anchor=center, inner sep=0pt},
+  band/.style={draw=none},
+  axisline/.style={line width=0.5pt},
+  stepline/.style={line width=1.1pt, black}}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  % ================================ (a) switch tree ================================
+  \node[ptitle] at (0,0) {(a) Deployed program};
+  \node[sw] (r) at (40mm,-8mm) {$c_1$};
+  \node[sw] (a) at (20mm,-17mm) {$c_2$};
+  \node[sw] (b) at (60mm,-17mm) {$c_2$};
+  \node[sw] (a1) at (10mm,-26mm) {$c_3$};
+  \node[sw, dead] (a0) at (30mm,-26mm) {$c_3$};
+  \node[sw] (b1) at (50mm,-26mm) {$c_3$};
+  \node[sw] (b0) at (70mm,-26mm) {$c_3$};
+  \node[leaf, fill=rH] (l111) at (5mm,-35mm) {H};
+  \node[leaf, dead] (l110) at (15mm,-35mm) {--};
+  \node[leaf, dead] (l101) at (25mm,-35mm) {--};
+  \node[leaf, dead] (l100) at (35mm,-35mm) {--};
+  \node[leaf, fill=rM] (l011) at (45mm,-35mm) {M};
+  \node[leaf, dead] (l010) at (55mm,-35mm) {--};
+  \node[leaf, fill=rL] (l001) at (65mm,-35mm) {L};
+  \node[leaf, fill=rF] (l000) at (75mm,-35mm) {F};
+  \foreach \p/\c in {r/a, r/b, a/a1, b/b1, b/b0, a1/l111, b1/l011, b0/l001, b0/l000} \draw[edge] (\p) -- (\c);
+  \foreach \p/\c in {a/a0, a0/l101, a0/l100, a1/l110, b1/l010} \draw[deadedge] (\p) -- (\c);
+  \node[font=\scriptsize, anchor=north west, align=left, inner sep=0pt] at (0,-40mm)
+    {$c_1=g-\mathit{urgent}$,\enspace $c_2=g$,\enspace $c_3=g+\mathit{spread}$,\enspace
+     $g=\mathit{queue}+\mathit{transit}-\mathit{late}$\\[2.6pt]
+     Left child if $c>0$. Dashed: unreachable, as $c_1>0\Rightarrow c_2>0\Rightarrow c_3>0$};
+  % ================================ (b) regimes along g ================================
+  \draw[line width=0.4pt, oigray!60, dash pattern=on 1.5pt off 1.5pt] (81.5mm,-1mm) -- (81.5mm,-50mm);
+  \begin{scope}[xshift=91.5mm]
+    \node[ptitle] at (-8mm,0) {(b) Leaf settings along $g$};
+    % g in [-1.25, 2] maps to x in [0, 36] mm (g >= -1 always); urgent is drawn at 0.6
+    \def\gx#1{{(#1+1.25)*11.077mm}}
+    \foreach \row/\name/\lo/\hi in {0/{$w$}/2/4, 1/{$\sigma$}/0/8, 2/{$\beta$}/0.1/0.5} {
+      \begin{scope}[yshift={-9mm-\row*11.5mm}]
+        \fill[rL!45] ({\gx{-1}},0) rectangle ({\gx{0}},-7.5mm);
+        \fill[rM!45] ({\gx{0}},0) rectangle ({\gx{0.6}},-7.5mm);
+        \fill[rH!45] ({\gx{0.6}},0) rectangle ({\gx{2}},-7.5mm);
+        \draw[axisline] (0,0) rectangle (36mm,-7.5mm);
+        \draw[axisline] (0,0) -- ++(-0.8mm,0) (0,-7.5mm) -- ++(-0.8mm,0);
+        \node[font=\scriptsize, anchor=east, inner sep=0.6pt] at (-0.9mm,0) {\hi};
+        \node[font=\scriptsize, anchor=east, inner sep=0.6pt] at (-0.9mm,-7.5mm) {\lo};
+        \node[font=\footnotesize, anchor=east, inner sep=1pt] at (-5.2mm,-3.75mm) {\name};
+      \end{scope}
+    }
+    % w: L 3, M 3, H 4; F 2 (2..4 -> -7.5..0 mm)
+    \begin{scope}[yshift=-9mm]
+      \draw[stepline] ({\gx{-1}},-3.75mm) -- ({\gx{0.6}},-3.75mm) -- ({\gx{0.6}},0mm) -- ({\gx{2}},0mm);
+      \fill[black] ({\gx{-1}},-7.5mm) circle (0.7mm);
+    \end{scope}
+    % sigma: L 2, M 8, H 8; F 0 (0..8 -> -7.5..0 mm)
+    \begin{scope}[yshift=-20.5mm]
+      \draw[stepline] ({\gx{-1}},-5.625mm) -- ({\gx{0}},-5.625mm) -- ({\gx{0}},0mm) -- ({\gx{2}},0mm);
+      \fill[black] ({\gx{-1}},-7.5mm) circle (0.7mm);
+    \end{scope}
+    % beta: L 0.5, M 0.5, H 0.25; F 0.1 (0.1..0.5 -> -7.5..0 mm)
+    \begin{scope}[yshift=-32mm]
+      \draw[stepline] ({\gx{-1}},0mm) -- ({\gx{0.6}},0mm) -- ({\gx{0.6}},-4.6875mm) -- ({\gx{2}},-4.6875mm);
+      \fill[black] ({\gx{-1}},-7.5mm) circle (0.7mm);
+    \end{scope}
+    % x axis of the bottom panel
+    \foreach \g/\lab in {-1/{$-1$}, 0/{$0$}, 0.6/{$\mathit{urgent}$}} {
+      \draw[axisline] ({\gx{\g}},-39.5mm) -- ++(0,-0.9mm);
+      \node[font=\scriptsize, anchor=north, inner sep=0.8pt] at ({\gx{\g}},-40.4mm) {\lab};
+    }
+    \node[font=\scriptsize, anchor=north, inner sep=0.8pt] at ({\gx{1.55}},-40.4mm) {$g$};
+    % regime names above the top panel
+    \foreach \g/\lab in {-0.5/L, 0.3/M, 1.3/H}
+      \node[font=\scriptsize, anchor=south, inner sep=0.8pt] at ({\gx{\g}},-8.6mm) {\lab};
+    \node[font=\scriptsize, anchor=north west, align=left, inner sep=0pt] at (-8mm,-45.5mm)
+      {\tikz[baseline=-0.6ex]\fill (0,0) circle (0.7mm);\ leaf F, only at $g=-1$ and $\mathit{spread}=1$};
+  \end{scope}
+  % ================================ (c) decision at the selected leaf ================================
+  \draw[line width=0.4pt, oigray!60, dash pattern=on 1.5pt off 1.5pt] (130mm,-1mm) -- (130mm,-50mm);
+  \begin{scope}[xshift=132.5mm]
+    \node[ptitle] at (0,0) {(c) Decision at the selected leaf};
+    \foreach \k/\icon/\col/\txt in {
+        0/\faRoute/oiblue/{Propose relocation plans: one per\\[0.5pt]workload estimate, up to $w$ single moves},
+        1/\faCalculator/oivermilion/{Project the visible backlog under each\\[0.5pt]plan; price by tardiness $z$ with buffer $\beta$},
+        2/\faCheckCircle/oigreen/{Keep the anchor plan unless another\\[0.5pt]lowers $z$ by more than $\theta=0.05$},
+        3/\faSortAmountDown/oiorange/{Dispatch by ATC; project the $\sigma$ best\\[0.5pt]starts and keep the least $z+0.05f$}} {
+      \node[stepbox] (s\k) at (5.6mm,{-5.2mm-\k*11.2mm}) {\txt};
+      \node[ico, text=\col] at (2.4mm,{-9.5mm-\k*11.2mm}) {\icon};
+    }
+    \foreach \a/\b in {0/1, 1/2, 2/3} \draw[-{Stealth[length=1.6mm]}, line width=0.6pt] (s\a.south) -- (s\b.north);
+  \end{scope}
+\end{tikzpicture}
+\end{document}
