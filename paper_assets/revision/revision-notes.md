@@ -61,7 +61,8 @@ python paper_assets/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.te
 - `figures/`：新增 `plot_training.py`、`plot_ablation.py`、`fig-variation.tex`。重绘 `fig-framework.tex`、`fig-program.tex`。`plot_mechanism.py` 的图内说明加白底，避免压线。
 - `facts/experiments.md`、`facts/problem.md`：核对基准改为提交 `13b7419`。`facts/results.md` 新增 [A39]、[A40]。
 - `templates/*.tpl.tex`：注释中的生成脚本路径改为 `paper_assets/scripts/make_submission.py`。
-- 稿件仓库 `submission.yaml` 的投稿信字段按新方法改写，删去第一版的 blind 测试和孪生检验口径，然后用 `make_submission.py` 重新生成标题页和投稿信。投稿信正文 417 词，上限 420。
+- 稿件仓库 `submission.yaml` 的投稿信字段按新方法改写，删去第一版的 blind 测试和孪生检验口径，然后用 `make_submission.py` 重新生成标题页和投稿信。
+- 作者补充信息：`submission.yaml` 写入 Chongyu Zou 的简介。AI 使用声明按作者指定写明写作助手的产品名，这是 IEEE 的要求。投稿信正文 418 词，上限 420。Chongyu Zou 的邮箱和 ORCID 仍待作者提供。
 
 ## 6 机检结果（2026-12-05）
 
