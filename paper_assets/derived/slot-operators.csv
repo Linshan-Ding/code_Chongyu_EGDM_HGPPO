@@ -1,0 +1,16 @@
+arm,operator,requested,compiled,forwarded,eligible_u,incumbent_u,eligible_h,incumbent_h
+fixed-pooled,local,90,59,26,13,5,1,0
+fixed-pooled,explore,3,3,0,0,0,0,0
+fixed-pooled,rewrite,90,60,7,1,1,2,0
+fixed-pooled,transfer,90,61,11,2,1,1,0
+fixed-pooled,crossover,87,42,22,13,10,5,0
+pce-incumbent-only,local,90,74,36,21,11,18,5
+pce-incumbent-only,explore,5,5,2,1,0,1,1
+pce-incumbent-only,rewrite,90,74,10,3,1,2,0
+pce-incumbent-only,transfer,90,75,11,4,2,4,1
+pce-incumbent-only,crossover,85,59,18,9,3,6,1
+pce-u-only,local,90,40,22,12,8,0,0
+pce-u-only,explore,6,6,1,0,0,0,0
+pce-u-only,rewrite,90,60,16,2,1,0,0
+pce-u-only,transfer,90,58,11,1,1,0,0
+pce-u-only,crossover,84,23,16,11,5,0,0

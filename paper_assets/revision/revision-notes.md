@@ -1,4 +1,4 @@
-# 修订记录（第二版，目标期刊 IEEE TEVC）
+# 修订记录（第二版与第三轮修订，目标期刊 IEEE TEVC）
 
 稿件仓库：`latex_ieee_chongyu_egdm_hgppo`（根文档 `main.tex`，补充材料 `supplement/supplement.tex`）。
 本次修订只改稿件仓库和本目录下的生成链，没有改动 `outputs/` 下的任何结果文件。
@@ -81,3 +81,90 @@ python paper_assets/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.te
 - 节标题的首字母大写是 IEEE 格式要求。
 - 第五节的连字符复合词密度为每千词 30 个，主要来自方法名 PCE-T（29 次）和 PCE-U（15 次）。去掉方法名后约为每千词 11 个。
 - 补充材料中有 18 处三项并列，都是技术枚举，check.py 不检查补充材料。
+
+## 7 第三轮修订（2026-12-07）：双智能体与微种群表述、图表调整
+
+### 7.1 修订依据
+
+作者的四项要求：
+
+1. 重构题目和摘要，点出双智能体和微种群两个亮点。作者确认了题目和两点说明：双智能体指诊断智能体和设计智能体，二者是同一个 DeepSeek-V4.1-Flash 的两种角色。两个亮点只作描述，不做消融主张。
+2. 基于 LLM 的智能体使用 ChatGPT 图标，图 1 尽可能详细。
+3. 精简算法 1，并用竖线标明循环嵌套。
+4. 删除 Fig. 3（搜索曲线），增加数据表，正文尽量排满期刊页数上限。
+
+### 7.2 题目、摘要与正文结构
+
+- 题目改为 "Dual-Agent Paired Conditional Evolution of Online Scheduling Programs With Large Language Models"，共 12 词。
+- 摘要 250 词（上限 250）。与作者确认稿只有一句不同。确认稿第四句是 "In each round, a diagnosis agent turns simulation evidence into a hypothesis, and a design agent proposes four edits of the incumbent program with state conditions."，现稿是 "Each round calls a diagnosis agent for a hypothesis on simulation evidence and a design agent for four edits of the incumbent program with state conditions."。原因见 7.4 第 1 条：诊断智能体并非每轮都给出有效假设，原句对这些轮次不成立。下一句的 "Each edit" 相应改为 "Every edit"。
+- 关键词 7 个，新增 dual-agent design 和 micro-population。
+- 引言：以仿真成本只容许少量个体为动机，三条贡献改为双智能体框架与成对子代、参照在位程序的复验及其命题、实验结果。
+- 文献综述：II-B 增加微种群一段，引用微遗传算法的原始文献。II-C 说明两种角色的分工沿用 ReEvo。
+- 方法：新增 IV-B "Dual-Agent Edit Generation"（两个智能体的输入、输出、令牌上限、四个槽位、修复调用、无效假设时的回退）和 IV-E "Micro-Population, Freeze and Design Procedure"（种群至多 6 个程序、成员的角色、每轮上限、存档与冻结）。算法 1 精简为 29 条语句，用 algpseudocodex 的竖线标出嵌套，不再排 End 行。
+- 实验：V-A 说明六种 LLM 方法使用相同的两个智能体和每轮上限，外层 LLM 不属于 PCE。V-B 改为三张表加四段文字。V-C、V-E、V-F 各增两张表。
+- 结论：局限部分写明两个智能体和种群规模都没有做消融，并新增单一调度问题和单一 LLM 的局限。未来工作列四个方向。
+- 补充材料：S3 改用智能体的说法描述三种请求，S5 只保留分规模比较和第一项研究两张表，原 S6 的成本和决策时间移入正文。
+
+### 7.3 图表
+
+- 图 1 重绘为一轮设计的八个步骤加冻结与在线使用，两个智能体带图标，假设记为 $\psi$。
+- 删除原 Fig. 3 及其脚本 `plot_training.py`，图号现为 1 到 6。曲线上的数字改由表 IV 给出。
+- 正文新增九张表，现为表 I 到 XIV：
+
+| 表 | 文件 | 内容 | 来源 |
+|---|---|---|---|
+| IV | `progress` | 每五轮的选模集均值和 30 轮后的诊断集均值 | 新增，替代 Fig. 3 |
+| V | `search` | 两个智能体的回复截断数、编辑的请求数与编译数、仿真/合格/存档程序数 | 新增 |
+| VI | `limits` | 每轮上限与 PCE 的实际使用 | 新增 |
+| VIII | `factors` | 十个因子水平上十一种方法的测试均值 | 由补充材料移入并扩充 |
+| IX | `runs` | 各设计运行冻结程序的测试集和迁移集均值 | 由补充材料移入并扩充 |
+| XI | `promoted` | PCE 中成为在位程序的 8 个条件子代 | 新增 |
+| XII | `slots` | PCE 各槽位的编辑与子代 | 新增 |
+| XIII | `cost` | 设计成本 | 由补充材料移入 |
+| XIV | `time` | 决策时间 | 由补充材料移入 |
+
+### 7.4 新增的如实披露
+
+1. 诊断智能体在 PCE 的 90 轮中只有 46 轮给出有效假设，30 轮回复在令牌上限处被截断，14 轮假设超过 400 字符。PCE-T 为 53 轮，PCE-U 为 55 轮。原因是令牌上限包含推理令牌：第二项研究被截断的 280 条回复中，推理令牌占输出的 99.8%。三个变体合并后，有假设的轮次有 22% 更换了在位程序，无假设的轮次为 20%，而且三个变体的方向不一致。正文因此写明诊断智能体的贡献在本研究中没有得到证实，摘要、引言和结论只说诊断智能体"被要求"给出假设。
+2. "equal budgets" 指每轮上限相同，实际消耗不同。PCE 调用 232 次（EoH 219 次，EvoDR 206 次），输出令牌 105 万（72 万，73 万），候选仿真 4,588 次（5,704 次，5,732 次）。
+3. 设计智能体的首次回复被截断的轮数：PCE 33，PCE-T 40，PCE-U 46，EoH 5，EvoDR 8。编辑的编译率：PCE 79.7%，PCE-T 62.5%，PCE-U 51.9%，EoH 96.9%，EvoDR 99.6%。PCE 有 13 轮没有编译出任何编辑。
+4. PCE-U 只仿真了 186 个程序，PCE 为 569 个，PCE-T 为 446 个。PCE 与 PCE-U 的对比因此同时反映仿真程序数的差别，V-D 把它列为第四条限定。
+5. PCE 运行 B 冻结的程序是在第一项研究 PCE-T 运行 A 的叶节点外加一个恒为真的开关，两者的测试均值同为 227.94 min。
+6. 设计的墙钟时间只在同一项研究内可比。第一项研究的 PCE-T 用时 5.2 h，第二项研究用相同种子和上限重复只用 3.3 h。
+7. PCE-T+LLM 每轮的槽位数（2 到 4 个）和令牌分配由外层 LLM 设定，它的诊断上限不是固定的 2,200。表 V 的表注和 V-B 的正文都已说明。
+8. 微遗传算法只写可以核实的内容，即它为避免每代评估大种群的成本而提出，并在极小的种群收敛后从最优个体重启。没有写未能核实的"5 个个体"。
+
+### 7.5 生成链改动
+
+- `scripts/derive.py`：逐条回复记录推理令牌，断言回复被截断当且仅当达到输出上限。新增 `derived/agent-calls.csv`、`search-stats.csv`、`slot-operators.csv`、`round-use.csv`。
+- `scripts/make_tables.py`：481 个宏。新增论断 [A45] 到 [A69]，以及对文中数量词（七种基线、十一个程序、每轮四个槽位、种群上限 6）和 PCE-T+LLM 槽位与令牌上限的断言。新增 7.3 所列九张表，删除 `supp-costs`、`supp-time`、`supp-factors`、`supp-seeds`。
+- `facts/results.md`、`facts/method.md`、`facts/experiments.md`：补充上述论断和无效假设时的回退。`facts/notation.csv` 新增 $\psi$，共 102 个符号。
+- `refs/refs.bib` 新增 `krishnakumar1990microga`，共 48 条，引用 47 条。`refs/crossref-records.json` 的 `batch3` 记录核对来源（Crossref 和 OpenAlex，2026-12-05 查询）。
+- `figures/`：重绘 `fig-framework.tex`。`scifig-preamble.tex` 提供智能体图标和中性图标开关 `\def\neutralagent{}`。删除 `plot_training.py` 和 `fig-training.*`。
+- `outline.md`：更新题目、小节、图表清单。
+- 稿件仓库：`main.tex`、六个小节、补充材料、`tables/`、`macros/` 同步更新。`submission.yaml` 的投稿信字段按新表述改写，投稿信正文 420 词（上限 420）。
+
+### 7.6 机检结果（2026-12-07）
+
+| 项目 | 结果 |
+|---|---|
+| make_tables.py | [ALL OK]，481 个宏 |
+| build_all.py | 6 张图，0 FAIL |
+| check.py | all checks passed：68 条论断有断言，摘要 250/250 词，关键词 7 个，符号 102 个 |
+| stylecheck.py | 各节全部通过 |
+| 页数 | 正文 14 页（上限 14 页），末页只有参考文献，右栏排到约 80% 处。补充材料 5 页 |
+| 未解析引用 | 正文和补充材料均为 0 |
+| check.py --submission | all checks passed：标题页和投稿信与正文一致 |
+
+保留的提示项：
+
+- 算法 1 有四处 0.62 pt 的行溢出，来自 algpseudocodex 的折行，肉眼不可见。
+- 第五节的连字符复合词密度为每千词 27 个，主要来自方法名 PCE-T 和 PCE-U。
+- 事实清单的核对基准仍是提交 `13b7419`，其后的提交只改动 `paper_assets/`。
+
+### 7.7 待作者决定
+
+1. 智能体图标。两个智能体实际调用的是 DeepSeek-V4.1-Flash，而该图标是 OpenAI 的商标。期刊图中使用第三方商标可能需要许可，也可能让读者误认所用模型。在读入 `scifig-preamble.tex` 之前定义 `\def\neutralagent{}` 即可换成中性图标。
+2. 摘要第四句是否接受 7.2 所述改写。
+3. 原 Fig. 3 目前已从两个仓库删除。如需保留，可以恢复到补充材料。
+4. Chongyu Zou 的邮箱和 ORCID 仍待提供。

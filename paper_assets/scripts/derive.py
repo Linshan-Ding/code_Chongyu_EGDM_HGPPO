@@ -12,6 +12,7 @@ Inputs (read only):
   outputs/formal-v4/formal/                    search curves and selection scores of the first study
   outputs/paper/design-seeds.csv               per-run test and transfer means of the first study
   reproducibility/pce-ablation-v1/pce-run-records.tar.gz   round records of the nine design runs
+  outputs/formal-v4/formal/inner-receipts.csv, design-budgets.csv   inner requests and edit counts of the first study
 Outputs: paper_assets/derived/*.csv and *.json.
 
 The tests are the study's own code (agent/formal/statistics.py): two-level stratified bootstrap intervals
@@ -192,10 +193,11 @@ def mechanism() -> None:
         for seed in SEEDS:
             for g in range(1, 31):
                 d = records[arm, seed, g]
-                version = {}
+                version, operator = {}, {}
                 for e in d["edits"]:
                     for v, k in (e.get("versions") or {}).items():
                         version[k] = v
+                        operator[k] = e.get("operator")        # the slot operator of this round's edit
                         origin.setdefault((seed, k), (g, v, e.get("operator")))
                     pair = e.get("versions") or {}
                     if "h" in pair:
@@ -233,7 +235,7 @@ def mechanism() -> None:
                         q = pr["scores"][pr["winner"]]
                         tie = abs(q["versus_u"]["delta_minutes"]) <= EPS
                         c["incumbent_changes_h_tied_u"] += tie
-                        promoted.append(dict(arm=arm, design_seed=seed, generation=g,
+                        promoted.append(dict(arm=arm, design_seed=seed, generation=g, operator=operator[pr["winner"]],
                                              confirmation_h_minus_i=conf["scores"][pr["winner"]]["versus_incumbent"]["pooled_delta_minutes"],
                                              confirmation_h_minus_u=conf["scores"][pr["winner"]]["versus_u"]["pooled_delta_minutes"],
                                              promotion_h_minus_i=q["versus_incumbent"]["delta_minutes"],
@@ -300,11 +302,106 @@ def mechanism() -> None:
     write_json("deployed-structure.json", dict(switches=len(switches(tree)), leaves=leaves(tree), conditions=wanted))
 
 
+# ------------------------------------------------------------------ agents, slots and round limits
+def search() -> None:
+    """Calls of the two agents, edits by slot operator and use of the round limits.
+
+    Second study: the round records. First study: the released receipts of the inner requests and the per-round
+    design budgets, whose columns are defined from the same record fields (agent/formal/publication.py)."""
+    records = rounds()
+    calls, stats, slots, use = [], [], [], []
+    for arm in ARMS:
+        role = defaultdict(list)
+        c = Counter()
+        op = defaultdict(Counter)
+        per_round = defaultdict(list)
+        for seed in SEEDS:
+            for g in range(1, 31):
+                d = records[arm, seed, g]
+                for i in d["inner"]:
+                    reasoning = i["receipt"]["usage"]["completion_tokens_details"]["reasoning_tokens"]
+                    role[i["role"]].append((i["output_tokens"], i["max_tokens"], i["receipt"]["finish_reason"], reasoning))
+                diag = d["diagnosis"]
+                valid = diag["hypothesis"] is not None
+                long = (not valid) and next(i for i in d["inner"] if i["role"] == "diagnosis")["receipt"]["finish_reason"] == "stop"
+                children = sum(len(e.get("versions") or {}) for e in d["edits"])
+                changed = bool(d["promotion"]["changed"])
+                c["rounds"] += 1
+                c["requested_edits"] += len(d["slots"])
+                c["compiled_edits"] += len(d["edits"])
+                c["rounds_without_edit"] += not d["edits"]
+                c["simulated_children"] += d["feedback"]["discovery_valid"]
+                c["eligible"] += d["feedback"]["eligible"]
+                c["incumbent_changes"] += changed
+                c["hypothesis_valid"] += valid
+                c["hypothesis_too_long"] += long
+                c["changes_with_hypothesis"] += changed and valid
+                c["changes_without_hypothesis"] += changed and not valid
+                version = {}
+                for task in d["slots"]:
+                    op[task["operator"]]["requested"] += 1
+                for e in d["edits"]:
+                    op[e["operator"]]["compiled"] += 1
+                    for v, k in (e.get("versions") or {}).items():
+                        version[k] = (e["operator"], v)
+                for slot in d["discovery"]["shortlisted"]:
+                    op[next(t["operator"] for t in d["slots"] if t["slot"] == slot)]["forwarded"] += 1
+                for k in d["confirmation"]["eligible"]:
+                    op[version[k][0]][f"eligible_{version[k][1]}"] += 1
+                if changed:
+                    op[version[d["promotion"]["winner"]][0]][f"incumbent_{version[d['promotion']['winner']][1]}"] += 1
+                per_round["calls"].append(d["budget"]["calls"])
+                per_round["output_tokens"].append(d["budget"]["output_tokens"])
+                per_round["children"].append(children)
+                per_round["candidate_episodes"].append(d["budget"]["candidate_episodes"])
+                per_round["promotion_episodes"].append(d["budget"]["promotion_episodes"])
+                per_round["population"].append(len(d["population"]))
+        for name, v in role.items():
+            assert len({x[1] for x in v}) == 1
+            cut = [x for x in v if x[2] == "length"]
+            assert all(x[0] == x[1] for x in cut) and not any(x[0] == x[1] for x in v if x[2] != "length"), \
+                "a reply is cut exactly when it reaches its output cap"
+            calls.append(dict(study="pce-ablation-v1", method=arm, role=name, calls=len(v), cap=v[0][1],
+                              cut_at_cap=len(cut), mean_output_tokens=mean(x[0] for x in v),
+                              max_output_tokens=max(x[0] for x in v),
+                              reasoning_tokens_cut=sum(x[3] for x in cut), output_tokens_cut=sum(x[0] for x in cut),
+                              reasoning_tokens_complete=sum(x[3] for x in v if x[2] != "length"),
+                              output_tokens_complete=sum(x[0] for x in v if x[2] != "length")))
+        stats.append(dict(study="pce-ablation-v1", method=arm, **c))
+        slots += [dict(arm=arm, operator=k, **v) for k, v in op.items()]
+        use += [dict(arm=arm, quantity=k, mean=mean(v), max=max(v), at_max=sum(x == max(v) for x in v), rounds=len(v))
+                for k, v in per_round.items()]
+    role = defaultdict(list)
+    for r in read_csv(F4 / "inner-receipts.csv"):
+        parts = r["path"].split("/")                 # variants/<method>/seed-<s>/r<gg>/inner/<nn-role>/response.json
+        role[parts[1], parts[5][3:]].append((int(r["output_tokens"] or 0), r["finish_reason"]))
+    for (m, name), v in sorted(role.items()):
+        calls.append(dict(study="formal-v4", method=m, role=name, calls=len(v), cap="",
+                          cut_at_cap=sum(x[1] == "length" for x in v), mean_output_tokens=mean(x[0] for x in v),
+                          max_output_tokens=max(x[0] for x in v)))
+    acc = defaultdict(Counter)
+    for r in read_csv(F4 / "design-budgets.csv"):
+        c = acc[r["method"]]
+        c["rounds"] += 1
+        c["requested_edits"] += int(r["requested_edits"])
+        c["compiled_edits"] += int(r["compiled_edits"])
+        c["rounds_without_edit"] += int(r["compiled_edits"]) == 0
+        c["simulated_children"] += int(r["valid_discovery_programs"])
+        c["eligible"] += int(r["confirmation_eligible"])
+        c["incumbent_changes"] += int(r["changed_incumbent"])
+    stats += [dict(study="formal-v4", method=m, **c) for m, c in sorted(acc.items())]
+    write("agent-calls.csv", calls)
+    write("search-stats.csv", stats)
+    write("slot-operators.csv", slots)
+    write("round-use.csv", use)
+
+
 def main() -> None:
     deployed()
     curves()
     seed_means()
     mechanism()
+    search()
 
 
 if __name__ == "__main__":

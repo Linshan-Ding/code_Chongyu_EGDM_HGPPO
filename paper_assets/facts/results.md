@@ -50,3 +50,48 @@ its tag, so a changed result stops the build.
 
 - [A33] Every predicate of the gated controller evaluated true, so it applied every requested edit.
 - [A34] In the registered analysis of the first study, PCE-T+LLM beats each of the seven baselines with Holm p < 0.05 over ten.
+
+## Search progress, agents and edits (Tables IV to VI, XI and XII; `paper_assets/scripts/derive.py` search())
+
+The counts come from the round records of the second study (`outputs/pce-ablation-v1/formal/.../round.json`: `inner`,
+`slots`, `edits`, `feedback`, `hypothesis`) and, for the first study, from `outputs/formal-v4/formal/inner-receipts.csv`
+and `design-budgets.csv`. A reply is cut exactly when it ends at its output cap (`finish_reason == "length"`).
+
+- [A45] After 30 rounds the first-study runs of PCE-T have a lower selection-panel and diagnostic mean than each second-study variant, and the two panels rank the seven series alike.
+- [A46] Each of the three variants attained half of its final selection-panel gain within the first ten rounds.
+- [A47] Each variant gained more than 5 min on the selection panel over the cold program, EoH less than 3 min and EvoDR less than 1 min.
+- [A48] For every LLM-based design method, between a quarter and a half of the diagnosis replies were cut at the output cap.
+- The cap of the diagnosis agent is 2,200 tokens for every method of Table V except PCE-T+LLM, whose outer LLM
+  chooses the token split (1,800 to 3,800 tokens for the diagnosis agent) and two to four slots in each round
+  (`agent/formal/outer.py`: `TOKEN_SPLITS`, `ALLOCATIONS`). A round has four slots under PCE, PCE-T and PCE-U and
+  five under EoH and EvoDR (asserted in `make_tables.py`).
+- [A66] In the replies of the second study that were cut at the cap, reasoning tokens account for more than 95% of the output tokens, and for more than 90% in the complete replies.
+- [A49] The diagnosis agent of PCE delivered a valid hypothesis in about half of the rounds (46 of 90; 30 replies cut, 14 hypotheses over 400 characters), the fewest of the three variants.
+- [A50] Pooled over the three variants, rounds with and without a valid hypothesis changed the incumbent at rates within five percentage points, and the direction of the difference differs between the variants (PCE: lower with a hypothesis).
+- [A51] The design reply was cut at the output cap in more than a third of the rounds of PCE, PCE-T and PCE-U and in fewer than a tenth of the rounds of EoH and EvoDR.
+- [A52] EoH and EvoDR compiled more than 95% of their requested edits, PCE about four fifths, and PCE-T and PCE-U fewer than PCE.
+- [A53] Every round of EoH and EvoDR compiled at least one edit, while more than ten rounds of each variant of PCE compiled none.
+- [A67] PCE-U simulated fewer than half as many programs as PCE and charged fewer than three fifths of its candidate episodes.
+- [A55] The population of PCE held six programs in more than four fifths of the rounds.
+- [A56] Under PCE, local edits supplied the most forwarded edits, eligible children and incumbent changes of the slot operators, and rewrites compiled as often as local edits but led to one incumbent change.
+- [A57] The two promoted conditional children that strictly beat their twin on the promotion cases had lost to it in confirmation.
+- The study holds no controlled comparison of rounds with and without a hypothesis: the rounds were not assigned at
+  random. The paper therefore states that the contribution of the diagnosis agent is not established.
+
+## Factor levels and single runs (Tables VIII and IX)
+
+- [A59] The best baseline is EoH at eight of the ten factor levels and Urgent-ATC at scenario D1 and at the fast relocation.
+- [A60] PCE has the lowest mean of all eleven programs at every factor level except size S.
+- [A61] The relative gap of PCE to the best baseline is largest at size S and falls with the size, while the absolute gap grows with the size.
+- [A65] For every method, the mean tardiness is higher at the high load ratio, at the slow relocation and in scenario D4 than in D3 than in D1.
+- [A62] Each of the 15 runs of PCE, PCE-T, PCE-U and of the first-study PCE-T and PCE-T+LLM has a lower test mean than every run of EoH, EvoDR and Graph-Residual.
+- [A63] The program frozen from run B of PCE wraps the leaf frozen from run A of the first-study PCE-T in a switch that is on in every state, and both have the same test and transfer means.
+- [A64] On the transfer panel, the runs of the PCE variants and of EoH overlap.
+
+## Design cost and decision times (Tables XIII and XIV)
+
+- [A54] PCE compiled fewer edits and charged fewer candidate episodes than EoH and than EvoDR, with more LLM calls and output tokens.
+- [A68] PCE needed the repair call in more rounds than EoH and EvoDR.
+- [A69] The first-study runs of PCE-T took more than 1.5 times the wall-clock time of their repetition in the second
+  study, with the same seeds and limits. Wall-clock times are compared only within a study.
+- [A58] At size L, each of the five programs in the planner language has a larger mean P95 decision time than each of the six other programs, and only PCE-T+LLM exceeds one second on a case.

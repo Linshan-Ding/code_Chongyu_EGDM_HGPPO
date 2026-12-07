@@ -1,0 +1,10 @@
+study,method,rounds,requested_edits,compiled_edits,rounds_without_edit,simulated_children,eligible,incumbent_changes,hypothesis_valid,hypothesis_too_long,changes_with_hypothesis,changes_without_hypothesis
+pce-ablation-v1,fixed-pooled,90,360,225,24,446,38,17,53,8,14,3
+pce-ablation-v1,pce-incumbent-only,90,360,287,13,569,69,25,46,14,12,13
+pce-ablation-v1,pce-u-only,90,360,187,24,186,26,15,55,3,8,7
+formal-v4,adaptive,90,235,179,18,352,31,13,0,0,0,0
+formal-v4,always,90,254,200,12,397,34,17,0,0,0,0
+formal-v4,eoh,90,450,436,0,436,108,34,0,0,0,0
+formal-v4,evodr,90,450,448,0,448,49,15,0,0,0,0
+formal-v4,fixed-pooled,90,360,204,26,403,37,20,0,0,0,0
+formal-v4,random-workflow,90,263,229,7,454,41,17,0,0,0,0

@@ -1,7 +1,8 @@
 # Facts: experimental protocol (Section V-A, S4-S7)
 
 Read at commit 13b7419 of the code repository. Between 7c16454 and 13b7419, `git diff --stat` touches no file under
-`configs/`, `data/`, `environment/` or `agent/paper/`, so the problem facts verified at 7c16454 still hold.
+`configs/`, `data/`, `environment/` or `agent/paper/`, so the problem facts verified at 7c16454 still hold. The later commits on the paper branch, up to 84dafe4, touch only
+`paper_assets/`, so the lists hold for them as well.
 
 ## Studies
 

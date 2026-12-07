@@ -1,59 +1,258 @@
-% Fig. 1 of the manuscript: framework of paired-confirmation evolution (PCE). Two columns, 181 mm.
+% Fig. 1 of the manuscript: framework of dual-agent paired conditional evolution (PCE). Two columns, 181 mm.
+% One design round is drawn as a clockwise cycle: the top row holds the two LLM agents and the paired conditional
+% variation, the middle row the three evaluation stages and the update of the micro-population, the bottom row the
+% freeze and the online use of the frozen program. Semantics follow agent/formal/evolution.py (_evidence, _generate,
+% _contracts, _survive), agent/formal/confirmation.py and agent/formal/selection.py.
 \documentclass[border=1pt]{standalone}
 \input{scifig-preamble}
 \usepackage{fontawesome5}
 \pdfmapfile{+fontawesome5.map}
 % Protocol constants come from the result macros of the manuscript (make_tables.py); the fallback values are the
-% registered constants of agent/formal/protocol.py.
+% registered constants of agent/formal/protocol.py, outer.py and evolution.py.
 \InputIfFileExists{../../../latex_ieee_chongyu_egdm_hgppo/macros/results.tex}{}{%
-  \newcommand{\NDiscovery}{4}\newcommand{\NConfirm}{8}\newcommand{\NPromotion}{2}%
-  \newcommand{\NCasesSelection}{144}\newcommand{\NRounds}{30}\newcommand{\BudgetCalls}{3}%
-  \newcommand{\BudgetTokens}{17,800}\newcommand{\BudgetCandidates}{64}\newcommand{\BudgetPromotion}{6}}
-\setlength{\colw}{29.0mm}
-\setlength{\rowh}{42mm}
+  \newcommand{\NDiscovery}{4}\newcommand{\NPanelA}{4}\newcommand{\NPanelB}{4}\newcommand{\NConfirm}{8}%
+  \newcommand{\NPromotion}{2}\newcommand{\NCasesSelection}{144}\newcommand{\NRounds}{30}\newcommand{\NRuns}{3}%
+  \newcommand{\BudgetCalls}{3}\newcommand{\BudgetTokens}{17,800}\newcommand{\BudgetCandidates}{64}%
+  \newcommand{\BudgetPromotion}{6}\newcommand{\NSlots}{4}\newcommand{\NChildren}{8}\newcommand{\NPopulation}{6}%
+  \newcommand{\HypothesisChars}{400}\newcommand{\NFeedbackRounds}{4}\newcommand{\TokensDiagnosis}{2,200}%
+  \newcommand{\TokensDesign}{7,800}\newcommand{\TokensRepair}{7,800}}
+\definecolor{agentedge}{RGB}{11,112,87}
 \tikzset{
-  card/.style={draw, rounded corners=2pt, text width=22.6mm, minimum height=27mm, inner sep=1.6pt, align=center,
-               font=\scriptsize, fill=oisky!14, line width=0.6pt, anchor=center},
-  keycard/.style={card, fill=oiorange!22, line width=0.9pt},
-  datacard/.style={card, fill=oigreen!14},
-  ttl/.style={font=\footnotesize\bfseries},
-  ico/.style={font=\large, text=oigray!80!black},
-  group/.append style={inner sep=2.6mm}}
-\newcommand{\cardtext}[3]{{\large\color{#1}#2}\\[1.2pt]#3}
+  card/.style={draw, rounded corners=2pt, fill=oisky!14, line width=0.6pt, anchor=north west, inner sep=0pt, outer sep=0pt},
+  keycard/.style={card, fill=oiorange!20, line width=0.9pt},
+  datacard/.style={card, fill=oigray!9},
+  agentcard/.style={card, fill=agentgreen!9, draw=agentedge, line width=0.9pt},
+  ttl/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt, align=left},
+  ico/.style={font=\normalsize, anchor=center, inner sep=0pt},
+  txt/.style={font=\scriptsize, anchor=north west, inner sep=0pt, align=left},
+  stepno/.style={circle, fill=black!72, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.3mm, anchor=center},
+  chip/.style={draw, rounded corners=1pt, minimum width=7.2mm, minimum height=3.9mm, inner sep=0.5pt, font=\scriptsize,
+               line width=0.5pt, anchor=center},
+  chipI/.style={chip, fill=oiblue!28},
+  chipU/.style={chip, fill=oiorange!55},
+  chipC/.style={chip, fill=white, draw=oivermilion, line width=0.9pt},
+  slot/.style={draw=oigray, rounded corners=1pt, fill=white, minimum width=17.6mm, minimum height=3.9mm, inner sep=0.5pt,
+               font=\scriptsize, line width=0.4pt, anchor=north west},
+  leafI/.style={draw, fill=oiblue!28, minimum width=5.2mm, minimum height=3.7mm, inner sep=0.4pt, font=\scriptsize,
+                line width=0.5pt, rounded corners=0.8pt},
+  leafU/.style={leafI, fill=oiorange!55},
+  sw/.style={draw, diamond, aspect=1.9, fill=white, inner sep=0.2pt, font=\scriptsize, line width=0.6pt},
+  edge/.style={line width=0.5pt},
+  flow/.style={-{Stealth[length=1.5mm]}, line width=0.5pt},
+  popbox/.style={draw, line width=0.4pt, minimum size=2.7mm, inner sep=0pt, anchor=center},
+  rowlab/.style={font=\scriptsize\itshape, text=oigray!70!black, rotate=90, anchor=center, inner sep=0pt}}
+% \cardbox{name}{x}{y}{w}{h}{style}: card with its north-west corner at (x,y)
+\newcommand{\cardbox}[6]{\node[#6, minimum width=#4, minimum height=#5] (#1) at (#2,#3) {};}
+% \cardhead{name}{step}{icon}{title}: step badge, icon glyph and title of a card
+\newcommand{\cardhead}[4]{%
+  \node[ico] at ([xshift=3.5mm, yshift=-3.4mm]#1.north west) {#3};
+  \node[ttl] at ([xshift=6.9mm, yshift=-1.9mm]#1.north west) {#4};
+  \node[stepno] at ([xshift=-2.7mm, yshift=-2.7mm]#1.north east) {#2};}
+% subtree triangle: \subtree{name}{apex x}{apex y}{fill}{label}
+\newcommand{\subtree}[5]{%
+  \coordinate (#1) at (#2,#3);
+  \draw[fill=#4, line width=0.5pt, rounded corners=0.5pt] (#1) -- ++(-3.7mm,-5.6mm) coordinate (#1-sw) -- ++(7.4mm,0)
+    coordinate (#1-se) -- cycle;
+  \node[font=\scriptsize, inner sep=0pt] at ($(#1)+(0,-3.9mm)$) {#5};}
+% \casepics[pitch]{x}{y}{n}: a row of n case symbols, the first one centred on (x,y)
+\newcommand{\casepics}[4][3.4]{\foreach \k in {1,...,#4} {\pic[scale=0.5] at ({#2+(\k-1)*#1},#3) {instances};}}
 \begin{document}
 \hyphenpenalty=10000 \exhyphenpenalty=10000
-\begin{tikzpicture}
-  % ---------------- row 0: one design round ----------------
-  \node[datacard] (pop) at (0,0) {\cardtext{oigreen!70!black}{\faSitemap}{\textbf{\footnotesize Incumbent and\\population}\\[1pt]incumbent $P^\star$,\\up to six programs $\Pi$,\\donor from $\Pi$}};
-  \node[card] (llm) at (\colw,0) {\cardtext{oiblue}{\faBrain}{\textbf{\footnotesize Inner LLM}\\[1pt]diagnosis of the\\evidence, design of\\four edits, repair}};
-  \node[keycard] (var) at (2\colw,0) {\cardtext{oivermilion}{\faCodeBranch}{\textbf{\footnotesize Paired conditional\\variation}\\[1pt]each edit $e$ with its\\condition $c_e$ yields\\[1.5pt]$P^{\mathrm{u}}$ and $P^{\mathrm{c}}$}};
-  \node[card] (dis) at (3\colw,0) {\cardtext{oiblue}{\faFilter}{\textbf{\footnotesize Discovery}\\[1pt]\NDiscovery{} short cases,\\best edit forwarded}};
-  \node[keycard] (con) at (4\colw,0) {\cardtext{oivermilion}{\faBalanceScale}{\textbf{\footnotesize Incumbent-\\referenced\\confirmation}\\[1pt]admits a child that\\beats $P^\star$ on \NConfirm{} cases}};
-  \node[card] (pro) at (5\colw,0) {\cardtext{oiblue}{\faTrophy}{\textbf{\footnotesize Promotion}\\[1pt]\NPromotion{} full-size cases,\\best admitted child\\may replace $P^\star$}};
-  \foreach \a/\b in {pop/llm, llm/var, var/dis, dis/con, con/pro} \draw[main] (\a) -- (\b);
-  \node[note, anchor=north east, text=black] (budget) at ([yshift=-1.2mm]pro.south east) {\color{oigray!80!black}\faStopwatch\enspace\color{black}%
-    Per round: at most \BudgetCalls{} LLM calls, \BudgetTokens{} output tokens, \BudgetCandidates{} candidate and \BudgetPromotion{} promotion episodes};
-  \draw[feedback] (pro.north) -- ++(0,5mm) -| node[lbl, pos=0.25] {new incumbent $P^\star$; population $\Pi\gets$ first six distinct programs of $(P^\star,E,\Pi)$} (pop.north);
-  % ---------------- row 1: archive, freeze and online use ----------------
-  \node[datacard] (arc) at (0,-\rowh) {\cardtext{oigreen!70!black}{\faArchive}{\textbf{\footnotesize Archive}\\[1pt]cold program and\\every program that\\entered $\Pi$}};
-  \node[card] (frz) at (\colw,-\rowh) {\cardtext{oiblue}{\faSnowflake}{\textbf{\footnotesize Freeze}\\[1pt]lowest mean on\\\NCasesSelection{} selection cases}};
-  \node[card] (prg) at (2\colw,-\rowh) {\cardtext{oiblue}{\faFileCode}{\textbf{\footnotesize Frozen program $P$}\\[1pt]switches over state\\features, planning\\leaves; no LLM online}};
-  \node[card, text width=40mm] (sys) at (3.75\colw,-\rowh) {{\large\color{oiblue}\faIndustry\enspace\color{oiorange!80!black}\faUserCog\enspace\color{oigray!80!black}\faRobot}\\[1.2pt]\textbf{\footnotesize Reconfigurable human--robot\\collaborative assembly}\\[1pt]orders arrive online; workers\\and robots relocate between cells};
-  \node[datacard] (out) at (5\colw,-\rowh) {\cardtext{oigreen!70!black}{\faChartLine}{\textbf{\footnotesize Outcome}\\[1pt]realized schedule,\\mean tardiness $\bar{T}$}};
-  \draw[main] (pop) -- node[lbl, right=1pt, align=left] {all members of all\\rounds and runs} (arc);
-  \draw[main] (arc) -- (frz);
-  \draw[main] (frz) -- node[lbl, above=1pt] {$P$} (prg);
-  \draw[main] (prg) -- node[lbl, above=1pt] {action $\alpha_t$} (sys);
-  \draw[main] (sys) -- (out);
-  \draw[feedback] (sys.south) -- ++(0,-4.5mm) -| node[lbl, pos=0.25] {event at time $t$, state $s_t$} (prg.south);
-  % ---------------- group frames ----------------
-  \begin{scope}[on background layer]
-    \coordinate (dtop) at ($(pro.north)+(0,6mm)$);
-    \node[group, fit=(pop)(pro)(dtop)(budget)] (design) {};
-    \coordinate (dbot) at ($(sys.south)+(0,-5.5mm)$);
-    \node[group, fit=(arc)(out)(dbot)] (deploy) {};
+\begin{tikzpicture}[x=1mm, y=1mm]
+  % =====================================================================================================
+  % row A: dual-agent variation (left to right)
+  % =====================================================================================================
+  \cardbox{mem}{6.5}{-6}{40mm}{37mm}{datacard}
+  \cardbox{dia}{50.5}{-6}{40mm}{37mm}{agentcard}
+  \cardbox{des}{94.5}{-6}{40mm}{37mm}{agentcard}
+  \cardbox{var}{138.5}{-6}{40mm}{37mm}{keycard}
+  % ---- 1 evidence memory ----
+  \cardhead{mem}{1}{\color{oigray!85!black}\faDatabase}{Evidence memory}
+  \begin{scope}[shift={(mem.north west)}]
+    \node[chipI] (m-inc) at (5.6,-10.3) {$P^\star$};
+    \node[txt] at (10.6,-9.0) {incumbent program};
+    \foreach \k/\f/\w in {0/oiblue!28/0.4pt, 1/oiorange!55/0.8pt, 2/white/0.4pt, 3/white/0.4pt, 4/white/0.4pt, 5/white/0.4pt} {
+      \node[popbox, fill=\f, line width=\w, minimum size=2.4mm] at ({3.2+\k*2.9},-15.2) {};}
+    \node[txt] at (20.4,-13.9) {population $\Pi$};
+    \node[txt] at (2,-17.6) {at most \NPopulation{} programs; the first\\[-0.5pt]one other than $P^\star$ is the {\color{oivermilion!85!black}donor}};
+    \draw[line width=0.4pt, oigray!60, dash pattern=on 1.2pt off 1.2pt] (2,-24.4) -- (38,-24.4);
+    \node[txt] at (2,-25.5) {\textbf{Feedback of the last \NFeedbackRounds{} rounds:}\\[-0.2pt]compile rate, eligible children,\\[-0.5pt]paired differences on both\\[-0.5pt]panels, promotion outcome};
   \end{scope}
-  \node[grouptab, anchor=north east] at ([xshift=-1.5mm, yshift=-0.8mm]design.north east) {Offline design: one round, \NRounds{} rounds per run};
-  \node[grouptab, anchor=south west] at ([xshift=1.5mm, yshift=0.8mm]deploy.south west) {Freeze and online deployment};
+  % ---- 2 diagnosis agent ----
+  \pic at ([xshift=3.9mm, yshift=-3.9mm]dia.north west) {llmagent};
+  \node[ttl] at ([xshift=7.6mm, yshift=-1.9mm]dia.north west) {Diagnosis agent};
+  \node[stepno] at ([xshift=-2.7mm, yshift=-2.7mm]dia.north east) {2};
+  \begin{scope}[shift={(dia.north west)}]
+    \node[txt] at (2,-8.6) {\textbf{Reads} the evidence, $P^\star$ with\\[-0.5pt]its active leaf, the donor and\\[-0.5pt]the tasks of the \NSlots{} slots};
+    \node[draw=agentedge, fill=white, rounded corners=1.5pt, line width=0.5pt, minimum width=36mm, minimum height=10.4mm,
+          anchor=north west, inner sep=0pt] (hyp) at (2,-18.8) {};
+    \node[font=\small, text=oiorange!90!black, anchor=center, inner sep=0pt] at (5.2,-24.0) {\faLightbulb};
+    \node[txt] at (8.4,-20.1) {\textbf{Writes} a hypothesis $\psi$,\\[-0.5pt]a testable design idea of\\[-0.5pt]at most \HypothesisChars{} characters};
+    \node[txt, text=oigray!75!black] at (2,-31.6) {\faCoins\enspace at most \TokensDiagnosis{} output tokens};
+  \end{scope}
+  % ---- 3 design agent ----
+  \pic at ([xshift=3.9mm, yshift=-3.9mm]des.north west) {llmagent};
+  \node[ttl] at ([xshift=7.6mm, yshift=-1.9mm]des.north west) {Design agent};
+  \node[stepno] at ([xshift=-2.7mm, yshift=-2.7mm]des.north east) {3};
+  \begin{scope}[shift={(des.north west)}]
+    \node[txt] at (2,-8.6) {\textbf{Reads} $\psi$, the evidence and the\\[-0.5pt]grammar of the program language};
+    \node[slot] at (2,-15.2) {\faCrosshairs\ local};
+    \node[slot] at (20.4,-15.2) {\faRandom\ crossover};
+    \node[slot] at (2,-19.7) {\faPen\ rewrite};
+    \node[slot] at (20.4,-19.7) {\faExchange*\ transfer};
+    \node[txt] at (2,-24.6) {\textbf{Writes} one edit $e$ per slot, each\\[-0.5pt]with a state condition $c_e$};
+    \node[txt, text=oigray!75!black] at (2,-31.6) {\faCoins\enspace \TokensDesign{} tokens and one repair call};
+  \end{scope}
+  % ---- 4 paired conditional variation ----
+  \cardhead{var}{4}{\color{oivermilion}\faCodeBranch}{Paired conditional\\[1.8pt]variation}
+  \begin{scope}[shift={(var.north west)}]
+    % unconditional child: the incumbent with the edited leaf
+    \node[leafU] (v-u) at (8.6,-15.8) {$\tilde\ell$};
+    \node[txt, anchor=north, align=center] at (8.6,-19.0) {unconditional\\[-0.5pt]child $P^{\mathrm{u}}$};
+    % conditional child: switch(c_e, P^u, P*)
+    \node[sw, draw=oivermilion, line width=0.9pt] (v-s) at (28.2,-11.6) {$c_e$};
+    \subtree{v-tu}{23.8}{-15.2}{oiorange!55}{$P^{\mathrm{u}}$}
+    \subtree{v-ti}{32.6}{-15.2}{oiblue!28}{$P^\star$}
+    \draw[edge] (v-s) -- (v-tu);
+    \draw[edge] (v-s) -- (v-ti);
+    \node[font=\scriptsize, inner sep=0pt, anchor=east] at (23.6,-12.4) {$>\!0$};
+    \node[font=\scriptsize, inner sep=0pt, anchor=west] at (32.8,-12.4) {$\le\!0$};
+    \node[txt, anchor=north, align=center] at (28.2,-21.6) {conditional child $P^{\mathrm{c}}$};
+    \draw[line width=0.4pt, oigray!60, dash pattern=on 1.2pt off 1.2pt] (2,-25.6) -- (38,-25.6);
+    \node[txt] at (2,-26.7) {Each edit is compiled with and\\[-0.5pt]without its condition: \NSlots{} edits\\[-0.5pt]give up to \NChildren{} distinct children};
+  \end{scope}
+  % =====================================================================================================
+  % row B: staged paired evaluation and update (right to left)
+  % =====================================================================================================
+  \cardbox{dis}{138.5}{-50.5}{40mm}{37mm}{card}
+  \cardbox{con}{94.5}{-50.5}{40mm}{37mm}{keycard}
+  \cardbox{pro}{50.5}{-50.5}{40mm}{37mm}{card}
+  \cardbox{upd}{6.5}{-50.5}{40mm}{37mm}{datacard}
+  % ---- 5 discovery ----
+  \cardhead{dis}{5}{\color{oiblue}\faFilter}{Discovery}
+  \begin{scope}[shift={(dis.north west)}]
+    \node[chipI] (d-i) at (5.8,-11.0) {$P^\star$};
+    \node[chip, fill=white, minimum width=16mm] (d-c) at (10.2,-15.8) {all children};
+    \casepics{25.9}{-12.4}{4}
+    \node[txt, anchor=north] at (31.0,-14.8) {\NDiscovery{} short cases};
+    \draw[flow] (d-i.east) -- (23.6,-12.0);
+    \draw[flow] (d-c.east) -- (23.6,-13.4);
+    \draw[line width=0.4pt, oigray!60, dash pattern=on 1.2pt off 1.2pt] (2,-20.4) -- (38,-20.4);
+    \node[txt] at (2,-21.5) {An edit scores the smaller paired\\[-0.5pt]difference of its children to $P^\star$.\\[-0.5pt]Only the best edit $\hat{e}$ goes on.\\[-0.5pt]Short cases hold 8 to 24 orders.};
+  \end{scope}
+  % ---- 6 incumbent-referenced confirmation ----
+  \cardhead{con}{6}{\color{oivermilion}\faBalanceScale}{Incumbent-referenced\\[1.8pt]confirmation}
+  \begin{scope}[shift={(con.north west)}]
+    \node[chipI] (c-i) at (5.8,-11.6) {$P^\star$};
+    \node[chipU] (c-u) at (5.8,-16.0) {$P^{\mathrm{u}}$};
+    \node[chipC] (c-c) at (5.8,-20.4) {$P^{\mathrm{c}}$};
+    \node[draw=oigray, fill=white, rounded corners=1.5pt, line width=0.4pt, minimum width=26mm, minimum height=12.6mm,
+          anchor=north west, inner sep=0pt] (c-box) at (12.4,-9.7) {};
+    \casepics[2.9]{14.9}{-12.3}{4}
+    \casepics[2.9]{27.2}{-12.3}{4}
+    \node[txt, anchor=north, align=center] at (25.4,-14.6) {panels A and B,\\[-0.5pt]\NPanelA{} + \NPanelB{} short cases $\mathcal{D}$};
+    \foreach \c in {c-i,c-u,c-c} \draw[flow] (\c.east) -- (c-box.west |- \c);
+    \node[draw=oivermilion, fill=white, rounded corners=1.5pt, line width=0.6pt, minimum width=36mm, minimum height=4.8mm,
+          anchor=north west, inner sep=0pt] (c-rule) at (2,-23.7) {};
+    \node[font=\scriptsize, inner sep=0pt, anchor=center] at (c-rule.center) {$X$ eligible $\iff\Delta_{\mathcal{D}}(X,P^\star)<-\varepsilon$};
+    \node[txt] at (2,-29.7) {for both children $X$ of the edit $\hat{e}$;\\[-0.5pt]their mutual difference is not used};
+  \end{scope}
+  % ---- 7 promotion ----
+  \cardhead{pro}{7}{\color{oiblue}\faTrophy}{Promotion}
+  \begin{scope}[shift={(pro.north west)}]
+    \node[chipI] (p-i) at (5.8,-11.0) {$P^\star$};
+    \node[chip, fill=white, minimum width=14mm] (p-e) at (9.2,-15.8) {eligible $E$};
+    \pic[scale=0.8] at (26.4,-12.2) {instances};
+    \pic[scale=0.8] at (31.6,-12.2) {instances};
+    \node[txt, anchor=north] at (29.0,-14.8) {\NPromotion{} full-size cases};
+    \draw[flow] (p-i.east) -- (22.8,-11.8);
+    \draw[flow] (p-e.east) -- (22.8,-13.2);
+    \draw[line width=0.4pt, oigray!60, dash pattern=on 1.2pt off 1.2pt] (2,-20.4) -- (38,-20.4);
+    \node[txt] at (2,-21.5) {Lineup of at most \BudgetPromotion{} episodes, a\\[-0.5pt]conditional child with its twin.\\[-0.5pt]The nominee of least mean that\\[-0.5pt]beats $P^\star$ becomes the incumbent.};
+  \end{scope}
+  % ---- 8 micro-population and archive ----
+  \cardhead{upd}{8}{\color{oigray!85!black}\faLayerGroup}{Micro-population\\[1.8pt]and archive}
+  \begin{scope}[shift={(upd.north west)}]
+    \node[chipI] (u-i) at (5.8,-13.2) {$P^\star$};
+    \node[chip, fill=white] (u-e) at (14.0,-13.2) {$E$};
+    \node[chip, fill=white] (u-p) at (22.2,-13.2) {$\Pi$};
+    \draw[flow] (26.6,-13.2) -- (29.6,-13.2);
+    \foreach \j/\k/\f in {0/0/oiblue!28, 1/0/white, 2/0/white, 0/1/white, 1/1/white, 2/1/white} {
+      \node[popbox, fill=\f, minimum size=2.4mm] at ({31.6+\j*2.9},{-11.8-\k*2.9}) {};}
+    \node[txt] at (2,-17.0) {$\Pi\gets$ first \NPopulation{} distinct programs\\[-0.5pt]of the sequence $(P^\star,E,\Pi)$};
+    \node[txt] at (2,-23.4) {archive $\mathcal{Z}\gets\mathcal{Z}\cup\Pi$};
+    \node[txt] at (2,-27.1) {The feedback of the round\\[-0.5pt]enters the evidence memory.};
+  \end{scope}
+  % ---- flow of one round ----
+  \draw[main] (mem) -- (dia);
+  \draw[main] (dia) -- (des);
+  \draw[main] (des) -- (var);
+  \draw[main] (var) -- (dis);
+  \draw[main] (dis) -- (con);
+  \draw[main] (con) -- (pro);
+  \draw[main] (pro) -- (upd);
+  \draw[main, dashed] (upd) -- node[lbl, right=0.6mm] {next round} (mem);
+  \node[lbl, right=0.6mm] at ($(var.south)!0.5!(dis.north)$) {children};
+  \node[rowlab] at (3.3,-24.5) {Dual-agent variation};
+  \node[rowlab] at (3.3,-69) {Staged paired evaluation};
+  \node[note, anchor=center, text=black] (budget) at (96,-90.6) {\color{oigray!80!black}\faStopwatch\enspace\color{black}%
+    Limits of a round: \BudgetCalls{} LLM calls, \BudgetTokens{} output tokens, \BudgetCandidates{} candidate and
+    \BudgetPromotion{} promotion episodes on common cases that are new in every round};
+  % =====================================================================================================
+  % row C: freeze and online scheduling
+  % =====================================================================================================
+  \cardbox{arc}{2.5}{-103.5}{22mm}{31mm}{datacard}
+  \cardbox{frz}{28.5}{-103.5}{28mm}{31mm}{card}
+  \cardbox{prg}{60.5}{-103.5}{59mm}{31mm}{card}
+  \cardbox{sys}{127.5}{-103.5}{29mm}{31mm}{card}
+  \cardbox{out}{160.5}{-103.5}{18mm}{31mm}{datacard}
+  \node[ico] at ([xshift=3.5mm, yshift=-3.4mm]arc.north west) {\color{oigray!85!black}\faArchive};
+  \node[ttl] at ([xshift=6.9mm, yshift=-1.9mm]arc.north west) {Archive $\mathcal{Z}$};
+  \node[txt] at ([xshift=2mm, yshift=-8.6mm]arc.north west) {cold program\\[-0.5pt]and every\\[-0.5pt]member of $\Pi$,\\[-0.5pt]all \NRounds{} rounds\\[-0.5pt]of \NRuns{} runs};
+  \node[ico] at ([xshift=3.5mm, yshift=-3.4mm]frz.north west) {\color{oiblue}\faSnowflake};
+  \node[ttl] at ([xshift=6.9mm, yshift=-1.9mm]frz.north west) {Freeze};
+  \node[txt] at ([xshift=2mm, yshift=-8.6mm]frz.north west) {every archived\\[-0.5pt]program on \NCasesSelection{}\\[-0.5pt]selection cases;\\[-0.5pt]least mean wins,\\[-0.5pt]ties to fewer leaves};
+  \node[ico] at ([xshift=3.5mm, yshift=-3.4mm]prg.north west) {\color{oiblue}\faFileCode};
+  \node[ttl] at ([xshift=6.9mm, yshift=-1.9mm]prg.north west) {Frozen program $P$: one decision per event};
+  \begin{scope}[shift={(prg.north west)}]
+    % switch tree, the reached path drawn thick
+    \node[sw] (t-1) at (12.6,-10.3) {$c_1$};
+    \node[sw] (t-2) at (7.6,-16.6) {$c_2$};
+    \node[leafI] (t-l3) at (18.4,-17.0) {$\ell_3$};
+    \node[leafI] (t-l1) at (4.2,-24.0) {$\ell_1$};
+    \node[leafU] (t-l2) at (11.6,-24.0) {$\ell_2$};
+    \draw[edge, line width=1.1pt, oivermilion] (t-1) -- (t-2);
+    \draw[edge] (t-1) -- (t-l3);
+    \draw[edge] (t-2) -- (t-l1);
+    \draw[edge, line width=1.1pt, oivermilion] (t-2) -- (t-l2);
+    \node[txt, anchor=north, text=oivermilion!85!black] at (11.6,-26.5) {reached leaf $\ell$};
+    \draw[line width=0.4pt, oigray!60, dash pattern=on 1.2pt off 1.2pt] (23.4,-7.6) -- (23.4,-29.6);
+    \foreach \n/\y/\t in {
+        1/-8.3/{Switches on the state features\\[-0.5pt]select the leaf $\ell$},
+        2/-15.5/{$\ell$ prices relocation plans by\\[-0.5pt]projecting the visible backlog},
+        3/-22.7/{$\ell$ ranks feasible starts by a\\[-0.5pt]dispatch index such as ATC}} {
+      \node[circle, draw=oiblue, text=oiblue, line width=0.5pt, font=\scriptsize, inner sep=0pt, minimum size=2.9mm, anchor=center] at (26.6,\y-1.6) {\n};
+      \node[txt] at (29.2,\y) {\t};}
+  \end{scope}
+  \node[font=\normalsize, anchor=north west, inner sep=0pt] at ([xshift=2mm, yshift=-1.7mm]sys.north west)
+    {\color{oiblue}\faIndustry\enspace\color{oiorange!85!black}\faUserCog\enspace\color{oigray!85!black}\faRobot};
+  \node[txt] at ([xshift=2mm, yshift=-7.4mm]sys.north west) {\textbf{\footnotesize Assembly system}\\[0.6pt]human--robot cells;\\[-0.5pt]orders arrive online;\\[-0.5pt]idle workers and\\[-0.5pt]robots relocate\\[-0.5pt]between cells};
+  \node[ico] at ([xshift=3.5mm, yshift=-3.4mm]out.north west) {\color{oigray!85!black}\faChartLine};
+  \node[txt] at ([xshift=2mm, yshift=-7.4mm]out.north west) {\textbf{\footnotesize Outcome}\\[0.6pt]realized\\[-0.5pt]schedule\\[-0.5pt]and its mean\\[-0.5pt]tardiness $\bar{T}$};
+  \draw[main] (upd.south -| arc) -- (arc.north);
+  \draw[main] (arc) -- (frz);
+  \draw[main] (frz) -- (prg);
+  \draw[main] ([yshift=4mm]prg.east) -- node[lbl, above=0.7mm] {$\alpha_t$} ([yshift=4mm]sys.west);
+  \draw[main] ([yshift=-4mm]sys.west) -- node[lbl, below=0.7mm] {$s_t$} ([yshift=-4mm]prg.east);
+  \draw[main] (sys) -- (out);
+  % =====================================================================================================
+  % group frames and tabs
+  % =====================================================================================================
+  \begin{scope}[on background layer]
+    \draw[group, inner sep=0pt] (0.4,-1.8) rectangle (180.6,-93.8);
+    \draw[group, inner sep=0pt] (0.4,-99.4) rectangle (180.6,-136.8);
+  \end{scope}
+  \node[grouptab, anchor=west] at (3.0,-1.8) {Offline design: one round of a run, \NRounds{} rounds per run and \NRuns{} runs};
+  \node[grouptab, anchor=west] at (17.5,-99.4) {Freeze and online scheduling without LLM calls};
 \end{tikzpicture}
 \end{document}
