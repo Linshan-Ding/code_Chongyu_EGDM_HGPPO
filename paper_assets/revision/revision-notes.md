@@ -271,3 +271,15 @@ python paper_assets/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.te
 ### 9.5 使用说明
 
 在 Overleaf 中从 GitHub 拉取更新后，打开要编译的文档并点击 Recompile。四份文档可按任意顺序编译，不需要 “Recompile from scratch”。Overleaf 的文档建议主文档放在项目根目录。放在文件夹里的三份文档可以编译，但对它们的“跳转到源码位置”和字数统计可能不可用。
+
+## 10 作者信息更新（2026-12-07）
+
+作者的姓名以外的信息（单位、邮箱、ORCID、简介）只写在稿件仓库的 `submission.yaml` 中，本仓库不记录。
+
+- 依据：作者提供了第二作者的邮箱和 ORCID，并新增一位作者，排在第二作者之后。作者人数由 7 人变为 8 人，通讯作者和投稿信落款不变。
+- 处理：`submission.yaml` 补全第二作者的两项信息，新增一个单位条目和一条作者记录。两个 ORCID 的校验位核对通过。重新生成标题页，8 位作者，仍为 3 页，红色占位全部消除。
+- 不变的部分：送审稿是双盲稿，不印作者，`main.tex`、`frontmatter-authors.tex`、补充材料和投稿信的内容都没有变化。
+- 机检：`check.py`、`check.py --submission` 和 `overleaf_check.py` 全部通过。
+- 署名终稿的页数：把 `anonymous` 设为 `false` 试编译，作者栏和首页脚注变长，正文由 14 页变为 15 页，末页多出 6 行。送审稿不受影响。录用后定稿时需要压缩这 6 行。
+- 7.7 第 4 项（第二作者的邮箱和 ORCID）已解决。
+- 待作者确认：新作者的单位没有给出学院和门牌号，机构名的写法见稿件仓库的 `submission.yaml`。
