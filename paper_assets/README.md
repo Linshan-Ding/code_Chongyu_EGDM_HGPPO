@@ -36,4 +36,4 @@ flowchart TD
 
 当前论文的指标、两项预指定比较、迁移结果及选择时间见[仓库首页](../README.md)。原正式实验及第一版稿件的写作资料集中在[历史版本](formal-v4/README.md)。
 
-当前稿件（IEEE TEVC 第二版）的生成链在本目录。`scripts/` 从归档结果生成表格、数字宏和交叉引用，并检查稿件的一致性与文体。`facts/` 和 `derived/` 存放事实表与衍生数据，`figures/` 存放绘图脚本和图，`refs/` 存放已核实的文献记录，`revision/` 存放修订记录与反向大纲。运行命令见[修订记录](revision/revision-notes.md)。
+当前稿件（IEEE TEVC 第二版）的生成链在本目录。`scripts/` 从归档结果生成表格、数字宏和交叉引用，并检查稿件的一致性与文体。`scripts/overleaf_check.py` 按 Overleaf 的方式在同一目录里编译稿件仓库的全部文档。`templates/` 存放标题页、投稿信和 `.aux` 保护代码的模板。`facts/` 和 `derived/` 存放事实表与衍生数据，`figures/` 存放绘图脚本和图，`refs/` 存放已核实的文献记录，`revision/` 存放修订记录与反向大纲。运行命令见[修订记录](revision/revision-notes.md)。

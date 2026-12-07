@@ -1,0 +1,20 @@
+% Overleaf compiles every document of a project under the job name "output" in one directory, so this document can
+% meet the .aux file of another one. The .aux file of the manuscript holds TikZ entries that are undefined here and
+% stop the run. An .aux file without the tag of this document is emptied, with the .out file, before it is read.
+\makeatletter
+\edef\aux@tag{\@percentchar\detokenize{ aux file of <<document>>}}
+\newread\aux@in \newwrite\aux@new \newif\ifaux@own
+\openin\aux@in=\jobname.aux\relax
+\begingroup\endlinechar=-1
+  \loop\unless\ifeof\aux@in
+    \readline\aux@in to\aux@line
+    \ifx\aux@line\aux@tag \global\aux@owntrue \fi
+  \repeat
+\endgroup
+\closein\aux@in
+\ifaux@own\else
+  \immediate\openout\aux@new=\jobname.aux \immediate\closeout\aux@new
+  \immediate\openout\aux@new=\jobname.out \immediate\closeout\aux@new
+\fi
+\AtBeginDocument{\if@filesw\immediate\write\@auxout{\aux@tag}\fi}
+\makeatother

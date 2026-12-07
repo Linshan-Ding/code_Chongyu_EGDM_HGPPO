@@ -36,6 +36,8 @@ Checks (new checks are folded into the existing items; the numbering is shared w
  14-27, 30-33. prose style (see stylecheck.py; run on each section as it is drafted)
  28. the submission package (title page, cover letter) agrees with the manuscript
  29. an anonymized manuscript leaks no identity (switch, author block, reviewer's view)
+ 34. every other document of the manuscript folder (supplement, title page, cover letter) discards the .aux
+     file of another document: Overleaf compiles them all under one job name (see overleaf_check.py)
 
 The working files of the writing process live in the code repository under paper_assets/ (outline.md,
 facts/*.md, facts/notation.csv, facts/glossary.csv, revision/); formats in the skill's
@@ -908,6 +910,23 @@ if not ZH and ya.exists():
             sur = name.split()[-1] if name.split() else ""
             if len(sur) > 2 and not sur.startswith("<") and re.search(rf"\b{re.escape(sur)}\b", uncited):
                 notes.append(f"anonymity: surname '{sur}' appears in the reviewer copy -- confirm it is a third-party citation")
+
+# 34: every document survives the job name that Overleaf shares -----------------
+# Overleaf compiles whichever document is open under the job name "output", in one directory per project, so a
+# document reads the .aux file that the previously compiled one left. The .aux file of main.tex holds TikZ
+# entries, which stop a document that does not load TikZ. Every other document therefore carries the guard of
+# templates/aux-guard.tpl.tex under its own name; overleaf_check.py compiles them the way Overleaf does.
+guard_tpl = ASSETS / "templates" / "aux-guard.tpl.tex"
+if not ZH and guard_tpl.exists():
+    guard_src = guard_tpl.read_text(encoding="utf-8")
+    for doc in sorted(ROOT.rglob("*.tex")):
+        rel = doc.relative_to(ROOT).as_posix()
+        doc_text = doc.read_text(encoding="utf-8", errors="replace")
+        if rel == "main.tex" or not re.search(r"^\s*\\documentclass", strip_comments(doc_text), re.M):
+            continue
+        if guard_src.replace("<<document>>", rel).strip() not in doc_text:
+            problems.append(f"overleaf: {rel} lacks the .aux guard of templates/aux-guard.tpl.tex under its own name -- "
+                            "Overleaf compiles every document as 'output', and the .aux file of main.tex stops this one")
 
 # ---- report ---------------------------------------------------------------
 print(f"sources : {len(SOURCES)} files" + (" (zh style-only mode)" if ZH else ""))

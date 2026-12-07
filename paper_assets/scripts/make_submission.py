@@ -69,6 +69,12 @@ def fill(template: str, mapping: dict) -> str:
     return template
 
 
+def aux_guard(document: str) -> str:
+    """The preamble lines with which a document discards the .aux file of another one. Overleaf compiles every
+    document of a project under the job name "output", so the documents share that file there."""
+    return (TPL / "aux-guard.tpl.tex").read_text(encoding="utf-8").replace("<<document>>", document).rstrip("\n")
+
+
 def braced(text: str, start: int) -> tuple[str, int]:
     """The content of the brace group opening at text[start] == '{' and the index just after it."""
     depth, i = 0, start
@@ -211,7 +217,8 @@ else:
     funding_sentence = ("This work was supported by " + esc(", ".join(funding[:-1]) + (" and " if len(funding) > 1 else "") + funding[-1]) + ".") if funding else ""
 ack = f"\\section*{{Acknowledgments}}\n{funding_sentence}\n" if funding_sentence else ""
 title_tex = fill((TPL / "Title_Page.tpl.tex").read_text(encoding="utf-8"),
-                 dict(title=esc(title), author_blocks="".join(blocks), bio_page=bio_page, acknowledgments=ack))
+                 dict(title=esc(title), author_blocks="".join(blocks), bio_page=bio_page, acknowledgments=ack,
+                      aux_guard=aux_guard("submission/Title_Page.tex")))
 
 # ---------------------------------------------------------------- cover letter
 cl = cfg["cover_letter"]
@@ -263,7 +270,8 @@ letter_tex = fill((TPL / "Cover_Letter.tpl.tex").read_text(encoding="utf-8"), di
     components=" ".join(esc(c) for c in cl["components"]), result=esc(cl["result"]),
     fit_topic=esc(cl["fit_topic"]), fit_citations="; ".join(harvard_inline(e) for e in entries),
     fit_gap=esc(cl["fit_gap"]), fit_close=esc(cl["fit_close"]), significance=esc(cl["significance"]),
-    declarations=" ".join(decl), reviewers=reviewers, signatory_block=sig, references=refs))
+    declarations=" ".join(decl), reviewers=reviewers, signatory_block=sig, references=refs,
+    aux_guard=aux_guard("submission/Cover_Letter.tex")))
 
 # ---------------------------------------------------------------- main.tex author block
 fm = PAPER / "frontmatter-authors.tex"                 # main.tex: \input{frontmatter-authors}

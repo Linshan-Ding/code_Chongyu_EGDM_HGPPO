@@ -228,3 +228,46 @@ python paper_assets/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.te
 4. 仓库没有 LICENSE，README 只有中文。审稿人点开链接首先看到的是中文说明。
 5. 末页右栏还有约 40% 的空位，可容纳约 20 行正文。
 6. 7.7 的第 1、4 项（智能体图标的商标问题，Chongyu Zou 的邮箱和 ORCID）仍待处理。
+
+## 9 Overleaf 编译修复（2026-12-07）
+
+### 9.1 现象与原因
+
+- 现象：在 Overleaf 上 `main.tex` 可以编译，`supplement/supplement.tex`、`submission/Title_Page.tex` 和 `submission/Cover_Letter.tex` 编译失败。
+- 原因：Overleaf 对一个项目只用一个编译目录，并且总以作业名 `output` 编译当前打开的文档。命令见 `overleaf/overleaf` 仓库的 `services/clsi/app/js/LatexRunner.js`：`latexmk -cd -jobname=output -auxdir=$COMPILE_DIR -outdir=$COMPILE_DIR -synctex=1 -interaction=batchmode -f -pdf $COMPILE_DIR/<文档>`。四份文档因此共用 `output.aux`。
+- `main.tex` 的 `.aux` 里有 TikZ 写入的 `\savepicturepage`、`\pgfsyspdfmark` 和 `\savepointas` 共 300 行。另外三份文档不加载 TikZ，在 `\begin{document}` 读入这个文件时逐行报 “Undefined control sequence”，累计 100 个错误后中止。中止发生在新的 `.aux` 打开之前，旧文件原样保留，所以每次重新编译都同样失败。
+- 本地构建给每份文档各自的作业名，这个问题在本地不出现，原有检查也就发现不了。
+- 本地复现：在同一目录按上述命令轮流编译四份文档，修复前 13 次编译中 9 次失败，三份文档每次都失败，`main.tex` 每次都通过。
+
+### 9.2 修复
+
+- 三份文档的导言区各加入一段保护代码。文档在自己的 `.aux` 里写一行注释作标记。编译开始时逐行读取现有的 `.aux`，找不到本文档的标记就把 `.aux` 和 `.out` 清空，再进入 `\begin{document}`。自己的 `.aux` 保留，交叉引用照常解析。
+- `main.tex` 不改。它读到另外三份文档的 `.aux` 时没有未定义的命令。
+- 投稿信读取结果宏的路径由 `../macros/results` 改为与补充材料相同的写法（`\input@path{{../}{./}}`），从 `submission/` 和项目根目录都能编译。修复前从项目根目录编译投稿信会失败。
+- 输出不变：三份 PDF 的文字与修复前相同。
+
+### 9.3 生成链改动
+
+- `templates/aux-guard.tpl.tex`（新）：保护代码的唯一来源。`make_submission.py` 把它写进标题页和投稿信，补充材料里的一份由 `check.py` 核对。
+- `scripts/overleaf_check.py`（新）：把稿件仓库中被 git 跟踪的文件复制到临时目录，按 Overleaf 的命令在同一目录里编译全部文档。编译顺序覆盖“每份文档紧接在其他每份之后”的全部 12 种情形，共 13 次编译。每次要求退出码为 0、日志无错误、无未解析引用、页数与本地构建一致。只复制被跟踪的文件，所以漏提交的生成文件也会在这里暴露。
+- `scripts/check.py` 第 34 项：稿件目录中除 `main.tex` 外，凡含 `\documentclass` 的文件都必须带有以自己路径为标记的保护代码。以后新增的独立文档（例如审稿意见答复）同样受这一项约束。
+- `templates/Cover_Letter.tpl.tex`、`templates/Title_Page.tpl.tex`、`scripts/make_submission.py`：写入保护代码，投稿信改用新的宏路径。
+- 稿件仓库：`supplement/supplement.tex`、重新生成的 `submission/Title_Page.tex` 和 `submission/Cover_Letter.tex`、`README.md` 中 Overleaf 的使用说明。
+
+### 9.4 验证（2026-12-07）
+
+| 项目 | 结果 |
+|---|---|
+| overleaf_check.py，修复前（稿件仓库提交 68afbdc） | 13 次编译 9 次失败 |
+| overleaf_check.py，修复后 | [ALL OK]，13 次全部通过，页数依次为 14、5、3、2 |
+| 输出对比 | 三份文档在 `main.tex` 之后按 Overleaf 的命令编译，PDF 文字与本地构建相同，无 “??”，书签条数与本地一致（补充材料 13 条，另两份 0 条） |
+| 从项目根目录编译 | 三份文档均通过 |
+| check.py 与 check.py --submission | all checks passed，第 34 项对修复前的文件报三处失败 |
+| make_crossrefs.py | 交叉引用宏无变化 |
+| 引擎 | 保护代码在 pdfLaTeX 和 LuaLaTeX 下通过 |
+
+局限：验证在本机完成（TeX Live 2023，latexmk 4.83），用的是 Overleaf 的命令行和共享目录，没有在 Overleaf 上实际运行。保护代码只用 TeX 的基本读写命令，不依赖 TeX Live 的版本。
+
+### 9.5 使用说明
+
+在 Overleaf 中从 GitHub 拉取更新后，打开要编译的文档并点击 Recompile。四份文档可按任意顺序编译，不需要 “Recompile from scratch”。Overleaf 的文档建议主文档放在项目根目录。放在文件夹里的三份文档可以编译，但对它们的“跳转到源码位置”和字数统计可能不可用。

@@ -12,7 +12,13 @@
 \setlength{\parskip}{0.7em}
 \pagestyle{empty}
 \newcommand{\journalname}[1]{\emph{#1}}   % a journal name is a title, not emphasis
-\input{../macros/results}                  % result macros: the letter and the manuscript print the same numbers
+% Result macros: the letter and the manuscript print the same numbers. The path resolves from submission/ and
+% from the project root, so the letter compiles in either folder.
+\makeatletter
+\def\input@path{{../}{./}}
+\makeatother
+\input{macros/results}
+<<aux_guard>>
 
 \begin{document}
 
