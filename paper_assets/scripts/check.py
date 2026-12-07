@@ -859,6 +859,15 @@ if not ZH and ya.exists():
             if re.search(r"\\(?:author|ead)\b(?!\{\s*\})", strip_comments(fmt)):   # an empty \author{} is the blind block
                 problems.append("anonymity: frontmatter-authors.tex still carries an author block")
         seen = reviewer_view(body)
+        # The data and code statement is a generated macro (macros/availability.tex): the scan reads what it prints.
+        av = ROOT / "macros" / "availability.tex"
+        av_def = re.search(r"\\newcommand\{\\paperavailability\}\{(.*)\}\s*$",
+                           strip_comments(av.read_text(encoding="utf-8")), re.S) if av.exists() else None
+        if av_def:
+            seen = re.sub(r"\\paperavailability\b(?:\{\})?", lambda _m: av_def.group(1), seen)
+        elif re.search(r"\\paperavailability\b", seen):
+            problems.append("anonymity: \\paperavailability is printed but macros/availability.tex does not define it "
+                            "-- rerun make_submission.py")
         if not klass.startswith("cas-") and re.search(r"\\(?:author|ead)\s*[\[{]", seen):
             problems.append("anonymity: main.tex writes \\author or \\ead outside the anonymous switch")
         uncited = re.sub(r"\\cite\w*\*?(?:\[[^\]]*\])*\{[^}]*\}", "", seen)
@@ -869,6 +878,13 @@ if not ZH and ya.exists():
         if ack and not re.sub(r"\\paperaiuse(?:\{\})?|\s", "", ack.group(1)):
             uncited = uncited[:ack.start()] + uncited[ack.end():]
             notes.append("anonymity: the reviewer copy keeps an acknowledgment with the AI-use disclosure only")
+        # The authors may decide to print the repository address in the reviewer copy although it names them:
+        # submission.yaml then sets review_copy_prints_repository, and only this one address is let through.
+        repo_url = (ycfg.get("repository") or "").strip()
+        if ycfg.get("review_copy_prints_repository") and repo_url and repo_url in uncited:
+            uncited = uncited.replace(repo_url, "")
+            notes.append("anonymity: the reviewer copy prints the repository address by the authors' decision "
+                         "(review_copy_prints_repository), and the address identifies the authors")
         leaks = [
             (r"\\(?:paperrepo|papercredit|paperfunding)\b", "an identity macro is printed outside the \\else branch"),
             (r"(?:github|gitlab|bitbucket|huggingface)\.(?:com|co|io)|zenodo\.org|figshare\.com|osf\.io",

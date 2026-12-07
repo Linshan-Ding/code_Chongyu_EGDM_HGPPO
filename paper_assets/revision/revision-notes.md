@@ -1,4 +1,4 @@
-# 修订记录（第二版与第三轮修订，目标期刊 IEEE TEVC）
+# 修订记录（第二版与第三、四轮修订，目标期刊 IEEE TEVC）
 
 稿件仓库：`latex_ieee_chongyu_egdm_hgppo`（根文档 `main.tex`，补充材料 `supplement/supplement.tex`）。
 本次修订只改稿件仓库和本目录下的生成链，没有改动 `outputs/` 下的任何结果文件。
@@ -168,3 +168,63 @@ python paper_assets/scripts/stylecheck.py <paper>/sections/*.tex <paper>/main.te
 2. 摘要第四句是否接受 7.2 所述改写。
 3. 原 Fig. 3 目前已从两个仓库删除。如需保留，可以恢复到补充材料。
 4. Chongyu Zou 的邮箱和 ORCID 仍待提供。
+
+## 8 第四轮修订（2026-12-07）：自动算法设计表述、结论局限、基金与数据声明
+
+### 8.1 修订依据
+
+通讯作者提出五项要求并补充一项：删除致谢和 AI 辅助撰写的标注；把结论的局限压缩到两三句；考虑把“自动算法设计”写进题目和摘要；替换基金句；加入数据与代码声明；投稿信的通讯作者默认为 Lei Yue。三个待定点经确认：题目用方案 A，送审稿直接印 GitHub 地址，AI 披露压缩为一句。
+
+### 8.2 逐项处理
+
+1. **AI 披露保留，压缩为一句。** IEEE 要求在致谢中披露 AI 生成的内容并写明所用系统和使用程度，本稿各节文字由 AI 起草，属于必须披露的情形。公开仓库 `paper_assets/` 也记录了写作链，稿件不披露会与之矛盾。致谢只保留 `submission.yaml` 的 `ai_use` 一句，去掉“LLM 是方法组成部分”一句。投稿信不再重复披露（`ai_use_in_letter: false`），标题页原本就不印。
+2. **结论的局限改为三句。** 保留三点：PCE 是事后选定的方法，与其他部署程序的比较是事后比较；确认规则的优势与 PCE-T 两次重复之差同量级；研究只有一个调度问题、一个 LLM、每种方法三次设计运行，且未分离两个智能体和种群规模的贡献。从结论移出、仍留在第五节的内容：测试集并非盲测（V-A），哈希平局和不可达叶节点（V-E），诊断智能体 46/90 轮给出有效假设及令牌截断（V-B），一轮预算偏差（V-A、S6），不同机器计时（V-A、表 XIV 注）。
+3. **题目与摘要。** 题目改为 “Dual-Agent Paired Conditional Evolution: Automated Algorithm Design for Online Scheduling With Large Language Models”（14 词）。摘要改三处：首句引入 automated algorithm design，第三句的 “such programs” 改为 “scheduling programs”，结果句去掉重复的 “online scheduling of”，共 249 词。关键词首项改为 Automated algorithm design。正文同步五处：引言第一段新增一句定义自动算法设计，引言第三段、第一条贡献、第四节首句和结论首句点明 PCE 属于这一方向。II-C 标题改为 “Automated Algorithm Design With Large Language Models” 并加一句开头，表 I 的分组名同步。“scheduling program” 仍是表示层的术语，未全文改名。
+4. **基金。** 按作者给出的句子输出四项基金（`funding_statement`，逐字输出并校验四个项目号）。广州项目名按专有名词大写。原有的中央高校基本科研业务费（DUT26RC(3)091）按新句子删去，待合作者确认。基金只印在标题页和录用后的终稿，送审稿不印。
+5. **数据与代码声明。** 句子 “The data and code are available at <仓库地址>.” 由 `make_submission.py` 写入 `macros/availability.tex`，正文引言末尾、补充材料 S6 末段和投稿信共用。S6 原句“记录将在发表后公开”改为如实描述仓库现有内容（见 `facts/experiments.md` 的 Public repository 一节）：首次研究的完整证据包不在仓库里，因此只对补充研究声明“含全部 LLM 请求与回复”。
+6. **投稿信署名。** `signatory: "Lei Yue"`，标题页仍把 Tao Zou 和 Lei Yue 都标为通讯作者。
+
+### 8.3 版面调整
+
+题目变为三行、引言和 II-C 增加约十行后，后续版面整体后移，出现四处问题，均已处理：
+
+- 表 I 落到第三节开始之后：把表 I 的源码移到第二节标题之前，表排在第 2 页左栏顶部。
+- 算法 1 在图 2 下方独占一栏并留白：在 `main.tex` 导言区设置 `\floatplacement{algorithm}{t}`，算法排在第 5 页右栏顶部，下接正文。
+- 第 4、8、11 页各有一栏差一至三行而被拉伸：补入五处一行级的澄清，均为已有事实的显式表述（第四节首句；V-B 末句的 often；V-E 中 PCE-T 的 9 个子代“同时胜过孪生子代”、交叉槽“没有供体”、三个条件随三个子代一并被孪生检验拒绝）。
+- 第 9 页图 3 下方正文区不是整行数：在图 3 上方加 6 pt。
+
+补充材料：题目按正文题目的断行手动分为四行；S3 末句补“不调用外层 LLM”（`agent/formal/outer.py:randomized_workflow`）以填满第 3 页右栏；S6 的数据声明独立成段，避免网址在 “https:” 后断行。
+
+第 10 页左栏只有图 4，其下留有约 29 pt 空白（浮动体独占一栏，剩余高度放不下两行正文），未处理。
+
+### 8.4 生成链改动
+
+- `scripts/make_submission.py`：`funding_statement` 逐字输出并校验项目号；`<<repository>>` 占位符和 `\url` 排版；`ai_use_in_letter` 开关；生成 `macros/availability.tex`。送审稿是否印仓库地址由 `review_copy_prints_repository` 决定，关闭时改印不含地址的句子。
+- `scripts/check.py`：第 29 项匿名检查读入 `\paperavailability` 的展开文本。开关打开时只放行 `submission.yaml` 中登记的这一个地址并输出提示，关闭时任何仓库地址仍判为泄露（已用临时副本验证两种情形）。
+- `refs/positioning.json`：分组名改为 “Algorithm design with LLMs”。
+- `outline.md`：题目、2.3 小节名、状态行和后置部分说明。
+- `facts/experiments.md`：新增公开仓库内容的核对记录，并去掉对分支提交号的引用。
+- 稿件仓库：`main.tex`、第 1、2、4、5、6 节、补充材料、`submission.yaml`、`tables/positioning.tex`，新增 `macros/availability.tex`，标题页和投稿信重新生成。
+
+### 8.5 机检结果（2026-12-07）
+
+| 项目 | 结果 |
+|---|---|
+| make_tables.py | [ALL OK]，481 个宏（数据未变） |
+| 图 | 本轮未改图 |
+| check.py | all checks passed：68 条论断有断言，摘要 249/250 词，题目 14 词，关键词 7 个，符号 102 个 |
+| stylecheck.py | 六节全部通过 |
+| 页数 | 正文 14 页（上限 14 页），末页只有参考文献，右栏排到约 58% 处。补充材料 5 页 |
+| 未解析引用 | 正文和补充材料均为 0 |
+| check.py --submission | all checks passed：标题页 3 页，投稿信 2 页，投稿信正文 394 词（上限 420） |
+
+保留的提示项：算法 1 的四处 0.62 pt 行溢出；第 1 页和第 8 页各有一栏轻微拉伸（badness 4543 和 1460）；第五节连字符复合词密度每千词 27 个；匿名检查提示送审稿印有仓库地址。
+
+### 8.6 待作者决定
+
+1. 送审稿印出的仓库地址含第一作者姓名，送审稿因此不是严格的双盲稿，编辑部可能要求改回。把 `submission.yaml` 的 `review_copy_prints_repository` 改为 `false` 后重新运行 `make_submission.py` 即可。
+2. 删去的中央高校基本科研业务费（DUT26RC(3)091）需与大连理工的合作者确认。
+3. 公开仓库 `main` 分支上的 `paper_assets/` 仍是第 4 号合并请求（2026-12-05 合并）的版本，第三、四轮的提交在论文分支上，需要新的合并请求才会进入 `main`。
+4. 仓库没有 LICENSE，README 只有中文。审稿人点开链接首先看到的是中文说明。
+5. 末页右栏还有约 40% 的空位，可容纳约 20 行正文。
+6. 7.7 的第 1、4 项（智能体图标的商标问题，Chongyu Zou 的邮箱和 ORCID）仍待处理。

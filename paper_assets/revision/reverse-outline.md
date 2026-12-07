@@ -2,15 +2,15 @@
 
 - (1-introduction.tex) \IEEEPARstart{O}{nline} scheduling programs decide at every event within a fraction of a second, while the effect of eac
 - (1-introduction.tex) Two properties of this setting limit current LLM-driven design.
-- (1-introduction.tex) This paper proposes paired conditional evolution (PCE), a dual-agent framework that designs online scheduling programs o
+- (1-introduction.tex) This paper proposes paired conditional evolution (PCE), a dual-agent framework for automated algorithm design that evolv
 - (2-literature.tex) Dynamic scheduling reacts to arrivals and disturbances by rescheduling or by dispatching rules~ .
 - (2-literature.tex) A scheduling heuristic is scored by simulation on a finite sample of cases, so its fitness is both costly and noisy~ .
-- (2-literature.tex) LLMs can act as variation operators that write and modify code~ or as optimizers driven by scored solutions~ .
+- (2-literature.tex) With LLMs, automated algorithm design searches over program text instead of a fixed set of primitives.
 - (2-literature.tex) Table~ positions PCE against the closest studies.
 - (3-problem.tex) The application is online scheduling of a reconfigurable human--robot collaborative assembly system.
 - (3-problem.tex) Order   requests one unit of a product   from the family  .
 - (3-problem.tex) The scheduler observes released orders only.
-- (4-method.tex) Paired conditional evolution (PCE) designs a scheduling program offline and deploys it unchanged (Fig.~ ).
+- (4-method.tex) Paired conditional evolution (PCE) is an automated algorithm design method that evolves a scheduling program offline and
 - (4-method.tex) A program is a binary tree whose internal nodes are switches and whose leaves are planners.
 - (4-method.tex) A leaf   decides relocation and dispatching at an event (Fig.~ (c)).
 - (4-method.tex) Two agents generate the edits of a round, as steps 2 and 3 of Fig.~ show.
@@ -73,7 +73,7 @@
 \parbox{\columnwidth}{\scriptsize P95 is the mean over the cases of a size of the per-case 95th percentile of
 - (5-experiments.tex) Online, the frozen program needs neither an LLM call nor a solver (Table~ ).
 - (5-experiments.tex) Four observations carry over to practice.
-- (6-conclusion.tex) This paper proposed PCE, a dual-agent framework that designs online scheduling programs offline with a micro-population 
+- (6-conclusion.tex) This paper proposed PCE, a dual-agent framework for automated algorithm design that evolves online scheduling programs o
 - (6-conclusion.tex) In the online scheduling of a reconfigurable human--robot collaborative assembly system, the deployed program of PCE att
-- (6-conclusion.tex) The evidence has the following limitations.
+- (6-conclusion.tex) Two limitations bound these results.
 - (6-conclusion.tex) Four directions follow.

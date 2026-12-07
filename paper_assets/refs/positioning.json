@@ -116,7 +116,7 @@
    }
   },
   {
-   "group": "Heuristic design with LLMs",
+   "group": "Algorithm design with LLMs",
    "citekey": "romera2024funsearch",
    "attributes": {
     "automated": {
@@ -130,7 +130,7 @@
    }
   },
   {
-   "group": "Heuristic design with LLMs",
+   "group": "Algorithm design with LLMs",
    "citekey": "liu2024eoh",
    "attributes": {
     "automated": {
@@ -144,7 +144,7 @@
    }
   },
   {
-   "group": "Heuristic design with LLMs",
+   "group": "Algorithm design with LLMs",
    "citekey": "ye2024reevo",
    "attributes": {
     "automated": {
@@ -158,7 +158,7 @@
    }
   },
   {
-   "group": "Heuristic design with LLMs",
+   "group": "Algorithm design with LLMs",
    "citekey": "zheng2025mctsahd",
    "attributes": {
     "automated": {
@@ -172,7 +172,7 @@
    }
   },
   {
-   "group": "Heuristic design with LLMs",
+   "group": "Algorithm design with LLMs",
    "citekey": "huang2026llmdjsp",
    "attributes": {
     "automated": {
@@ -190,7 +190,7 @@
    }
   },
   {
-   "group": "Heuristic design with LLMs",
+   "group": "Algorithm design with LLMs",
    "citekey": "qiu2026evodr",
    "attributes": {
     "automated": {

@@ -3,18 +3,20 @@
 status: confirmed (2026-12-05, revision rounds requested by the corresponding author: method- and framework-first
 framing, the problem as the application setting only, one merged algorithm, more method schematics and data figures;
 then the dual-agent and micro-population framing of the title and abstract, a detailed Fig. 1 with agent icons, a
-shorter Algorithm 1 with nesting rules, the search-curve figure removed and nine data tables added to fill 14 pages)
+shorter Algorithm 1 with nesting rules, the search-curve figure removed and nine data tables added to fill 14 pages;
+then, on 2026-12-07, the automated-algorithm-design framing of the title, abstract and keywords, a conclusion with
+three sentences of limitations, the funding sentence of the authors and a data and code statement)
 template: IEEEtran journal, double-anonymous review version with a separate supplementary document
 target: IEEE Transactions on Evolutionary Computation (regular paper, at most 14 pages in the review format)
 paper method: PCE = the second-study arm `pce-incumbent-only` (incumbent-referenced confirmation), chosen post hoc
-title: Dual-Agent Paired Conditional Evolution of Online Scheduling Programs With Large Language Models
+title: Dual-Agent Paired Conditional Evolution: Automated Algorithm Design for Online Scheduling With Large Language Models
 
 ## Sections
 1. Introduction
 2. Related Work
 2.1 Automated Design of Scheduling Heuristics
 2.2 Selection Under Costly and Noisy Evaluation
-2.3 Heuristic Design With Large Language Models
+2.3 Automated Algorithm Design With Large Language Models
 3. Application Problem and Decision Process
 3.1 Problem Description
 3.2 Objective and Decision Process
@@ -37,8 +39,10 @@ title: Dual-Agent Paired Conditional Evolution of Online Scheduling Programs Wit
 ## Back matter
 - Acknowledgment
 
-The acknowledgment carries the funding and the AI-use statement from submission.yaml; no CRediT section, as in the
-first version.
+The acknowledgment carries the funding and the one-sentence AI-use statement from submission.yaml; no CRediT section,
+as in the first version. The review copy prints no funding. The data and code statement (macros/availability.tex,
+written by make_submission.py) closes the Introduction and Section S6 of the supplement; by the authors' decision of
+2026-12-07 the review copy prints the repository address, which names the first author.
 
 ## Supplementary material (separate PDF, sections S1 to S6)
 - S1 Constraint model and instance generator
