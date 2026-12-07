@@ -36,35 +36,36 @@ f,projected flow time of a layout,IV-A
 \sigma_\ell,number of trial starts of leaf l,IV-A
 P^\star,incumbent program,IV-B
 \Pi,population of programs,IV-B
-e,edit proposed by the inner LLM,IV-B
-c_e,condition stated with edit e,IV-B
-P^{\mathrm{u}}_e,unconditional child of edit e,IV-B
-P^{\mathrm{c}}_e,conditional child of edit e,IV-B
-\mathcal{D},ordered case set of a paired comparison,IV-C
-\bar{T}_i,mean tardiness of a program on case i,IV-C
-i,case index,IV-C
-\Delta_{\mathcal{D}},paired mean difference in tardiness on case set D,IV-C
-\mathcal{D}^{\mathrm{dis}},discovery cases of a round,IV-C
-\hat{e},edit forwarded to confirmation,IV-C
-\mathcal{D}^{\mathrm{A}},first confirmation panel of a round,IV-C
-\mathcal{D}^{\mathrm{B}},second confirmation panel of a round,IV-C
-\varepsilon,numerical tolerance of a paired difference,IV-C
-X,child under the eligibility rule,IV-C
-\mathcal{D}^{\mathrm{pro}},promotion cases of a round,IV-C
-P_0,cold program,IV-D
-N,number of design runs,IV-D
-R,number of rounds of a run,IV-D
-n,run index,IV-D
-\nu,round index,IV-D
-\mathcal{D}^{\mathrm{sel}},selection panel,IV-D
-\mathcal{Z},archive of all runs,IV-D
-E,eligible children of a round,IV-D
-\Lambda,promotion lineup of a round,IV-D
-L,relocation plan,IV-D
-\mathcal{L},candidate relocation plans of an event,IV-D
-L_0,anchor plan of a leaf,IV-D
-L^\ast,chosen relocation plan,IV-D
-\Sigma,operation starts chosen at an event,IV-D
+\psi,hypothesis of the diagnosis agent,IV-B
+e,edit proposed by the design agent,IV-C
+c_e,condition stated with edit e,IV-C
+P^{\mathrm{u}}_e,unconditional child of edit e,IV-C
+P^{\mathrm{c}}_e,conditional child of edit e,IV-C
+\mathcal{D},ordered case set of a paired comparison,IV-D
+\bar{T}_i,mean tardiness of a program on case i,IV-D
+i,case index,IV-D
+\Delta_{\mathcal{D}},paired mean difference in tardiness on case set D,IV-D
+\mathcal{D}^{\mathrm{dis}},discovery cases of a round,IV-D
+\hat{e},edit forwarded to confirmation,IV-D
+\mathcal{D}^{\mathrm{A}},first confirmation panel of a round,IV-D
+\mathcal{D}^{\mathrm{B}},second confirmation panel of a round,IV-D
+\varepsilon,numerical tolerance of a paired difference,IV-D
+X,child under the eligibility rule,IV-D
+\mathcal{D}^{\mathrm{pro}},promotion cases of a round,IV-D
+P_0,cold program,IV-E
+N,number of design runs,IV-E
+R,number of rounds of a run,IV-E
+n,run index,IV-E
+\nu,round index,IV-E
+\mathcal{D}^{\mathrm{sel}},selection panel,IV-E
+\mathcal{Z},archive of all runs,IV-E
+E,eligible children of a round,IV-E
+\Lambda,promotion lineup of a round,IV-E
+L,relocation plan,IV-E
+\mathcal{L},candidate relocation plans of an event,IV-E
+L_0,anchor plan of a leaf,IV-E
+L^\ast,chosen relocation plan,IV-E
+\Sigma,operation starts chosen at an event,IV-E
 \rho,load ratio,V-A
 \eta,relocation-time multiplier of an instance,V-A
 \kappa_j,due-date allowance factor of order j,V-A

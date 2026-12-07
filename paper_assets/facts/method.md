@@ -28,6 +28,38 @@ The program language, the edit generation and the evaluation stages are those of
 - Freeze (`agent/formal/selection.py:61-120`): lowest mean on the 144 selection cases, ties to the shorter program,
   then the hash; per run and per method over the union of its three runs.
 
+## Agents, micro-population and round budget (`agent/formal/design_client.py`, `agent/formal/evolution.py:59,213-232,433-541`, `agent/formal/protocol.py:39-45`, `agent/formal/outer.py`)
+
+- An agent of the paper is one role of the inner LLM (DeepSeek-V4.1-Flash, thinking enabled, high reasoning effort):
+  a request with its own instruction, input packet and output-token cap. `ROLES` names three requests, diagnosis,
+  design and repair. The paper counts two agents, because the repair request reuses the design instruction and only
+  returns the slots that failed to compile.
+- Diagnosis agent: reads the slot tasks (operator, parent and donor programs with their ideas and the editable leaf)
+  and the development evidence, that is, the incumbent, the population members (round, idea, number of editable
+  leaves) and the feedback of the last four rounds (compile rate, valid and eligible counts, best discovery
+  difference, share of children that repeat the incumbent, panel disagreement, differences on panels A and B,
+  promotion difference and change). It writes one hypothesis of at most 400 characters, at most 2,200 output tokens.
+- Design agent: reads the same packet plus the hypothesis and the legal grammar, variables and bounds, and writes one
+  edit with a condition per slot, at most 7,800 output tokens. One further request of at most 7,800 tokens repairs
+  the slots that failed. The default slots are local, crossover, rewrite and transfer. A crossover slot without a
+  donor asks for an exploration edit (`_contracts`), which happens while the population holds one program.
+- [A41] Both studies registered the same limits per round (3 calls, 17,800 output tokens, 64 candidate and 6 promotion episodes) and started every run from the same cold program.
+- [A42] The population holds at most six programs under PCE and its variants and at most three under the EoH and EvoDR adaptations.
+- [A43] Every LLM-based design method sends a diagnosis and a design request in every round and repairs failed edits with the design instruction, within the same output-token caps for PCE-T, EoH and EvoDR.
+- [A44] Every round of PCE called both agents, and no round made more than three calls or simulated more than 60 candidate episodes.
+- Fallback (`evolution._generate`): a diagnosis reply without a valid hypothesis, that is, a reply cut at its cap or a
+  text outside 1 to 400 characters, sets the hypothesis to None with the error "No valid diagnosis hypothesis in the
+  reply". The design request is still sent and carries the empty hypothesis. Every request is a single message
+  (`design_client.request_inner`), so the agents hold no conversation. The output caps include the reasoning tokens
+  of the model (claim A66 in `results.md`).
+- Roles of the population members: every edit starts from the incumbent (default parent rule `incumbent`), the donor
+  of the crossover slot is the first other member (donor rule `recent-best`), and all members are listed in the
+  evidence. Selection acts through the paired tests against the incumbent, not within the population.
+- The outer LLM of the first study (gpt-6.2-sol) is not part of PCE. No experiment removes the diagnosis agent or
+  varies the population size, so neither feature is credited with the gains.
+- Round cases (`protocol.py:153-166`): every round of every run has its own 4 + 4 + 4 + 2 cases; discovery and
+  confirmation cases hold 8, 16 or 24 orders, promotion cases are full size.
+
 ## Switch semantics
 
 - A switch evaluates its condition over the first-observation features (allowance, initial_slowdown, route_spread,

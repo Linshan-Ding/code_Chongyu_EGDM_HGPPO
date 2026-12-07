@@ -201,8 +201,15 @@ for a in authors:
 bio_page = ("\\vspace{1.4em}\n" + "".join(f"{{\\bfseries {esc(a['name'])}}} {missing(a.get('bio'), 'biography')}\\par\n\\vspace{{0.6em}}\n"
                                          for a in authors)) if any(a.get("bio") for a in authors) else ""
 funding = cfg.get("funding") or []
-funding_sentence = ("This work was supported by " + esc(", ".join(funding[:-1]) + (" and " if len(funding) > 1 else "") + funding[-1]) + ".") if funding else ""
-ack = f"\\section*{{Acknowledgments}}\n{funding_sentence}\n" if funding else ""
+if cfg.get("funding_statement"):                      # the authors' own sentence is printed as given
+    funding_sentence = esc(re.sub(r"\s+", " ", cfg["funding_statement"]).strip())
+    for item in funding:                              # the list documents the grants: none may be missing from the sentence
+        for code in re.findall(r"[A-Z0-9]*\d[A-Z0-9]{5,}", item):
+            if code not in cfg["funding_statement"]:
+                sys.exit(f"[FAIL] funding_statement lacks the grant {code} listed under funding")
+else:
+    funding_sentence = ("This work was supported by " + esc(", ".join(funding[:-1]) + (" and " if len(funding) > 1 else "") + funding[-1]) + ".") if funding else ""
+ack = f"\\section*{{Acknowledgments}}\n{funding_sentence}\n" if funding_sentence else ""
 title_tex = fill((TPL / "Title_Page.tpl.tex").read_text(encoding="utf-8"),
                  dict(title=esc(title), author_blocks="".join(blocks), bio_page=bio_page, acknowledgments=ack))
 
@@ -214,10 +221,22 @@ if d.get("originality", True):
     decl.append("We confirm that this work is original, has not been published elsewhere and is not under consideration by another journal.")
 if d.get("all_authors_approved", True):
     decl.append(f"All authors have approved the manuscript and agree with its submission to \\journalname{{{esc(cfg['journal'])}}}.")
+repo_url = (cfg.get("repository") or "").strip()
+
+
+def with_repo(text: str) -> str:
+    """A declaration sentence in which <<repository>> prints the repository address as a link."""
+    if "<<repository>>" in text and not repo_url:
+        sys.exit("[FAIL] a declaration names <<repository>> but submission.yaml has no repository")
+    return f"\\url{{{repo_url}}}".join(esc(part) for part in text.split("<<repository>>"))
+
+
 for k in ("competing_interests", "data_availability", "ai_use", "ethics"):
+    if k == "ai_use" and d.get("ai_use_in_letter") is False:    # the disclosure belongs to the article; the letter need not repeat it
+        continue
     text = (d.get("ai_use_letter") or d.get(k)) if k == "ai_use" else d.get(k)   # the letter may point to the full statement
     if text:
-        decl.append(esc(text))
+        decl.append(with_repo(text))
 entries = bib_entries(cl.get("fit_citekeys", []))
 if not entries:
     sys.exit("[FAIL] cover_letter.fit_citekeys is empty: name 3–5 recent papers from the target journal")
@@ -287,6 +306,21 @@ else:                                                 # IEEEtran: one \author wi
     lines = list(switches) + ["\\author{" + byline + "%\n" + "%\n".join(thanks) + "}"]
 if not anon:
     fm.write_text("% generated from submission.yaml by make_submission.py -- do not edit\n" + "\n".join(lines) + "\n", encoding="utf-8")
+
+# ---------------------------------------------------------------- availability sentence of both documents
+# macros/availability.tex defines \paperavailability. A double-anonymous review copy withholds the address unless
+# review_copy_prints_repository is set: the address then identifies the authors, and that is their decision.
+avail = (d.get("data_availability") or "").strip()
+sentence = ""                                         # no statement: the macro prints nothing, the documents still compile
+if avail:
+    shown = (not anon) or bool(cfg.get("review_copy_prints_repository")) or "<<repository>>" not in avail
+    sentence = with_repo(avail) if shown else esc(
+        d.get("data_availability_anonymous")
+        or "The data and code are publicly available, and the address is withheld for anonymous review.")
+(PAPER / "macros").mkdir(exist_ok=True)
+(PAPER / "macros" / "availability.tex").write_text(
+    "% generated from submission.yaml by make_submission.py -- do not edit\n"
+    f"\\newcommand{{\\paperavailability}}{{{sentence}}}\n", encoding="utf-8")
 
 # ---------------------------------------------------------------- write, compile, clean
 OUT.mkdir(parents=True, exist_ok=True)

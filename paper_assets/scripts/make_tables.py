@@ -30,6 +30,10 @@ from statistics import mean as avg, quantiles, stdev
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
+import inspect  # noqa: E402
+
+from agent.formal import evolution  # noqa: E402
+from agent.formal.design_client import ROLES  # noqa: E402
 from agent.formal.outer import ALLOCATIONS, DEFAULT_WORKFLOW, SPACE, TOKEN_SPLITS  # noqa: E402
 from agent.formal.protocol import EPS, LIMIT, ONLINE_SEEDS, PHASES, SIZES  # noqa: E402
 from reproducibility.formal_v4_paper import PANELS  # noqa: E402
@@ -157,6 +161,10 @@ arms = {r["arm"]: r for r in read_csv(DERIVED / "mechanism-arms.csv")}
 eligible_h = read_csv(DERIVED / "eligible-h-vs-u.csv")
 lineage = read_csv(DERIVED / "deployed-lineage.csv")
 structure = read_json(DERIVED / "deployed-structure.json")
+agent_calls = {(r["study"], r["method"], r["role"]): r for r in read_csv(DERIVED / "agent-calls.csv")}
+search_stats = {(r["study"], r["method"]): r for r in read_csv(DERIVED / "search-stats.csv")}
+slot_rows = {(r["arm"], r["operator"]): r for r in read_csv(DERIVED / "slot-operators.csv")}
+round_use = {(r["arm"], r["quantity"]): r for r in read_csv(DERIVED / "round-use.csv")}
 
 f4_costs = {r["method"]: r for r in read_csv(F4 / "design-costs-by-method.csv")}
 f4_activation = read_csv(F4 / "outer-activation.csv")
@@ -219,6 +227,39 @@ assert alloc == {"slots": 4, "confirm_pairs": 1} and DEFAULT_WORKFLOW["parent_ru
     "the default workflow edits the incumbent, ranks by the mean paired difference and pools the two panels"
 assert 4 * (2 * alloc["slots"] + 2) + 8 * (2 * alloc["confirm_pairs"] + 1) == LIMIT["candidate_episodes"], \
     "the default allocation spends exactly the candidate-episode budget"
+# agents and micro-population: the two roles of the inner LLM, the population caps and the limits per round
+macro("NChildren", 2 * alloc["slots"])
+macro("TokensDesignAgent", thousands(split["design"] + split["repair"]))
+macro("NPopulation", evolution.POPULATION_LIMIT["paired-program"])
+macro("NPopulationBaseline", evolution.POPULATION_LIMIT["idea-program"])
+assert evolution.POPULATION_LIMIT == {"paired-program": 6, "idea-program": 3, "edge-priority": 3}, \
+    "A42: the population holds at most six programs under PCE and its variants and at most three under the EoH and EvoDR adaptations"
+generate = inspect.getsource(evolution._generate)
+receipts = defaultdict(lambda: defaultdict(list))            # first study: method -> role -> output tokens of each request
+for r in read_csv(F4 / "inner-receipts.csv"):
+    parts = r["path"].split("/")
+    receipts[parts[1]][parts[5][3:]].append(int(r["output_tokens"] or 0))
+assert tuple(ROLES) == ("diagnosis", "design", "repair") == tuple(split) \
+    and generate.index('"diagnosis",') < generate.index('ask("design", instruction, packet)') \
+    < generate.index('ask("repair", instruction, repair_packet)') and "IDEA" in generate and "PRIORITY" in generate \
+    and all(len(receipts[m]["diagnosis"]) == len(receipts[m]["design"]) == 90 >= len(receipts[m]["repair"]) > 0
+            for m in (PCET, LLM, *LLM_BASELINES)) \
+    and all(max(receipts[m][role]) <= split[role] for m in (PCET, *LLM_BASELINES) for role in split), \
+    "A43: every LLM-based design method sends a diagnosis and a design request in every round and repairs failed edits with the design instruction, within the same output-token caps for PCE-T, EoH and EvoDR"
+assert "at most 400 characters" in evolution.DIAGNOSE and "<= 400" in generate
+macro("HypothesisChars", 400)
+assert "history[-4:]" in inspect.getsource(evolution._evidence)
+macro("NFeedbackRounds", 4)
+assert evolution.VARIATION[DEFAULT_WORKFLOW["variation"]] == ("local", "crossover", "rewrite", "transfer") \
+    and DEFAULT_WORKFLOW["donor_rule"] == "recent-best" and DEFAULT_WORKFLOW["token_split"] == "balanced", \
+    "the default slots ask for a local change, a crossover, a rewrite and a transfer"
+f4_design = read_json(F4 / "design-audit.json")
+assert f4_design["registered_round_limits"] == abl["design"]["registered_round_limits"] == LIMIT \
+    and f4_design["common_cold_program"] == abl["design"]["common_cold_program"], \
+    "A41: both studies registered the same limits per round and started every run from the same cold program"
+assert len(BASELINES) == 7 and len(ALL) == 11 and len(LLM_BASELINES) == 2 and len(SEEDS) == 3 and alloc["slots"] == 4 \
+    and evolution.POPULATION_LIMIT["paired-program"] == 6, \
+    "the abstract and the introduction spell out seven baselines, eleven programs, two LLM-based baselines, three runs, four edits and a population of six"
 macro("NOnlineSeeds", len(ONLINE_SEEDS))
 macro("NSpaceFields", len(SPACE))
 macro("NRounds", abl["design"]["completed_rounds"] // 9)
@@ -245,7 +286,8 @@ assert par["Urgent-ATC"] == {"atc_k": 1.0}
 assert par["RH-MILP"] == {"milp_seconds": 0.4, "milp_moves": 1}
 assert par["RH-ALNS"] == {"alns_iterations": 20, "alns_moves": 2}
 method_rows = [
-    ["PCE", "LLM program evolution", "paired children, incumbent-referenced confirmation"],
+    ["PCE", "LLM program evolution",
+     f"paired children, incumbent-referenced confirmation, population {evolution.POPULATION_LIMIT['paired-program']}"],
     ["PCE-T", "variant of PCE", "conditional child must also beat its twin"],
     ["PCE-U", "variant of PCE", "unconditional children only"],
     [r"PCE-T+LLM$^\ast$", "variant of PCE", "PCE-T, outer LLM rewrites the workflow"],
@@ -487,6 +529,13 @@ assert ties * 4 >= 3 * len(promoted_h), \
     "A36: at least three quarters of the promoted conditional children tied with their twin on the promotion cases and won by the tie-break on the program hash"
 macro("MechPromotedTieBreak", ties)
 macro("MechPromotedStrict", len(promoted_h) - ties)
+strict = [r for r in promoted_h if r["tie_break"] != "True"]
+assert len(strict) == 2 and all(float(r["promotion_h_minus_u"]) < -EPS < EPS < float(r["confirmation_h_minus_u"]) for r in strict), \
+    "A57: the two promoted conditional children that strictly beat their twin on the promotion cases had lost to it in confirmation"
+macro("MechStrictRounds", " and ".join(r["generation"] for r in strict))
+macro("MechStrictRun", "/".join(sorted({SEED_NAMES[int(r["design_seed"])] for r in strict})))
+macro("MechStrictGainMax", num(max(-float(r["promotion_h_minus_u"]) for r in strict), 2))
+macro("MechStrictGainMin", num(min(-float(r["promotion_h_minus_u"]) for r in strict), 2))
 macro("MechNominated", sum(r["promotion_nominated"] == "True" for r in candidates))
 macro("MechPassed", sum(r["promotion_passed"] == "True" for r in candidates))
 sel = defaultdict(list)
@@ -531,6 +580,25 @@ macro("DeployedSelU", num(float(origin["selection_u_minutes"]), 2))
 for word, r in zip(("One", "Two", "Three"), lin):
     macro(f"Lineage{word}Round", r["generation"])
     macro(f"Lineage{word}Twin", num(float(r["confirmation_h_minus_u"]), 2))
+OPERATOR = {"local": "local", "crossover": "crossover", "rewrite": "rewrite", "transfer": "transfer", "explore": "exploration"}
+lineage_keys = {(r["design_seed"], r["generation"]) for r in lineage}
+rows = []
+for r in sorted(promoted_h, key=lambda r: (int(r["design_seed"]), int(r["generation"]))):
+    mark = r"$^\dagger$" if (r["design_seed"], r["generation"]) in lineage_keys else ""
+    rows.append([SEED_NAMES[int(r["design_seed"])], r["generation"] + mark, OPERATOR[r["operator"]],
+                 signed(float(r["confirmation_h_minus_i"]), 2), signed(float(r["confirmation_h_minus_u"]), 2),
+                 signed(float(r["promotion_h_minus_i"]), 2), signed(float(r["promotion_h_minus_u"]), 2),
+                 "tie" if r["tie_break"] == "True" else "win"])
+assert lin[2]["promoted"] == "False" and lin[2]["eligible"] == "True" and lin[2]["h"] == deployment["solver"]
+rows.append([SEED_NAMES[int(lin[2]["design_seed"])], lin[2]["generation"] + r"$^\dagger$", OPERATOR[lin[2]["operator"]],
+             signed(float(lin[2]["confirmation_h_minus_i"]), 2), signed(float(lin[2]["confirmation_h_minus_u"]), 2),
+             signed(float(lin[2]["promotion_h_minus_i"]), 2), signed(float(lin[2]["promotion_h_minus_u"]), 2), "lost"])
+assert sum("dagger" in r[1] for r in rows) == 3, "the three lineage rounds of the deployed program are marked"
+write_table("promoted", "@{}clrrrrrl@{}",
+            ["Run", "Round", "Slot", r"$P^\star$", r"$P^{\mathrm{u}}$", r"$P^\star$", r"$P^{\mathrm{u}}$", "Outcome"], rows,
+            groups={len(rows) - 1: r"\midrule"},
+            head=[r"& & & \multicolumn{2}{c}{Confirmation $\Delta$ to} & \multicolumn{2}{c}{Promotion $\Delta$ to} & \\",
+                  r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}"])
 macro("ProgSwitches", structure["switches"])
 macro("ProgLeaves", structure["leaves"])
 macro("ProgConditions", len(structure["conditions"]))
@@ -614,12 +682,245 @@ for m in ARMS:
     target = sel_end[m]
     first_round_best[m] = min(g for g in range(last + 1) if cmean("pce-ablation-v1", m, g, "selection") <= target + 1e-9)
 macro("SelRoundPCE", first_round_best[PCE])
+macro("SelRoundPCEU", first_round_best[PCEU])
 
-# ================================================================ design cost
+# search progress: the archive-best program after selected rounds (three-run means), in place of a curve figure
+prog_cols = [("pce-ablation-v1", PCE), ("pce-ablation-v1", PCET), ("pce-ablation-v1", PCEU), ("formal-v4", PCET),
+             ("formal-v4", LLM), ("formal-v4", "eoh"), ("formal-v4", "evodr")]
+rows = []
+for g in (0, 5, 10, 15, 20, 25, 30):
+    vals = [cmean(st, m, g, "selection") for st, m in prog_cols]
+    rows.append([str(g)] + [(rf"\textbf{{{num(v, 2)}}}" if g and v - min(vals) < 1e-9 else num(v, 2)) for v in vals])
+vals = [cmean(st, m, last, "diagnostic") for st, m in prog_cols]
+rows.append(["Diag."] + [(rf"\textbf{{{num(v, 2)}}}" if v - min(vals) < 1e-9 else num(v, 2)) for v in vals])
+write_table("progress", "@{}l" + "r" * len(prog_cols) + "@{}",
+            ["Round", "PCE", "PCE-T", "PCE-U", r"PCE-T$^\ast$", r"\shortstack{PCE-T\\+LLM$^\ast$}", r"EoH$^\ast$", r"EvoDR$^\ast$"],
+            rows, groups={7: r"\midrule"})
+cold_value = cmean("pce-ablation-v1", PCE, 0, "selection")
+gain = {(st, m): cold_value - cmean(st, m, last, "selection") for st, m in prog_cols}
+half = {m: min(g for g in range(last + 1) if cold_value - cmean("pce-ablation-v1", m, g, "selection") >= 0.5 * gain["pce-ablation-v1", m])
+        for m in ARMS}
+assert max(half.values()) <= 10, "A46: each of the three variants attained half of its final selection-panel gain within the first ten rounds"
+assert min(gain["pce-ablation-v1", m] for m in ARMS) > 5 and gain["formal-v4", "eoh"] < 3 and gain["formal-v4", "evodr"] < 1, \
+    "A47: each variant gained more than 5 min on the selection panel over the cold program, EoH less than 3 min and EvoDR less than 1 min"
+first_sel, first_diag = cmean("formal-v4", PCET, last, "selection"), cmean("formal-v4", PCET, last, "diagnostic")
+seven_sel = {c: cmean(c[0], c[1], last, "selection") for c in prog_cols}
+seven_diag = {c: cmean(c[0], c[1], last, "diagnostic") for c in prog_cols}
+assert all(first_sel < sel_end[m] and first_diag < diag_end[m] for m in ARMS) \
+    and sorted(seven_sel, key=seven_sel.get) == sorted(seven_diag, key=seven_diag.get), \
+    "A45: after 30 rounds the first-study runs of PCE-T have a lower selection-panel and diagnostic mean than each second-study variant, and the two panels rank the seven series alike"
+macro("SelHalfRoundMax", max(half.values()))
+macro("SelGainMin", num(min(gain["pce-ablation-v1", m] for m in ARMS), 2))
+macro("SelGainMax", num(max(gain["pce-ablation-v1", m] for m in ARMS), 2))
+macro("SelGainEoH", num(gain["formal-v4", "eoh"], 2))
+macro("SelGainEvoDR", num(gain["formal-v4", "evodr"], 2))
+macro("SelEndFirstPCET", num(first_sel, 2))
+
+# ================================================================ agents, edits and round limits
 cost = defaultdict(lambda: defaultdict(float))
 for r in round_costs:
     for k in ("calls", "output_tokens", "candidate_episodes", "promotion_episodes", "wall_seconds_recorded", "known_input_tokens"):
         cost[r["method"]][k] += float(r[k])
+SECOND, FIRST = "pce-ablation-v1", "formal-v4"
+stat_rows = [(SECOND, PCE, "PCE"), (SECOND, PCET, "PCE-T"), (SECOND, PCEU, "PCE-U"), (FIRST, PCET, r"PCE-T$^\ast$"),
+             (FIRST, LLM, r"PCE-T+LLM$^\ast$"), (FIRST, "eoh", r"EoH$^\ast$"), (FIRST, "evodr", r"EvoDR$^\ast$")]
+archive_size = {(SECOND, m): int(arms[m]["archive"]) for m in ARMS}
+archive_size.update({(FIRST, m): len(set().union(*(set(f4_freeze["eligible"][f"{m}/{sd_}"]) for sd_ in SEEDS)))
+                     for m in (PCET, LLM, "eoh", "evodr")})
+assert archive_size[FIRST, PCET] == len(first_archive)
+
+
+def ac(st: str, m: str, role: str, field: str) -> int:
+    return int(agent_calls[st, m, role][field])
+
+
+def ss(st: str, m: str, field: str) -> int:
+    return int(search_stats[st, m][field])
+
+
+rows = []
+for st, m, label in stat_rows:
+    assert ac(st, m, "diagnosis", "calls") == ac(st, m, "design", "calls") == ss(st, m, "rounds") == 90
+    total = sum(ac(st, m, role, "calls") for role in ROLES)
+    assert total == (int(cost[m]["calls"]) if st == SECOND else int(f4_costs[m]["logical_deepseek_calls"])), \
+        f"the calls of the three requests add up to the charged calls: {st} {m}"
+    rows.append([label, str(ac(st, m, "diagnosis", "cut_at_cap")), str(ac(st, m, "design", "cut_at_cap")),
+                 str(ac(st, m, "repair", "calls")), str(ac(st, m, "repair", "cut_at_cap")),
+                 str(ss(st, m, "requested_edits")), str(ss(st, m, "compiled_edits")),
+                 num(100 * ss(st, m, "compiled_edits") / ss(st, m, "requested_edits")),
+                 str(ss(st, m, "rounds_without_edit")), str(ss(st, m, "simulated_children")), str(ss(st, m, "eligible")),
+                 str(ss(st, m, "incumbent_changes")), str(archive_size[st, m])])
+for m in ARMS:
+    assert ss(SECOND, m, "incumbent_changes") == int(arms[m]["incumbent_changes"]) \
+        and ss(SECOND, m, "eligible") == int(arms[m]["u_eligible"]) + int(arms[m].get("h_eligible") or 0), \
+        f"the search statistics agree with the mechanism counts: {m}"
+assert ss(FIRST, PCET, "incumbent_changes") == len(first_changes)
+write_table("search", "@{}l" + "r" * 12 + "@{}",
+            ["Method", "Cut", "Cut", "Calls", "Cut", "Requested", "Compiled", r"(\%)", r"\shortstack{Empty\\rounds}",
+             r"\shortstack{Simulated\\programs}", r"\shortstack{Eligible\\programs}", r"\shortstack{Incumbent\\changes}",
+             r"\shortstack{Archived\\programs}"], rows, groups={3: r"\midrule"},
+            head=[r"& \multicolumn{1}{c}{Diagnosis} & \multicolumn{1}{c}{Design} & \multicolumn{2}{c}{Repair} & "
+                  r"\multicolumn{3}{c}{Edits} & & & & & \\", r"\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}"])
+diag_cut = [ac(st, m, "diagnosis", "cut_at_cap") for st, m, _ in stat_rows]
+assert all(0.25 * 90 <= x <= 0.5 * 90 for x in diag_cut), \
+    "A48: for every LLM-based design method, between a quarter and a half of the diagnosis replies were cut at the output cap"
+macro("DiagCutMin", min(diag_cut))
+macro("DiagCutMax", max(diag_cut))
+hyp = {m: ss(SECOND, m, "hypothesis_valid") for m in ARMS}
+assert 0.45 <= hyp[PCE] / 90 <= 0.55 and all(hyp[PCE] <= hyp[m] <= 0.65 * 90 for m in ARMS) \
+    and hyp[PCE] + ac(SECOND, PCE, "diagnosis", "cut_at_cap") + ss(SECOND, PCE, "hypothesis_too_long") == 90, \
+    "A49: the diagnosis agent of PCE delivered a valid hypothesis in about half of the rounds, the fewest of the three variants"
+for m in ARMS:
+    macro(f"HypValid{KEY[m]}", hyp[m])
+    macro(f"HypChanges{KEY[m]}", ss(SECOND, m, "changes_with_hypothesis"))
+    macro(f"NoHyp{KEY[m]}", 90 - hyp[m])
+    macro(f"NoHypChanges{KEY[m]}", ss(SECOND, m, "changes_without_hypothesis"))
+    assert ss(SECOND, m, "changes_with_hypothesis") + ss(SECOND, m, "changes_without_hypothesis") == int(arms[m]["incumbent_changes"])
+macro("HypCutPCE", ac(SECOND, PCE, "diagnosis", "cut_at_cap"))
+macro("HypLongPCE", ss(SECOND, PCE, "hypothesis_too_long"))
+with_h = (sum(ss(SECOND, m, "changes_with_hypothesis") for m in ARMS), sum(hyp.values()))
+without_h = (sum(ss(SECOND, m, "changes_without_hypothesis") for m in ARMS), 270 - sum(hyp.values()))
+rate = {m: (ss(SECOND, m, "changes_with_hypothesis") / hyp[m], ss(SECOND, m, "changes_without_hypothesis") / (90 - hyp[m])) for m in ARMS}
+assert abs(with_h[0] / with_h[1] - without_h[0] / without_h[1]) < 0.05 and rate[PCE][0] < rate[PCE][1] \
+    and rate[PCET][0] > rate[PCET][1] and rate[PCEU][0] < rate[PCEU][1], \
+    "A50: pooled over the three variants, rounds with and without a valid hypothesis changed the incumbent at rates within five percentage points, and the direction of the difference differs between the variants"
+macro("HypChangesAll", with_h[0])
+macro("HypValidAll", with_h[1])
+macro("NoHypChangesAll", without_h[0])
+macro("NoHypAll", without_h[1])
+macro("HypRateAll", num(100 * with_h[0] / with_h[1], 0))
+macro("NoHypRateAll", num(100 * without_h[0] / without_h[1], 0))
+second_calls = [r for (st, m, role), r in agent_calls.items() if st == SECOND]
+cut_share = sum(int(r["reasoning_tokens_cut"]) for r in second_calls) / sum(int(r["output_tokens_cut"]) for r in second_calls)
+full_share = sum(int(r["reasoning_tokens_complete"]) for r in second_calls) / sum(int(r["output_tokens_complete"]) for r in second_calls)
+assert cut_share > 0.95 and full_share > 0.9, \
+    "A66: in the replies of the second study that were cut at the cap, reasoning tokens account for more than 95% of the output tokens, and for more than 90% in the complete replies"
+macro("CutReasoningShare", num(100 * cut_share))
+macro("CompleteReasoningShare", num(100 * full_share, 0))
+macro("CutRepliesSecond", sum(int(r["cut_at_cap"]) for r in second_calls))
+macro("RepliesSecond", sum(int(r["calls"]) for r in second_calls))
+design_cut = {(st, m): ac(st, m, "design", "cut_at_cap") for st, m, _ in stat_rows}
+assert all(design_cut[SECOND, m] > 30 for m in ARMS) and design_cut[FIRST, "eoh"] < 9 and design_cut[FIRST, "evodr"] < 9, \
+    "A51: the design reply was cut at the output cap in more than a third of the rounds of PCE, PCE-T and PCE-U and in fewer than a tenth of the rounds of EoH and EvoDR"
+for m in ARMS:
+    macro(f"DesignCut{KEY[m]}", design_cut[SECOND, m])
+    macro(f"Compiled{KEY[m]}", ss(SECOND, m, "compiled_edits"))
+    macro(f"CompiledPct{KEY[m]}", num(100 * ss(SECOND, m, "compiled_edits") / ss(SECOND, m, "requested_edits"), 0))
+    macro(f"EmptyRounds{KEY[m]}", ss(SECOND, m, "rounds_without_edit"))
+macro("RequestedPCE", ss(SECOND, PCE, "requested_edits"))
+macro("RepairCutPCE", ac(SECOND, PCE, "repair", "cut_at_cap"))
+for m in LLM_BASELINES:
+    macro(f"DesignCut{KEY[m]}", design_cut[FIRST, m])
+    macro(f"Compiled{KEY[m]}", ss(FIRST, m, "compiled_edits"))
+    macro(f"CompiledPct{KEY[m]}", num(100 * ss(FIRST, m, "compiled_edits") / ss(FIRST, m, "requested_edits"), 1))
+macro("RequestedBaseline", ss(FIRST, "eoh", "requested_edits"))
+assert all(ss(FIRST, b, "requested_edits") == 5 * ss(FIRST, b, "rounds") for b in LLM_BASELINES) \
+    and all(ss(SECOND, m, "requested_edits") == alloc["slots"] * ss(SECOND, m, "rounds") for m in ARMS) \
+    and ss(FIRST, PCET, "requested_edits") == alloc["slots"] * ss(FIRST, PCET, "rounds") \
+    and ss(FIRST, LLM, "requested_edits") < alloc["slots"] * ss(FIRST, LLM, "rounds"), \
+    "every round has four slots under PCE, PCE-T and PCE-U and five under EoH and EvoDR, and fewer on average under PCE-T+LLM"
+macro("NSlotsBaseline", ss(FIRST, "eoh", "requested_edits") // ss(FIRST, "eoh", "rounds"))
+slot_options = sorted(v["slots"] for v in ALLOCATIONS.values())
+assert slot_options == [2, 3, 4] and "allocation" in SPACE and "token_split" in SPACE \
+    and all(ac(st, m, "diagnosis", "max_output_tokens") == split["diagnosis"] for st, m, _ in stat_rows if m != LLM) \
+    and ac(FIRST, LLM, "diagnosis", "max_output_tokens") == max(v["diagnosis"] for v in TOKEN_SPLITS.values()) > split["diagnosis"], \
+    "the outer LLM of PCE-T+LLM chooses two to four slots and the token limits of a round, and every other method keeps the limit of 2,200 tokens for the diagnosis agent"
+for m in ARMS:
+    macro(f"Simulated{KEY[m]}", ss(SECOND, m, "simulated_children"))
+macro("EligiblePCE", ss(SECOND, PCE, "eligible"))
+for m in LLM_BASELINES:
+    macro(f"RepairCalls{KEY[m]}", ac(FIRST, m, "repair", "calls"))
+assert ss(SECOND, PCEU, "simulated_children") < 0.5 * ss(SECOND, PCE, "simulated_children") \
+    and cost[PCEU]["candidate_episodes"] < 0.6 * cost[PCE]["candidate_episodes"], \
+    "A67: PCE-U simulated fewer than half as many programs as PCE and charged fewer than three fifths of its candidate episodes"
+assert ac(SECOND, PCE, "repair", "calls") > max(ac(FIRST, b, "repair", "calls") for b in LLM_BASELINES), \
+    "A68: PCE needed the repair call in more rounds than EoH and EvoDR"
+share = {(st, m): ss(st, m, "compiled_edits") / ss(st, m, "requested_edits") for st, m, _ in stat_rows}
+assert min(share[FIRST, b] for b in LLM_BASELINES) > 0.95 and 0.75 <= share[SECOND, PCE] <= 0.85 \
+    and max(share[SECOND, PCET], share[SECOND, PCEU]) < share[SECOND, PCE] \
+    and ss(FIRST, "eoh", "requested_edits") == ss(FIRST, "evodr", "requested_edits") == 450, \
+    "A52: EoH and EvoDR compiled more than 95% of their requested edits, PCE about four fifths, and PCE-T and PCE-U fewer than PCE"
+assert all(ss(FIRST, b, "rounds_without_edit") == 0 for b in LLM_BASELINES) and all(ss(SECOND, m, "rounds_without_edit") > 10 for m in ARMS), \
+    "A53: every round of EoH and EvoDR compiled at least one edit, while more than ten rounds of each variant of PCE compiled none"
+
+# use of the round limits by PCE
+def use(q: str, field: str) -> float:
+    return float(round_use[PCE, q][field])
+
+
+token_rows = []
+for role, label in (("diagnosis", "Output tokens, diagnosis agent"), ("design", "Output tokens, design agent"),
+                    ("repair", "Output tokens, repair call")):
+    r = agent_calls[SECOND, PCE, role]
+    assert int(r["cap"]) == split[role] and int(r["max_output_tokens"]) == split[role], "the largest reply of each request reached its cap"
+    token_rows.append([label, thousands(split[role]), thousands(round(float(r["mean_output_tokens"]))),
+                       thousands(int(r["max_output_tokens"])), r["cut_at_cap"]])
+assert int(use("calls", "max")) == LIMIT["calls"] and int(use("output_tokens", "max")) == LIMIT["output_tokens"] \
+    and int(use("children", "max")) == 2 * alloc["slots"] and int(use("promotion_episodes", "max")) == LIMIT["promotion_episodes"] \
+    and int(use("population", "max")) == evolution.POPULATION_LIMIT["paired-program"]
+limit_rows = token_rows + [
+    ["LLM calls", str(LIMIT["calls"]), num(use("calls", "mean"), 2), str(int(use("calls", "max"))), round_use[PCE, "calls"]["at_max"]],
+    [r"Output tokens, whole round$^\dagger$", thousands(LIMIT["output_tokens"]), thousands(round(use("output_tokens", "mean"))),
+     thousands(int(use("output_tokens", "max"))), round_use[PCE, "output_tokens"]["at_max"]],
+    ["Compiled children", str(2 * alloc["slots"]), num(use("children", "mean"), 2), str(int(use("children", "max"))),
+     round_use[PCE, "children"]["at_max"]],
+    ["Candidate episodes", str(LIMIT["candidate_episodes"]), num(use("candidate_episodes", "mean"), 2),
+     str(int(use("candidate_episodes", "max"))), round_use[PCE, "candidate_episodes"]["at_max"]],
+    ["Promotion episodes", str(LIMIT["promotion_episodes"]), num(use("promotion_episodes", "mean"), 2),
+     str(int(use("promotion_episodes", "max"))), round_use[PCE, "promotion_episodes"]["at_max"]],
+    ["Population size", str(evolution.POPULATION_LIMIT["paired-program"]), num(use("population", "mean"), 2),
+     str(int(use("population", "max"))), round_use[PCE, "population"]["at_max"]]]
+write_table("limits", "@{}lrrrr@{}", ["Quantity per round", "Limit", "Mean", "Max", "At max"], limit_rows,
+            groups={3: r"\addlinespace[1pt]", 5: r"\addlinespace[1pt]"})
+full_pop = int(round_use[PCE, "population"]["at_max"])
+assert full_pop > 0.8 * 90, "A55: the population of PCE held six programs in more than four fifths of the rounds"
+macro("FullPopRoundsPCE", full_pop)
+macro("MeanPopPCE", num(use("population", "mean"), 1))
+macro("MeanCallsPCE", num(use("calls", "mean"), 2))
+macro("MeanTokensPCE", thousands(round(use("output_tokens", "mean"))))
+macro("MeanChildrenPCE", num(use("children", "mean"), 1))
+macro("FullChildrenRoundsPCE", round_use[PCE, "children"]["at_max"])
+macro("MeanCandPCE", num(use("candidate_episodes", "mean"), 0))
+macro("MeanPromPCE", num(use("promotion_episodes", "mean"), 1))
+
+# edits of PCE by slot operator
+ops = ("local", "crossover", "rewrite", "transfer", "explore")
+slot_fields = ("requested", "compiled", "forwarded", "eligible_u", "eligible_h", "incumbent_u", "incumbent_h")
+sl = {o: {f: int(slot_rows[PCE, o][f]) for f in slot_fields} for o in ops}
+rows = [[OPERATOR[o].capitalize()] + [str(sl[o][f]) for f in slot_fields] for o in ops]
+totals = {f: sum(sl[o][f] for o in ops) for f in slot_fields}
+rows.append(["Total"] + [str(totals[f]) for f in slot_fields])
+assert totals["requested"] == ss(SECOND, PCE, "requested_edits") and totals["compiled"] == ss(SECOND, PCE, "compiled_edits") \
+    and totals["forwarded"] == int(arms[PCE]["u_confirmed"]) and totals["eligible_u"] == int(arms[PCE]["u_eligible"]) \
+    and totals["eligible_h"] == int(arms[PCE]["h_eligible"]) and totals["incumbent_h"] == int(arms[PCE]["incumbent_changes_h"]) \
+    and totals["incumbent_u"] + totals["incumbent_h"] == int(arms[PCE]["incumbent_changes"]), \
+    "the slot counts add up to the mechanism counts of PCE"
+write_table("slots", "@{}lrrrrrrr@{}",
+            ["Slot", "Requested", "Compiled", "Forwarded", r"$P^{\mathrm{u}}$", r"$P^{\mathrm{c}}$", r"$P^{\mathrm{u}}$", r"$P^{\mathrm{c}}$"],
+            rows, groups={5: r"\midrule"},
+            head=[r"& \multicolumn{3}{c}{Edits} & \multicolumn{2}{c}{Eligible} & \multicolumn{2}{c}{Incumbent} \\",
+                  r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}"])
+inc = {o: sl[o]["incumbent_u"] + sl[o]["incumbent_h"] for o in ops}
+elig = {o: sl[o]["eligible_u"] + sl[o]["eligible_h"] for o in ops}
+default_ops = ("local", "crossover", "rewrite", "transfer")
+assert all(max(ops, key=lambda o: sl[o][f]) == "local" for f in ("forwarded",)) and max(ops, key=inc.get) == "local" \
+    and max(ops, key=elig.get) == "local" and min(default_ops, key=inc.get) == "rewrite" and inc["rewrite"] == 1 \
+    and sl["rewrite"]["compiled"] == sl["local"]["compiled"], \
+    "A56: under PCE, local edits supplied the most forwarded edits, eligible children and incumbent changes of the slot operators, and rewrites compiled as often as local edits but led to one incumbent change"
+macro("SlotLocalForwarded", sl["local"]["forwarded"])
+macro("SlotLocalEligible", elig["local"])
+macro("SlotLocalIncumbent", inc["local"])
+macro("SlotCrossoverIncumbent", inc["crossover"])
+macro("SlotTransferIncumbent", inc["transfer"])
+macro("SlotRewriteForwarded", sl["rewrite"]["forwarded"])
+macro("SlotRewriteIncumbent", inc["rewrite"])
+macro("SlotRewriteCompiled", sl["rewrite"]["compiled"])
+macro("SlotExploreRequested", sl["explore"]["requested"])
+macro("SlotForwardedAll", totals["forwarded"])
+macro("SlotCrossoverCompiled", sl["crossover"]["compiled"])
+macro("SlotCrossoverRequested", sl["crossover"]["requested"])
+
+# ================================================================ design cost
 assert sum(cost[m]["calls"] for m in ARMS) == abl["logical_calls"] == 742
 for m in ARMS:
     macro(f"Calls{KEY[m]}", int(cost[m]["calls"]))
@@ -629,6 +930,15 @@ for m in ARMS:
     macro(f"Hours{KEY[m]}", num(cost[m]["wall_seconds_recorded"] / 3600))
 assert cost[PCE]["candidate_episodes"] > cost[PCET]["candidate_episodes"] > cost[PCEU]["candidate_episodes"], \
     "A29: PCE charged the most candidate episodes of the three variants and PCE-U the fewest"
+pce_rounds = [r for r in round_costs if r["method"] == PCE]
+assert len(pce_rounds) == len(SEEDS) * 30 and {int(float(r["calls"])) for r in pce_rounds} == {2, 3} \
+    and max(int(float(r["candidate_episodes"])) for r in pce_rounds) == 60 < LIMIT["candidate_episodes"] \
+    and max(int(float(r["promotion_episodes"])) for r in pce_rounds) <= LIMIT["promotion_episodes"], \
+    "A44: every round of PCE called both agents, and no round made more than three calls or simulated more than 60 candidate episodes"
+macro("RoundsPCE", len(pce_rounds))
+macro("RepairRoundsPCE", sum(int(float(r["calls"])) == 3 for r in pce_rounds))
+macro("MaxCandPCE", max(int(float(r["candidate_episodes"])) for r in pce_rounds))
+macro("CallsPerRunPCE", "/".join(str(int(sum(float(r["calls"]) for r in pce_rounds if r["design_seed"] == str(sd)))) for sd in SEEDS))
 for m in (LLM, "eoh", "evodr"):
     macro(f"Hours{KEY[m]}", num(float(f4_costs[m]["sum_run_wall_hours"])))
     macro(f"Cand{KEY[m]}", thousands(int(f4_costs[m]["candidate_episodes"])))
@@ -646,15 +956,27 @@ for m in ARMS:
     c = cost[m]
     rows.append([NAME[m], str(int(c["calls"])), num(c["output_tokens"] / 1e3, 0), thousands(int(c["candidate_episodes"])),
                  str(int(c["promotion_episodes"])), num(c["wall_seconds_recorded"] / 3600, 2)])
-for m in (LLM, "eoh", "evodr"):
+for m in (PCET, LLM, "eoh", "evodr"):
     c = f4_costs[m]
     gpt = int(c["recorded_gpt_output_tokens"])
     rows.append([NAME[m] + r"$^\ast$", c["logical_deepseek_calls"],
                  num(int(c["deepseek_output_tokens"]) / 1e3, 0) + (rf" + {num(gpt / 1e3, 0)}" if gpt else ""),
                  thousands(int(c["candidate_episodes"])), c["promotion_episodes"], num(float(c["sum_run_wall_hours"]), 2)])
-write_table("supp-costs", "@{}lrrrrr@{}",
+write_table("cost", "@{}lrrrrr@{}",
             ["Method", "Calls", r"\shortstack{Output\\tokens (k)}", r"\shortstack{Candidate\\episodes}",
              r"\shortstack{Promotion\\episodes}", "Hours"], rows, groups={3: r"\midrule"})
+assert all(ss(SECOND, PCE, "compiled_edits") < ss(FIRST, b, "compiled_edits")
+           and cost[PCE]["candidate_episodes"] < int(f4_costs[b]["candidate_episodes"])
+           and cost[PCE]["calls"] > int(f4_costs[b]["logical_deepseek_calls"])
+           and cost[PCE]["output_tokens"] > int(f4_costs[b]["deepseek_output_tokens"]) for b in LLM_BASELINES), \
+    "A54: PCE compiled fewer edits and charged fewer candidate episodes than EoH and than EvoDR, with more LLM calls and output tokens"
+for m in LLM_BASELINES:
+    macro(f"Calls{KEY[m]}", f4_costs[m]["logical_deepseek_calls"])
+    macro(f"OutTokens{KEY[m]}", num(int(f4_costs[m]["deepseek_output_tokens"]) / 1e6, 2))
+macro("OuterTokensLLM", num(int(f4_costs[LLM]["recorded_gpt_output_tokens"]) / 1e6, 2))
+macro("HoursFirstPCET", num(float(f4_costs[PCET]["sum_run_wall_hours"])))
+assert float(f4_costs[PCET]["sum_run_wall_hours"]) > 1.5 * cost[PCET]["wall_seconds_recorded"] / 3600, \
+    "A69: the first-study runs of PCE-T took more than 1.5 times the wall-clock time of their repetition in the second study"
 
 # ================================================================ decision times
 pce_max = float(dtimes["blind", PCE, "all"]["max_case_p95_ms"])
@@ -665,6 +987,17 @@ for size in ("S", "M", "L"):
     macro(f"DecisionCase{size}", num(float(dtimes["blind", PCE, size]["mean_decision_s_per_case"]), 1))
     macro(f"PMeanPCE{size}", f"{float(dtimes['blind', PCE, size]['mean_case_p95_ms']):.0f}")
 macro("PRuleMax", f"{max(float(dtimes['blind', m, 'all']['mean_case_p95_ms']) for m in RULES):.0f}")
+planners = (*ARMS, LLM, "eoh")                      # the five programs written in the planner language
+others = tuple(m for m in ALL if m not in planners)
+p95_l = {m: float(dtimes["blind", m, "L"]["mean_case_p95_ms"]) for m in ALL}
+over_second = [m for m in ALL if float(dtimes["blind", m, "all"]["max_case_p95_ms"]) >= 1000]
+assert min(p95_l[m] for m in planners) > max(p95_l[m] for m in others) and over_second == [LLM], \
+    "A58: at size L, each of the five programs in the planner language has a larger mean P95 decision time than each of the six other programs, and only PCE-T+LLM exceeds one second on a case"
+macro("PMaxLLM", thousands(round(float(dtimes["blind", LLM, "all"]["max_case_p95_ms"]))))
+macro("PMeanEoHL", f"{p95_l['eoh']:.0f}")
+macro("PMeanLLML", f"{p95_l[LLM]:.0f}")
+macro("PMeanOthersMaxL", f"{max(p95_l[m] for m in others):.0f}")
+macro("PMeanPlannersMinL", f"{min(p95_l[m] for m in planners):.0f}")
 rows = []
 for m in order:
     cells = [NAME[m] + ("" if m in ARMS else r"$^\ast$")]
@@ -673,7 +1006,7 @@ for m in order:
         cells += [f"{float(r['mean_case_p95_ms']):.0f}", num(float(r["mean_decision_s_per_case"]), 1)]
     cells.append(f"{float(dtimes['blind', m, 'all']['max_case_p95_ms']):.0f}")
     rows.append(cells)
-write_table("supp-time", "@{}lrrrrrrr@{}",
+write_table("time", "@{}lrrrrrrr@{}",
             ["Method", "P95$_{\\mathrm{S}}$", "Total$_{\\mathrm{S}}$", "P95$_{\\mathrm{M}}$", "Total$_{\\mathrm{M}}$",
              "P95$_{\\mathrm{L}}$", "Total$_{\\mathrm{L}}$", "Max P95"], rows)
 
@@ -702,18 +1035,45 @@ levels = [("scenario", "D1", "D1"), ("scenario", "D3", "D3"), ("scenario", "D4",
 assert all(fm[PCE, f, lv] < fm[b, f, lv] for f, lv, _ in levels for b in BASELINES), \
     "A31: at every level of scenario, load ratio, relocation multiplier and size, PCE beats each of the seven baselines"
 cols = list(order)
+gaps = [100 * (min(fm[b, f, lv] for b in BASELINES) - fm[PCE, f, lv]) / min(fm[b, f, lv] for b in BASELINES) for f, lv, _ in levels]
 rows = []
-for f, lv, label in levels:
+for (f, lv, label), gap in zip(levels, gaps):
     best_m = min(cols, key=lambda m: fm[m, f, lv])
-    rows.append([label] + [(rf"\textbf{{{num(fm[m, f, lv])}}}" if m == best_m else num(fm[m, f, lv])) for m in cols])
+    rows.append([label] + [(rf"\textbf{{{num(fm[m, f, lv])}}}" if m == best_m else num(fm[m, f, lv])) for m in cols] + [num(gap)])
 short = {PCE: "PCE", PCET: "PCE-T", PCEU: "PCE-U", LLM: r"\shortstack{PCE-T\\+LLM}", "eoh": "EoH", "evodr": "EvoDR",
          "Graph-Residual": r"\shortstack{Graph-\\Residual}", "Urgent-ATC": r"\shortstack{Urgent-\\ATC}",
          "Periodic-ATC": r"\shortstack{Periodic-\\ATC}", "RH-ALNS": r"\shortstack{RH-\\ALNS}", "RH-MILP": r"\shortstack{RH-\\MILP}"}
-write_table("supp-factors", "@{}l" + "r" * len(cols) + "@{}", ["Level"] + [short[m] for m in cols], rows,
+write_table("factors", "@{}l" + "r" * len(cols) + "r@{}", ["Level"] + [short[m] for m in cols] + [r"\shortstack{Gap\\(\%)}"], rows,
             groups={3: r"\addlinespace[1pt]", 5: r"\addlinespace[1pt]", 7: r"\addlinespace[1pt]"})
-gaps = [100 * (min(fm[b, f, lv] for b in BASELINES) - fm[PCE, f, lv]) / min(fm[b, f, lv] for b in BASELINES) for f, lv, _ in levels]
 macro("FactorGapMin", num(min(gaps)))
 macro("FactorGapMax", num(max(gaps)))
+gap_of = {(f, lv): g_ for (f, lv, _), g_ in zip(levels, gaps)}
+best_of = {(f, lv): min(BASELINES, key=lambda b: fm[b, f, lv]) for f, lv, _ in levels}
+first_of = {(f, lv): min(ALL, key=lambda m: fm[m, f, lv]) for f, lv, _ in levels}
+pce_first = [(f, lv) for f, lv, _ in levels if first_of[f, lv] == PCE]
+assert {k for k, b in best_of.items() if b != "eoh"} == {("scenario", "D1"), ("relocation", "0.5")} \
+    and best_of["scenario", "D1"] == best_of["relocation", "0.5"] == "Urgent-ATC", \
+    "A59: the best baseline is EoH at eight of the ten factor levels and Urgent-ATC at scenario D1 and at the fast relocation"
+assert {k for k in first_of if first_of[k] != PCE} == {("size", "S")}, \
+    "A60: PCE has the lowest mean of all eleven programs at every factor level except size S"
+abs_gap = {size: min(fm[b, "size", size] for b in BASELINES) - fm[PCE, "size", size] for size in "SML"}
+assert gap_of["size", "S"] == max(gaps) and gap_of["size", "S"] > gap_of["size", "M"] > gap_of["size", "L"] \
+    and abs_gap["S"] < abs_gap["M"] < abs_gap["L"], \
+    "A61: the relative gap of PCE to the best baseline is largest at size S and falls with the size, while the absolute gap grows with the size"
+macro("NFactorFirstPCE", {9: "nine"}[len(pce_first)])
+assert all(fm[m, "load", "0.95"] > fm[m, "load", "0.65"] and fm[m, "relocation", "2.0"] > fm[m, "relocation", "0.5"]
+           and fm[m, "scenario", "D4"] > fm[m, "scenario", "D3"] > fm[m, "scenario", "D1"] for m in ALL), \
+    "A65: for every method, the mean tardiness is higher at the high load ratio, at the slow relocation and in scenario D4 than in D3 than in D1"
+for size in "SML":
+    macro(f"AbsGap{size}", num(abs_gap[size]))
+macro("FactorGapMinName", next(label for (f, lv, label), g_ in zip(levels, gaps) if g_ == min(gaps)))
+for (f, lv), key in ((("load", "0.65"), "LoadLow"), (("load", "0.95"), "LoadHigh"), (("relocation", "0.5"), "RelocFast"),
+                     (("relocation", "2.0"), "RelocSlow"), (("size", "S"), "SizeS"), (("size", "M"), "SizeM"), (("size", "L"), "SizeL"),
+                     (("scenario", "D1"), "ScenOne"), (("scenario", "D3"), "ScenThree"), (("scenario", "D4"), "ScenFour")):
+    macro(f"Gap{key}", num(gap_of[f, lv]))
+macro("FactorLoadRatio", num(fm[PCE, "load", "0.95"] / fm[PCE, "load", "0.65"], 1))
+macro("FactorRelocRatio", num(100 * (fm[PCE, "relocation", "2.0"] - fm[PCE, "relocation", "0.5"]) / fm[PCE, "relocation", "0.5"], 0))
+macro("FactorUrgentRelocRatio", num(100 * (fm["Urgent-ATC", "relocation", "2.0"] - fm["Urgent-ATC", "relocation", "0.5"]) / fm["Urgent-ATC", "relocation", "0.5"], 0))
 
 sd = defaultdict(dict)
 for r in seed_rows:
@@ -725,11 +1085,44 @@ for study, methods in (("pce-ablation-v1", ARMS), ("formal-v4", (PCET, LLM, "ada
         cells = [NAME[m] + ("" if study == "pce-ablation-v1" else r"$^\ast$")]
         for panel in ("blind", "transfer"):
             vals = sd[study, panel, m]
-            cells += [num(vals[s], 2) for s in SEEDS] + [num(avg(vals.values()), 2)]
+            low = min(vals.values())
+            cells += [(rf"\underline{{{num(vals[s], 2)}}}" if vals[s] == low else num(vals[s], 2)) for s in SEEDS]
+            cells += [num(avg(vals.values()), 2), num(stdev(vals.values()), 2)]
         rows.append(cells)
-write_table("supp-seeds", "@{}lrrrrrrrr@{}", ["Method", "A", "B", "C", "Mean", "A", "B", "C", "Mean"], rows,
-            groups={3: r"\midrule"}, head=[r"& \multicolumn{4}{c}{Test panel} & \multicolumn{4}{c}{Transfer panel} \\",
-                                            r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}"])
+write_table("runs", "@{}lrrrrrrrrrr@{}", ["Method", "A", "B", "C", "Mean", "SD", "A", "B", "C", "Mean", "SD"], rows,
+            groups={3: r"\midrule"}, head=[r"& \multicolumn{5}{c}{Test panel} & \multicolumn{5}{c}{Transfer panel} \\",
+                                            r"\cmidrule(lr){2-6}\cmidrule(lr){7-11}"])
+run_sd = {(study, m): stdev(sd[study, "blind", m].values()) for study, methods in
+          (("pce-ablation-v1", ARMS), ("formal-v4", (PCET, LLM, "adaptive", "random-workflow", "eoh", "evodr", "Graph-Residual")))
+          for m in methods}
+for m in ARMS:
+    assert abs(run_sd["pce-ablation-v1", m] - ssd["blind", m]) < 1e-6, "the per-run standard deviation reproduces the released summary"
+family = [("pce-ablation-v1", m) for m in ARMS] + [("formal-v4", PCET), ("formal-v4", LLM)]
+family_runs = [v for st, m in family for v in sd[st, "blind", m].values()]
+rival_runs = [v for m in ("eoh", "evodr", "Graph-Residual") for v in sd["formal-v4", "blind", m].values()]
+assert len(family_runs) == 15 and len(rival_runs) == 9 and max(family_runs) < min(rival_runs), \
+    "A62: each of the 15 runs of PCE, PCE-T, PCE-U and of the first-study PCE-T and PCE-T+LLM has a lower test mean than every run of EoH, EvoDR and Graph-Residual"
+t_family = [v for st, m in family for v in sd[st, "transfer", m].values()]
+t_eoh = sd["formal-v4", "transfer", "eoh"].values()
+assert max(t_family) > min(t_eoh), "A64: on the transfer panel, the runs of the PCE variants and of EoH overlap"
+macro("FamilyRunMax", num(max(family_runs), 2))
+macro("FamilyRunMin", num(min(family_runs), 2))
+macro("RivalRunMin", num(min(rival_runs), 2))
+macro("RunSDLLM", num(run_sd["formal-v4", LLM], 2))
+macro("RunSDMin", num(min(v for k, v in run_sd.items() if k != ("formal-v4", LLM)), 2))
+macro("RunSDMax", num(max(run_sd.values()), 2))
+macro("RunSDMaxName", NAME[max(run_sd, key=run_sd.get)[1]])
+macro("TFamilyRunMin", num(min(t_family), 2))
+macro("TFamilyRunMax", num(max(t_family), 2))
+macro("TEoHRunMin", num(min(t_eoh), 2))
+# two runs of different studies froze programs that act alike: an always-on switch around a common leaf
+abl_freeze = read_json(ABL / "freeze.json")
+twin_a = abl_freeze["catalog"][abl_freeze["runs"][f"{PCE}/211"]]["evolved"]
+twin_b = f4_freeze["catalog"][f4_freeze["runs"][f"{PCET}/101"]]["evolved"]
+assert twin_a["switch"] == "route_spread - 0.15" and twin_a["then"] == twin_b and "switch" not in twin_b \
+    and all(abs(sd["pce-ablation-v1", pn, PCE][211] - sd["formal-v4", pn, PCET][101]) < 1e-9 for pn in ("blind", "transfer")), \
+    "A63: the program frozen from run B of PCE wraps the leaf frozen from run A of the first-study PCE-T in a switch that is on in every state, and both have the same test and transfer means"
+macro("SameProgramMean", num(sd["pce-ablation-v1", "blind", PCE][211], 2))
 assert max(sd["pce-ablation-v1", "blind", PCE].values()) < min(v for m in LLM_BASELINES for v in sd["formal-v4", "blind", m].values()), \
     "A32: every run of PCE has a lower test mean than every run of EoH and EvoDR"
 macro("SeedMaxPCE", num(max(sd["pce-ablation-v1", "blind", PCE].values()), 2))

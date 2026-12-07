@@ -45,9 +45,12 @@
   \node[font=\scriptsize, text=oivermilion, anchor=north, inner sep=0.8pt] (act) at (a1.south) {active leaf};
   \node[prog, fit=(s0)(a1)(a2)(act)] (I) {};
   \node[plabel] at (I.north) {Incumbent $P^\star$};
-  % inner LLM
-  \node[draw, rounded corners=2pt, fill=oisky!14, line width=0.5pt, align=center, font=\scriptsize,
-        inner sep=1.5pt, minimum width=10mm] (llm) at (27mm,-23mm) {{\large\color{oiblue}\faBrain}\\[0.5pt]LLM};
+  % design agent: the LLM call that writes the edits (the diagnosis agent precedes it, see Fig. 1)
+  \definecolor{agentedge}{RGB}{11,112,87}
+  \node[draw=agentedge, rounded corners=2pt, fill=agentgreen!9, line width=0.7pt, minimum width=11.4mm, minimum height=12.8mm,
+        inner sep=0pt] (llm) at (27mm,-22.4mm) {};
+  \pic at ([yshift=3.2mm]llm.center) {llmagent};
+  \node[font=\scriptsize, anchor=south, inner sep=0pt, align=center] at ([yshift=0.9mm]llm.south) {design\\[-1pt]agent};
   \node[font=\scriptsize, align=center, anchor=north, inner sep=1pt] (prop) at ([yshift=-1.2mm]llm.south)
     {edit $e$ of $\ell_1$ and\\[0.8pt]condition $c_e$};
   \draw[main] (I.east |- llm) -- (llm.west);

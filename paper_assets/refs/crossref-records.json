@@ -1612,5 +1612,23 @@
     "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
    }
   ]
+ },
+ "batch3": {
+  "source": "api.crossref.org (DOI, title, venue, year, volume, first page) and api.openalex.org (last page, abstract), queried 2026-12-05",
+  "krishnakumar1990microga": {
+   "doi": "10.1117/12.969927",
+   "type": "proceedings-article",
+   "title": "Micro-Genetic Algorithms For Stationary And Non-Stationary Function Optimization",
+   "venue": "SPIE Proceedings, vol. 1196, Intelligent Control and Adaptive Systems",
+   "year": 1990,
+   "volume": "1196",
+   "issue": null,
+   "page": "289-296",
+   "article": null,
+   "authors": [
+    "Krishnakumar, Kalmanje"
+   ],
+   "publisher": "SPIE"
+  }
  }
 }
