@@ -16,14 +16,38 @@ v_j,product of order j,III-A
 a_j,release time of order j,III-A
 d_j,due date of order j,III-A
 \mathcal{K}_v,route of product v (increasing subset of stages),III-A
+\mathcal{M},set of all cells,III-A
+\mathcal{Q},set of resources (workers and robots),III-A
+h,worker index,III-A
+r,robot index,III-A
+b_{v k},base processing time of product v at stage k,III-A
+\phi^{\mathrm{H}}_{h k},efficiency of worker h at stage k,III-A
+\phi^{\mathrm{R}}_{r k},efficiency of robot r at stage k,III-A
+\gamma_{h r k},collaboration factor of worker h and robot r at stage k,III-A
 \mathcal{J},set of orders of an instance,III-B
 C_j,completion time of order j,III-B
 \bar{T},mean order tardiness of a case,III-B
-t,event time,III-B
-s_t,state at event time t,III-B
-\alpha_t,composite action at event time t,III-B
-\mathcal{A}(s_t),feasible composite actions at state s_t,III-B
-P,scheduling program,III-B
+o,operation index,III-B
+\mathcal{O},set of operations,III-B
+k_o,stage of operation o,III-B
+S_o,start time of operation o,III-B
+m_o,cell of operation o,III-B
+\mu_o,execution mode of operation o,III-B
+p_o,processing time of operation o in its mode,III-B
+x_{q m}(t),configuration indicator of resource q at cell m at time t,III-B
+o_1(j),first operation of order j,III-B
+\prec,route precedence between operations of one order,III-B
+\mathcal{Q}_o,resources of the mode of operation o,III-B
+\mathcal{Q}_k,resources that can serve stage k,III-B
+t_0,time of a reconfiguration,III-B
+\tilde{m},cell index in the move constraint,III-B
+t,event time,III-C
+s_t,state at event time t,III-C
+\alpha_t,composite action at event time t,III-C
+\mathcal{A}(s_t),feasible composite actions at state s_t,III-C
+P,scheduling program,III-C
+L,relocation plan,III-C
+\Sigma,operation starts chosen at an event,III-C
 \boldsymbol{\omega},observable switch features,IV-A
 c,switch condition expression,IV-A
 \ell,leaf of a program,IV-A
@@ -61,11 +85,9 @@ n,run index,IV-E
 \mathcal{Z},archive of all runs,IV-E
 E,eligible children of a round,IV-E
 \Lambda,promotion lineup of a round,IV-E
-L,relocation plan,IV-E
 \mathcal{L},candidate relocation plans of an event,IV-E
 L_0,anchor plan of a leaf,IV-E
 L^\ast,chosen relocation plan,IV-E
-\Sigma,operation starts chosen at an event,IV-E
 \rho,load ratio,V-A
 \eta,relocation-time multiplier of an instance,V-A
 \kappa_j,due-date allowance factor of order j,V-A
@@ -78,26 +100,4 @@ c_3,third condition of the deployed program,V-E
 w,neighbor width of the reached leaf,V-E
 \sigma,number of trial starts of the reached leaf,V-E
 \beta,due-date buffer of the reached leaf,V-E
-\mathcal{M},set of all cells,S1
-\mathcal{Q},set of resources (workers and robots),S1
-h,worker index,S1
-r,robot index,S1
-b_{v k},base processing time of product v at stage k,S1
-\phi^{\mathrm{H}}_{h k},efficiency of worker h at stage k,S1
-\phi^{\mathrm{R}}_{r k},efficiency of robot r at stage k,S1
-\gamma_{h r k},collaboration factor of worker h and robot r at stage k,S1
 \lambda,base arrival rate,S1
-o,operation index,S1
-\mathcal{O},set of operations,S1
-k_o,stage of operation o,S1
-S_o,start time of operation o,S1
-m_o,cell of operation o,S1
-\mu_o,execution mode of operation o,S1
-p_o,processing time of operation o in its mode,S1
-x_{q m}(t),configuration indicator of resource q at cell m at time t,S1
-o_1(j),first operation of order j,S1
-\prec,route precedence between operations of one order,S1
-\mathcal{Q}_o,resources of the mode of operation o,S1
-\mathcal{Q}_k,resources that can serve stage k,S1
-t_0,time of a reconfiguration,S1
-\tilde{m},cell index in the move constraint,S1

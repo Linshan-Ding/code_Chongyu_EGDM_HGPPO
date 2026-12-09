@@ -285,21 +285,38 @@ assert par["Periodic-ATC"] == {"period_minutes": 20.0, "atc_k": 1.0}
 assert par["Urgent-ATC"] == {"atc_k": 1.0}
 assert par["RH-MILP"] == {"milp_seconds": 0.4, "milp_moves": 1}
 assert par["RH-ALNS"] == {"alns_iterations": 20, "alns_moves": 2}
+# The Method column cites the method that was adapted (EoH, EvoDR) or the technique on which a baseline is built (the
+# ATC index, a graph network for scheduling, ALNS, the HiGHS solver). The methods of this paper carry no reference.
+METHOD_REFS = {"EoH": "liu2024eoh", "EvoDR": "qiu2026evodr", "Graph-Residual": "song2023fjsp",
+               "Urgent-ATC": "vepsalainen1987atc", "Periodic-ATC": "vepsalainen1987atc", "RH-ALNS": "ropke2006alns",
+               "RH-MILP": "huangfu2018highs"}
+OWN_METHODS = ("PCE", "PCE-T", "PCE-U", "PCE-T+LLM")
+FIRST_STUDY = ("PCE-T+LLM", *METHOD_REFS)
+
+
+def method_cell(name: str) -> str:
+    ref = rf"~\cite{{{METHOD_REFS[name]}}}" if name in METHOD_REFS else ""
+    return name + ref + (r"$^\ast$" if name in FIRST_STUDY else "")
+
+
 method_rows = [
     ["PCE", "LLM program evolution",
      f"paired children, incumbent-referenced confirmation, population {evolution.POPULATION_LIMIT['paired-program']}"],
     ["PCE-T", "variant of PCE", "conditional child must also beat its twin"],
     ["PCE-U", "variant of PCE", "unconditional children only"],
-    [r"PCE-T+LLM$^\ast$", "variant of PCE", "PCE-T, outer LLM rewrites the workflow"],
-    [r"EoH$^\ast$", "LLM heuristic evolution", "idea and program pairs, population 3"],
-    [r"EvoDR$^\ast$", "LLM rule evolution", "dispatching expression, population 3"],
-    [r"Graph-Residual$^\ast$", "learned policy", "graph network over relocation plans"],
-    [r"Urgent-ATC$^\ast$", "rule", rf"greedy relocation at every event, $\xi={par['Urgent-ATC']['atc_k']:g}$"],
-    [r"Periodic-ATC$^\ast$", "rule", rf"relocation every {par['Periodic-ATC']['period_minutes']:g} min, $\xi={par['Periodic-ATC']['atc_k']:g}$"],
-    [r"RH-ALNS$^\ast$", "rolling horizon", rf"ALNS, {par['RH-ALNS']['alns_iterations']} iterations, at most {par['RH-ALNS']['alns_moves']} moves"],
-    [r"RH-MILP$^\ast$", "rolling horizon", rf"MILP, {par['RH-MILP']['milp_seconds']:g} s limit, at most {par['RH-MILP']['milp_moves']} move"],
+    ["PCE-T+LLM", "variant of PCE", "PCE-T, outer LLM rewrites the workflow"],
+    ["EoH", "LLM heuristic evolution", "idea and program pairs, population 3"],
+    ["EvoDR", "LLM rule evolution", "dispatching expression, population 3"],
+    ["Graph-Residual", "learned policy", "graph network over relocation plans"],
+    ["Urgent-ATC", "rule", rf"greedy relocation at every event, $\xi={par['Urgent-ATC']['atc_k']:g}$"],
+    ["Periodic-ATC", "rule", rf"relocation every {par['Periodic-ATC']['period_minutes']:g} min, $\xi={par['Periodic-ATC']['atc_k']:g}$"],
+    ["RH-ALNS", "rolling horizon", rf"ALNS, {par['RH-ALNS']['alns_iterations']} iterations, at most {par['RH-ALNS']['alns_moves']} moves"],
+    ["RH-MILP", "rolling horizon", rf"MILP, {par['RH-MILP']['milp_seconds']:g} s limit, at most {par['RH-MILP']['milp_moves']} move"],
 ]
-write_table("methods", r"@{}l>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{3.55cm}@{}",
+assert [r[0] for r in method_rows] == [*OWN_METHODS, *METHOD_REFS], "Table III lists the four own methods, then the seven baselines"
+assert len(METHOD_REFS) == 7 and not set(OWN_METHODS) & set(METHOD_REFS), "the seven baselines carry a reference, the own methods none"
+method_rows = [[method_cell(r[0]), *r[1:]] for r in method_rows]
+write_table("methods", r"@{}l>{\raggedright\arraybackslash}p{1.72cm}>{\raggedright\arraybackslash}p{3.3cm}@{}",
             ["Method", "Family", "Setting"], method_rows)
 
 # ================================================================ deployed programs: test and transfer panels
@@ -367,7 +384,9 @@ quart = {k: quantiles(v, n=4) for k, v in rel.items()}
 assert all(quart[b, s][1] < 0 for b in BASELINES for s in "SML"), \
     "A4: the median per-case difference of PCE is negative against every baseline at every size"
 upper_neg = sorted(b for b in BASELINES if all(quart[b, s][2] < 0 for s in "SML"))
-macro("UpperNegNames", ", ".join(NAME[b] for b in upper_neg))
+upper_neg_names = [NAME[b] for b in upper_neg]
+assert len(upper_neg_names) >= 2
+macro("UpperNegNames", ", ".join(upper_neg_names[:-1]) + " and " + upper_neg_names[-1])
 
 # sizes
 size_rank = {}
@@ -1075,6 +1094,153 @@ macro("FactorLoadRatio", num(fm[PCE, "load", "0.95"] / fm[PCE, "load", "0.65"], 
 macro("FactorRelocRatio", num(100 * (fm[PCE, "relocation", "2.0"] - fm[PCE, "relocation", "0.5"]) / fm[PCE, "relocation", "0.5"], 0))
 macro("FactorUrgentRelocRatio", num(100 * (fm["Urgent-ATC", "relocation", "2.0"] - fm["Urgent-ATC", "relocation", "0.5"]) / fm["Urgent-ATC", "relocation", "0.5"], 0))
 
+# ================================================================ schedule behavior (post hoc re-simulation)
+# paper_assets/scripts/schedule_stats.py ran the deployed programs once more on the test panel and recorded what their
+# schedules do. A method is reported only if every one of its cases reproduces the published mean tardiness. The
+# fixed-layout rule is a reference without published values, not a compared method. SCHEDULE_PARTIAL=1 skips the
+# completeness checks while the re-simulation is still running; no table or macro of such a run may be committed.
+PARTIAL = os.environ.get("SCHEDULE_PARTIAL") == "1"
+SCHED = {"PCE": PCE, "EoH": "eoh", "EvoDR": "evodr", "Urgent-ATC": "Urgent-ATC", "Periodic-ATC": "Periodic-ATC", "RH-ALNS": "RH-ALNS"}
+REFERENCE = "Fixed-ATC"
+SUFFIX = {"PCE": "PCE", "EoH": "EoH", "EvoDR": "EvoDR", "Urgent-ATC": "Urgent", "Periodic-ATC": "Periodic", "RH-ALNS": "ALNS",
+          REFERENCE: "Fixed"}
+sched_case = defaultdict(list)
+for r in read_csv(DERIVED / "schedule-stats.csv"):
+    sched_case[r["method"], r["case"]].append(r)
+if PARTIAL:                                                      # keep only the cases whose online runs are all on file
+    sched_case = defaultdict(list, {k: g for k, g in sched_case.items() if len(g) == (len(ONLINE_SEEDS) if k[0] == "RH-ALNS" else 1)})
+n_test = sum(n for _, n in PANELS["blind"].values())
+for name in SUFFIX:
+    groups = [g for (m, _), g in sched_case.items() if m == name]
+    runs = len(ONLINE_SEEDS) if name == "RH-ALNS" else 1
+    if not PARTIAL:
+        assert len(groups) == n_test and all(len(g) == runs for g in groups), \
+            f"{name} is re-simulated on all {n_test} test cases with {runs} online run(s) per case"
+    if name == REFERENCE:
+        assert all(r["published"] == "" for g in groups for r in g), "the fixed-layout reference has no published values"
+        continue
+    assert all(r["reproduced"] == "1" and abs(avg(float(x["mean_tardiness"]) for x in g) - float(r["published"])) <= EPS
+               for g in groups for r in g), \
+        f"A70: the re-simulation reproduces the published mean tardiness of every test case of {name}"
+    if not PARTIAL:
+        assert abs(avg(avg(float(r["mean_tardiness"]) for r in g) for g in groups) - mean[SCHED[name]]) < 1e-6, \
+            f"A70: the re-simulated test mean of {name} equals the released one"
+
+SCHED_STAT = {
+    "tardiness": lambda r: float(r["mean_tardiness"]),
+    "moves": lambda r: int(r["moves"]) / int(r["orders"]),
+    "transit": lambda r: 100 * float(r["transit_minutes"]) / (int(r["resources"]) * float(r["makespan"])),
+    "busy": lambda r: 100 * float(r["busy_minutes"]) / (int(r["resources"]) * float(r["makespan"])),
+    "H": lambda r: 100 * int(r["ops_H"]) / int(r["operations"]),
+    "R": lambda r: 100 * int(r["ops_R"]) / int(r["operations"]),
+    "HR": lambda r: 100 * int(r["ops_HR"]) / int(r["operations"]),
+    "tardy": lambda r: 100 * int(r["tardy_orders"]) / int(r["orders"]),
+}
+
+
+def sched(name: str, stat: str, **where: str) -> float:
+    """Mean over the test cases (equal weights) of a per-case statistic, itself a mean over the online runs of the case."""
+    groups = [g for (m, _), g in sched_case.items() if m == name and all(g[0][k] == v for k, v in where.items())]
+    return avg(avg(SCHED_STAT[stat](r) for r in g) for g in groups)
+
+
+def cross_share(name: str) -> float:
+    rows_ = [r for (m, _), g in sched_case.items() if m == name for r in g]
+    return 100 * sum(int(r["moves_cross_stage"]) for r in rows_) / sum(int(r["moves"]) for r in rows_)
+
+
+for name in SUFFIX:
+    assert all(int(r["unconfigured"]) == 0 and int(r["ops_H"]) + int(r["ops_R"]) + int(r["ops_HR"]) == int(r["operations"])
+               for (m, _), g in sched_case.items() if m == name for r in g), "every operation has a mode and no resource is unconfigured"
+if not PARTIAL:
+    for name, code in SCHED.items():                             # the re-simulated factor means are those of Table VI
+        for factor, level in (("relocation", "0.5"), ("relocation", "2.0"), ("load", "0.65"), ("load", "0.95")):
+            assert abs(sched(name, "tardiness", **{factor: level}) - fm[code, factor, level]) < 1e-6, (name, factor, level)
+rows = []
+for name in SUFFIX:
+    rows.append([name + (r"$^\dagger$" if name == REFERENCE else ""),
+                 num(sched(name, "moves", relocation="0.5"), 2), num(sched(name, "moves", relocation="2.0"), 2),
+                 num(sched(name, "transit"), 1), num(sched(name, "H"), 1), num(sched(name, "R"), 1), num(sched(name, "HR"), 1),
+                 num(sched(name, "tardy"), 1), num(sched(name, "tardiness"), 1)])
+write_table("schedule", "@{}l" + "r" * 8 + "@{}",
+            ["Method", r"$\eta=0.5$", r"$\eta=2.0$", r"\shortstack{Transit\\(\%)}", "H", "R", "HR", r"\shortstack{Tardy\\(\%)}",
+             r"\shortstack{$\bar{T}$\\(min)}"], rows, groups={len(SCHED): r"\midrule"},
+            head=[r" & \multicolumn{2}{c}{Moves per order} & & \multicolumn{3}{c}{Operations (\%)} & & \\",
+                  r"\cmidrule(lr){2-3} \cmidrule(lr){5-7}"])
+macro("SchMethods", {6: "six"}[len(SCHED)])
+macro("SchEpisodes", thousands(sum(len(g) for g in sched_case.values())))
+for name, suffix in SUFFIX.items():
+    macro(f"SchMoves{suffix}", num(sched(name, "moves"), 2))
+    macro(f"SchMovesFast{suffix}", num(sched(name, "moves", relocation="0.5"), 2))
+    macro(f"SchMovesSlow{suffix}", num(sched(name, "moves", relocation="2.0"), 2))
+    macro(f"SchTransit{suffix}", num(sched(name, "transit"), 1))
+    macro(f"SchHR{suffix}", num(sched(name, "HR"), 1))
+    macro(f"SchTardy{suffix}", num(sched(name, "tardy"), 1))
+    macro(f"SchBusy{suffix}", num(sched(name, "busy"), 1))
+    if name != REFERENCE:
+        macro(f"SchCross{suffix}", num(cross_share(name), 0))
+fixed = {key: sched(REFERENCE, "tardiness", **where) for key, where in
+         (("all", {}), ("fast", {"relocation": "0.5"}), ("slow", {"relocation": "2.0"}), ("low", {"load": "0.65"}), ("high", {"load": "0.95"}))}
+macro("FixedMean", num(fixed["all"]))
+fixed_gain = {n: 100 * (fixed["all"] - sched(n, "tardiness")) / fixed["all"] for n in ("Urgent-ATC", "PCE")}
+macro("FixedVsUrgent", num(fixed_gain["Urgent-ATC"], 0))
+macro("FixedVsPCE", num(fixed_gain["PCE"], 0))
+macro("FixedVsUrgentFast", num(100 * (fixed["fast"] - sched("Urgent-ATC", "tardiness", relocation="0.5")) / fixed["fast"], 0))
+macro("FixedVsUrgentSlow", num(100 * (fixed["slow"] - sched("Urgent-ATC", "tardiness", relocation="2.0")) / fixed["slow"], 0))
+macro("FixedVsPCEFast", num(100 * (fixed["fast"] - sched("PCE", "tardiness", relocation="0.5")) / fixed["fast"], 0))
+macro("FixedVsPCESlow", num(100 * (fixed["slow"] - sched("PCE", "tardiness", relocation="2.0")) / fixed["slow"], 0))
+macro("SchMovesDropPCE", num(100 * (1 - sched("PCE", "moves", relocation="2.0") / sched("PCE", "moves", relocation="0.5")), 0))
+macro("SchMovesDropUrgent", num(100 * (1 - sched("Urgent-ATC", "moves", relocation="2.0") / sched("Urgent-ATC", "moves", relocation="0.5")), 0))
+macro("SchHRGainPCE", num(sched("PCE", "HR") - sched(REFERENCE, "HR"), 1))
+macro("SchMovesLowPCE", num(sched("PCE", "moves", load="0.65"), 2))
+macro("SchMovesHighPCE", num(sched("PCE", "moves", load="0.95"), 2))
+macro("SchHRLowPCE", num(sched("PCE", "HR", load="0.65"), 1))
+macro("SchHRHighPCE", num(sched("PCE", "HR", load="0.95"), 1))
+
+# qualitative claims of Section V-C and V-H on the re-simulated schedules
+sched_order = sorted(SCHED, key=lambda n: sched(n, "tardiness"))  # the six re-simulated methods by test mean
+low4, high2 = sched_order[:4], sched_order[4:]
+assert sched_order[:2] == ["PCE", "EoH"] and set(high2) == {"Periodic-ATC", "RH-ALNS"}, \
+    "A71: PCE and EoH have the lowest test means of the re-simulated methods, Periodic-ATC and RH-ALNS the highest"
+assert max(sched(n, "moves") for n in low4) < min(sched(n, "moves") for n in high2), \
+    "A71: the four re-simulated programs with the lowest tardiness make fewer moves per order than Periodic-ATC and RH-ALNS"
+assert sched("RH-ALNS", "transit") > sched("PCE", "transit"), "A71: the resources of RH-ALNS spend more time in transit than those of PCE"
+assert all(sched(n, "moves", relocation="2.0") < sched(n, "moves", relocation="0.5") for n in low4) \
+    and all(sched(n, "moves", relocation="2.0") > sched(n, "moves", relocation="0.5") for n in high2), \
+    "A72: the four programs with the lowest tardiness move less at the slow relocation, Periodic-ATC and RH-ALNS move more"
+assert abs(sched("PCE", "moves", load="0.95") - sched("PCE", "moves", load="0.65")) \
+    < abs(sched("PCE", "moves", relocation="2.0") - sched("PCE", "moves", relocation="0.5")), \
+    "A72: the load ratio changes the moves per order of PCE less than the relocation multiplier does"
+hr_order = sorted(SUFFIX, key=lambda n: -sched(n, "HR"))
+assert set(hr_order[:2]) == {"PCE", "EoH"} and hr_order[-1] == REFERENCE, \
+    "A73: PCE and EoH run the highest shares of operations in mode HR and the fixed-layout reference the lowest"
+assert min(sched(n, "HR") for n in high2) > max(sched(n, "HR") for n in ("EvoDR", "Urgent-ATC")) \
+    and min(sched(n, "tardiness") for n in high2) > max(sched(n, "tardiness") for n in ("EvoDR", "Urgent-ATC")), \
+    "A73: Periodic-ATC and RH-ALNS reach higher shares of mode HR than EvoDR and Urgent-ATC at a higher tardiness"
+assert all(int(r["moves"]) == 0 for (m, _), g in sched_case.items() if m == REFERENCE for r in g), "A74: the fixed-layout reference never relocates"
+assert fixed["all"] > max(sched(n, "tardiness") for n in SCHED), "A74: the fixed-layout reference has the highest mean tardiness"
+assert 100 / 3 < fixed_gain["Urgent-ATC"] < fixed_gain["PCE"], \
+    "A74: greedy relocation lowers the mean tardiness of the fixed layout by more than a third, and PCE lowers it further"
+assert min(SUFFIX, key=lambda n: sched(n, "tardy")) == "PCE" and sched("PCE", "tardy") > 80, \
+    "A75: PCE has the lowest share of tardy orders, and this share exceeds 80%"
+assert sched(REFERENCE, "busy") < min(sched(n, "busy") for n in SCHED), \
+    "A74: the resources of the fixed-layout reference are busy for a smaller share of their time than under every relocating program"
+within = {n: 100 - cross_share(n) for n in SCHED}                # share of the moves that stay within a stage, in percent
+assert min(within["PCE"], within["EoH"]) > 2 * max(v for n, v in within.items() if n not in ("PCE", "EoH")), \
+    "A73: PCE and EoH make a larger share of their moves within a stage than the other re-simulated programs"
+macro("SchBusyMin", num(min(sched(n, "busy") for n in SCHED), 1))
+macro("SchBusyMax", num(max(sched(n, "busy") for n in SCHED), 1))
+macro("SchWithinPCE", num(within["PCE"], 0))
+macro("SchWithinEoH", num(within["EoH"], 0))
+macro("SchWithinOtherMax", num(max(v for n, v in within.items() if n not in ("PCE", "EoH")), 0))
+urgent_gain = {k: 1 - sched("Urgent-ATC", "tardiness", relocation=lv) / fixed[k] for k, lv in (("fast", "0.5"), ("slow", "2.0"))}
+assert urgent_gain["fast"] > urgent_gain["slow"] > 0, \
+    "A74: the gain of greedy relocation over the fixed layout is positive at both relocation multipliers and larger at the fast one"
+macro("SchMovesMin", num(min(sched(n, "moves") for n in low4), 2))
+macro("SchMovesMax", num(max(sched(n, "moves") for n in low4), 2))
+macro("SchTardyLowPCE", num(sched("PCE", "tardy", load="0.65"), 1))
+macro("SchTardyHighPCE", num(sched("PCE", "tardy", load="0.95"), 1))
+
 sd = defaultdict(dict)
 for r in seed_rows:
     sd[r["study"], r["panel"], r["method"]][int(r["design_seed"])] = float(r["mean_tardiness"])
@@ -1108,10 +1274,13 @@ assert max(t_family) > min(t_eoh), "A64: on the transfer panel, the runs of the 
 macro("FamilyRunMax", num(max(family_runs), 2))
 macro("FamilyRunMin", num(min(family_runs), 2))
 macro("RivalRunMin", num(min(rival_runs), 2))
+# the sentence of Section V-B speaks of the fifteen runs of this family, so the range of the standard deviation is taken over it
+family_sd = {k: run_sd[k] for k in family}
+assert min(family_sd, key=family_sd.get) == ("formal-v4", LLM), "PCE-T+LLM has the smallest standard deviation between its runs"
+sd_max = max(family_sd, key=family_sd.get)
 macro("RunSDLLM", num(run_sd["formal-v4", LLM], 2))
-macro("RunSDMin", num(min(v for k, v in run_sd.items() if k != ("formal-v4", LLM)), 2))
-macro("RunSDMax", num(max(run_sd.values()), 2))
-macro("RunSDMaxName", NAME[max(run_sd, key=run_sd.get)[1]])
+macro("RunSDMax", num(family_sd[sd_max], 2))
+macro("RunSDMaxName", ("the first-study " if sd_max == ("formal-v4", PCET) else "") + NAME[sd_max[1]])
 macro("TFamilyRunMin", num(min(t_family), 2))
 macro("TFamilyRunMax", num(max(t_family), 2))
 macro("TEoHRunMin", num(min(t_eoh), 2))

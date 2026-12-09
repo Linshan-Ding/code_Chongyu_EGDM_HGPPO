@@ -659,7 +659,7 @@ def run_style_checks(sources, style_sources=None, zh: bool = False, baseline=Non
                     outline.append(f"- ({name}) {first[0][:120]}")
                 if not is_core:
                     continue
-                concrete = bool(re.search(r"\d", p) or re.search(r"\\(?:eq)?ref\{|\\cite|\$[^$]+\$", p)
+                concrete = bool(re.search(r"\d", p) or re.search(r"\\(?:eq|supp|main)?ref\{|\\cite|\$[^$]+\$", p)
                                 or re.search(r"例如|譬如|比如|for example|e\.g\.", p))
                 if not concrete:
                     problems.append(f"{name}: paragraph with nothing concrete (no number, equation, "

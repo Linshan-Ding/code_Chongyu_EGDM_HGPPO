@@ -40,3 +40,29 @@ Verified against commit 7c16454 of the code repository, with the cited files unc
 | L | 8 | 18 | 12 | 10 | 160 | 8 |
 
 Transfer panel: M with 50 orders and L with 100 orders (`agent/formal/protocol.py:178-182`).
+
+## Positioning of the problem (added 2026-12-08, restructuring to equal weight of method and problem)
+
+- Name in the paper: dynamic scheduling of reconfigurable human--robot collaborative assembly; after its first use, the RHCA scheduling problem.
+- Defining attributes, all read from the items above: (i) orders arrive dynamically and only released orders are observable; (ii) three execution modes H, R and HR with mode-dependent processing times; (iii) workers and robots are relocated between cells online, with resource-specific relocation times, a dwell time and a coverage rule; (iv) relocation and operation starts are decided jointly in one composite action.
+- Claim wording. The paper formulates the problem (constraint model, semi-Markov decision process) and releases the generator and all instances. It does not claim that the problem is new or studied for the first time: close studies exist (below). The gap is stated once with "to our knowledge" and concerns the method side, namely that the automated design of readable scheduling programs has not been applied to a system with these attributes.
+- The instances are synthetic. They are drawn by the generator of `data/generator.py` with the parameters of Supplementary Table S1; no plant data are used. Sections III-A and VI say so.
+- Offline special case. With one stage, one cell, one worker and all orders released at time zero, the model reduces to minimizing total tardiness on one machine, which is NP-hard (Du and Leung 1990, `du1990tardiness`). Mean tardiness and total tardiness differ by the factor 1/|J|. Processing times and due dates are data of the model, so every single-machine instance is an instance of the model.
+
+### Verified neighbouring studies (records in `refs/crossref-records.json`, batch4)
+
+What the paper says about each study is limited to what its verified title states, because the abstracts of several of them could not be retrieved.
+
+| Key | What the title states |
+|---|---|
+| `casalino2021petri` | optimal scheduling of human--robot collaborative assembly operations with time Petri nets |
+| `wang2024hrcflow` | flow shop scheduling with human--robot collaboration, joint chance-constrained programming |
+| `li2027hrcfjsp` | multi-agent reinforcement learning for human--robot collaborative flexible job shop scheduling |
+| `hu2025drcfjsp` | dynamic scheduling of a dual-resource constrained flexible job shop, deep reinforcement learning |
+| `buckhorst2022lmas` | simultaneous scheduling and location problem of the line-less mobile assembly system |
+| `yang2023reconfig` | real-time and concurrent optimization of scheduling and reconfiguration, dynamic reconfigurable flow shop, deep reinforcement learning |
+| `li2025reconfig` | dynamic reconfigurable shop scheduling with batch processing and worker cooperation, multi-agent deep reinforcement learning |
+| `zheng2025rmc` | dynamic scheduling of a flexible job shop with reconfigurable manufacturing cells and dynamic job arrivals, deep reinforcement learning |
+| `li2027islands` | dynamic scheduling of human--robot collaborative assembly tasks in mobile assembly island systems, neurodynamic and reinforcement learning (closest study) |
+
+- No statement of the form "study X does not consider Y" is made about a single study. Table I marks only what a title states or implies.

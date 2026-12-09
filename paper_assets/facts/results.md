@@ -1,4 +1,4 @@
-# Facts: results (Sections V-B to V-G, S5-S7)
+# Facts: results (Sections V-B to V-H, S5 and S6)
 
 Every number is printed through `paper_assets/scripts/make_tables.py`; each claim below is asserted there under
 its tag, so a changed result stops the build.
@@ -51,7 +51,7 @@ its tag, so a changed result stops the build.
 - [A33] Every predicate of the gated controller evaluated true, so it applied every requested edit.
 - [A34] In the registered analysis of the first study, PCE-T+LLM beats each of the seven baselines with Holm p < 0.05 over ten.
 
-## Search progress, agents and edits (Tables IV to VI, XI and XII; `paper_assets/scripts/derive.py` search())
+## Search progress, agents and edits (Supplementary Tables S9 to S13; `paper_assets/scripts/derive.py` search())
 
 The counts come from the round records of the second study (`outputs/pce-ablation-v1/formal/.../round.json`: `inner`,
 `slots`, `edits`, `feedback`, `hypothesis`) and, for the first study, from `outputs/formal-v4/formal/inner-receipts.csv`
@@ -61,7 +61,7 @@ and `design-budgets.csv`. A reply is cut exactly when it ends at its output cap 
 - [A46] Each of the three variants attained half of its final selection-panel gain within the first ten rounds.
 - [A47] Each variant gained more than 5 min on the selection panel over the cold program, EoH less than 3 min and EvoDR less than 1 min.
 - [A48] For every LLM-based design method, between a quarter and a half of the diagnosis replies were cut at the output cap.
-- The cap of the diagnosis agent is 2,200 tokens for every method of Table V except PCE-T+LLM, whose outer LLM
+- The cap of the diagnosis agent is 2,200 tokens for every method of Supplementary Table S10 except PCE-T+LLM, whose outer LLM
   chooses the token split (1,800 to 3,800 tokens for the diagnosis agent) and two to four slots in each round
   (`agent/formal/outer.py`: `TOKEN_SPLITS`, `ALLOCATIONS`). A round has four slots under PCE, PCE-T and PCE-U and
   five under EoH and EvoDR (asserted in `make_tables.py`).
@@ -78,7 +78,7 @@ and `design-budgets.csv`. A reply is cut exactly when it ends at its output cap 
 - The study holds no controlled comparison of rounds with and without a hypothesis: the rounds were not assigned at
   random. The paper therefore states that the contribution of the diagnosis agent is not established.
 
-## Factor levels and single runs (Tables VIII and IX)
+## Factor levels and single runs (Table V and Supplementary Table S7)
 
 - [A59] The best baseline is EoH at eight of the ten factor levels and Urgent-ATC at scenario D1 and at the fast relocation.
 - [A60] PCE has the lowest mean of all eleven programs at every factor level except size S.
@@ -88,10 +88,36 @@ and `design-budgets.csv`. A reply is cut exactly when it ends at its output cap 
 - [A63] The program frozen from run B of PCE wraps the leaf frozen from run A of the first-study PCE-T in a switch that is on in every state, and both have the same test and transfer means.
 - [A64] On the transfer panel, the runs of the PCE variants and of EoH overlap.
 
-## Design cost and decision times (Tables XIII and XIV)
+## Design cost and decision times (Table VIII and Supplementary Table S14)
 
 - [A54] PCE compiled fewer edits and charged fewer candidate episodes than EoH and than EvoDR, with more LLM calls and output tokens.
 - [A68] PCE needed the repair call in more rounds than EoH and EvoDR.
 - [A69] The first-study runs of PCE-T took more than 1.5 times the wall-clock time of their repetition in the second
   study, with the same seeds and limits. Wall-clock times are compared only within a study.
 - [A58] At size L, each of the five programs in the planner language has a larger mean P95 decision time than each of the six other programs, and only PCE-T+LLM exceeds one second on a case.
+
+## Schedule behavior and the fixed-layout reference (Table VI; `paper_assets/scripts/schedule_stats.py`)
+
+Post hoc and exploratory. After the test results were known, `schedule_stats.py` simulated the deployed programs of
+PCE, EoH, EvoDR, Urgent-ATC, Periodic-ATC and RH-ALNS (three online seeds) once more on the 288 test cases and wrote
+`paper_assets/derived/schedule-stats.csv`. The run calls no LLM, changes no file under `outputs/`, `environment/` or
+`agent/`, and takes no part in any design, tuning or selection decision. Graph-Residual is not re-simulated because
+its trained network is not in the repository, and RH-MILP because its solver stops at a wall-clock limit, so another
+machine need not reproduce its schedules. The fixed-layout reference (`Fixed-ATC`) keeps the initial layout and
+dispatches by the ATC index with the look-ahead parameter of Urgent-ATC. It was not tuned, it has no published values
+and it is a reference, not a compared method.
+
+Definitions. Moves per order is the number of resource relocations of a case divided by its orders. Transit and
+busy are the shares of the resource time, the number of resources times the makespan, that the resources spent in
+relocation and in processing. The mode shares count operations. A move stays within a stage when the origin and the
+target cell belong to the same stage. All statistics are means over the cases with equal weights, for RH-ALNS after
+averaging over its three online seeds.
+
+- [A70] The re-simulation reproduces the published mean tardiness of every test case of each of the six methods within 1e-8 min, and their re-simulated test means and factor-level means equal the released ones.
+- [A71] PCE and EoH have the lowest test means of the six re-simulated methods and Periodic-ATC and RH-ALNS the highest. The four programs with the lowest tardiness make fewer moves per order than Periodic-ATC and RH-ALNS, and the resources of RH-ALNS spend more time in transit than those of PCE.
+- [A72] From the fast to the slow relocation, the four programs with the lowest tardiness make fewer moves per order, while Periodic-ATC and RH-ALNS make more. The load ratio changes the moves per order of PCE less than the relocation multiplier does.
+- [A73] PCE and EoH run the highest shares of operations in mode HR and the fixed-layout reference the lowest, and they make a larger share of their moves within a stage than the other re-simulated programs. Periodic-ATC and RH-ALNS reach higher shares of mode HR than EvoDR and Urgent-ATC at a higher tardiness, so the share alone does not order the methods.
+- [A74] The fixed-layout reference never relocates and has the highest mean tardiness. Greedy relocation with the same index (Urgent-ATC) lowers it by more than a third, and the program of PCE lowers it further. The gain of greedy relocation is positive at both relocation multipliers and larger at the fast one. The resources of the reference are busy for a smaller share of their time than under every relocating program.
+- [A75] PCE has the lowest share of tardy orders of the seven schedules, and this share exceeds 80%. Most orders are tardy under every schedule, which the paper states without naming a cause.
+- The analysis does not separate the effect of the number of moves from that of the collaborative operations, and
+  it does not show why a program has a lower tardiness. The paper therefore reports these statistics as descriptions.

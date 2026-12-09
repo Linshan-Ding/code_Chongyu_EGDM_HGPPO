@@ -6,7 +6,7 @@ import numpy as np
 from common import ABL, COL1, COLOR, DERIVED, MAN, NAME, PCE, PCET, PCEU, SEED_NAME, SEEDS, read_csv, setup
 from scifig_style import save_exact
 
-setup(COL1, 74)
+setup(COL1, 60)
 runs = {(r["method"], int(r["design_seed"])): float(r["mean_tardiness"])
         for r in read_csv(MAN / "by-seed.csv") if r["panel"] == "blind"}
 first = {int(r["design_seed"]): float(r["mean_tardiness"]) for r in read_csv(DERIVED / "seed-means.csv")
@@ -30,13 +30,14 @@ for y, (label, color, vals, dep) in enumerate(rows):
     for s, v in vals.items():
         is_dep = dep is not None and abs(v - dep) < 1e-9
         ax1.plot(v, y, marker=MARKER[s], ms=4.2, mfc=color if is_dep else "white", mec=color, mew=0.9, ls="none", zorder=4)
-    ax1.text(m, y - 0.36, f"{m:.2f}", ha="center", va="bottom", fontsize=7, color="black",
-             bbox=dict(fc="white", ec="none", pad=0.4))
+    ax1.text(231.62, y, f"{m:.2f}", ha="right", va="center", fontsize=7, color="black",    # three-run mean, at the right edge
+             bbox=dict(fc="white", ec="none", pad=0.6), zorder=6)
 first_dep = min(first, key=lambda s: first[s])
 ax1.plot(first[first_dep], 3, marker=MARKER[first_dep], ms=4.2, mfc="0.45", mec="0.45", mew=0.9, ls="none", zorder=5)
 ax1.set_yticks(range(len(rows)), [r[0] for r in rows])
-ax1.set_ylim(len(rows) - 0.45, -0.8)
-ax1.set_xlim(224.8, 231.0)
+ax1.set_ylim(len(rows) - 0.45, -0.55)
+ax1.set_xlim(224.8, 231.75)
+ax1.set_xticks(range(225, 232))
 ax1.set_xlabel("Test mean tardiness of the frozen program (min)")
 ax1.grid(axis="y", visible=False)
 ax1.set_title("(a)", loc="left", fontsize=8, pad=2)

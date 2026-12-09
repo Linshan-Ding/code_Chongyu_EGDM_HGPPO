@@ -1630,5 +1630,187 @@
    ],
    "publisher": "SPIE"
   }
+ },
+ "batch4": {
+  "source": "api.crossref.org (DOI, title, authors, venue, year of the issue, volume, issue, pages), queried 2026-12-08; the year is that of the print issue, which lies in 2027 for two articles published online in 2026",
+  "casalino2021petri": {
+   "doi": "10.1109/tase.2019.2932150",
+   "type": "journal-article",
+   "title": "Optimal Scheduling of Human–Robot Collaborative Assembly Operations With Time Petri Nets",
+   "venue": "IEEE Transactions on Automation Science and Engineering",
+   "year": 2021,
+   "volume": "18",
+   "issue": "1",
+   "page": "70-84",
+   "article": null,
+   "authors": [
+    "Casalino, Andrea",
+    "Zanchettin, Andrea Maria",
+    "Piroddi, Luigi",
+    "Rocco, Paolo"
+   ],
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  },
+  "wang2024hrcflow": {
+   "doi": "10.1080/00207543.2023.2181025",
+   "type": "journal-article",
+   "title": "Flow shop scheduling with human–robot collaboration: a joint chance-constrained programming approach",
+   "venue": "International Journal of Production Research",
+   "year": 2024,
+   "volume": "62",
+   "issue": "4",
+   "page": "1297-1317",
+   "article": null,
+   "authors": [
+    "Wang, Duo",
+    "Zhang, Junlong"
+   ],
+   "publisher": "Informa UK Limited"
+  },
+  "li2027hrcfjsp": {
+   "doi": "10.1016/j.rcim.2026.103364",
+   "type": "journal-article",
+   "title": "Feature fusion-enhanced multi-agent reinforcement learning algorithm for human–robot collaborative flexible job shop scheduling",
+   "venue": "Robotics and Computer-Integrated Manufacturing",
+   "year": 2027,
+   "volume": "103",
+   "issue": null,
+   "page": "103364",
+   "article": "103364",
+   "authors": [
+    "Li, Jinsheng",
+    "Zhang, Peng",
+    "Xiang, Wenbing",
+    "Li, Hongsen",
+    "Zhang, Jie"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "hu2025drcfjsp": {
+   "doi": "10.1016/j.knosys.2025.114192",
+   "type": "journal-article",
+   "title": "Dynamic scheduling for dual-resource constrained flexible job-shop via semantic-aware graph modelling and deep reinforcement learning",
+   "venue": "Knowledge-Based Systems",
+   "year": 2025,
+   "volume": "328",
+   "issue": null,
+   "page": "114192",
+   "article": "114192",
+   "authors": [
+    "Hu, Yiwen",
+    "Chen, Jie",
+    "Zhang, Zequn",
+    "Tang, Dunbing",
+    "Cai, Qixiang"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "yang2023reconfig": {
+   "doi": "10.1016/j.cirpj.2022.12.001",
+   "type": "journal-article",
+   "title": "Real-time and concurrent optimization of scheduling and reconfiguration for dynamic reconfigurable flow shop using deep reinforcement learning",
+   "venue": "CIRP Journal of Manufacturing Science and Technology",
+   "year": 2023,
+   "volume": "40",
+   "issue": null,
+   "page": "243-252",
+   "article": null,
+   "authors": [
+    "Yang, Shengluo",
+    "Wang, Junyi",
+    "Xin, Liming",
+    "Xu, Zhigang"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "li2025reconfig": {
+   "doi": "10.1016/j.rcim.2024.102834",
+   "type": "journal-article",
+   "title": "Multi-agent deep reinforcement learning for dynamic reconfigurable shop scheduling considering batch processing and worker cooperation",
+   "venue": "Robotics and Computer-Integrated Manufacturing",
+   "year": 2025,
+   "volume": "91",
+   "issue": null,
+   "page": "102834",
+   "article": "102834",
+   "authors": [
+    "Li, Yuxin",
+    "Li, Xinyu",
+    "Gao, Liang",
+    "Lu, Zhibing"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "zheng2025rmc": {
+   "doi": "10.1080/00207543.2025.2497961",
+   "type": "journal-article",
+   "title": "Dynamic scheduling for flexible job-shop with reconfigurable manufacturing cells considering dynamic job arrivals based on deep reinforcement learning",
+   "venue": "International Journal of Production Research",
+   "year": 2025,
+   "volume": "63",
+   "issue": "20",
+   "page": "7427-7459",
+   "article": null,
+   "authors": [
+    "Zheng, Liang",
+    "Chen, Xiaodi",
+    "Zhuang, Cunbo",
+    "Liu, Jianhua",
+    "Zhang, Yongyang",
+    "Lai, Lijuan"
+   ],
+   "publisher": "Informa UK Limited"
+  },
+  "buckhorst2022lmas": {
+   "doi": "10.1016/j.procir.2022.02.179",
+   "type": "journal-article",
+   "title": "The Line-less Mobile Assembly System Simultaneous Scheduling and Location Problem",
+   "venue": "Procedia CIRP",
+   "year": 2022,
+   "volume": "106",
+   "issue": null,
+   "page": "203-208",
+   "article": null,
+   "authors": [
+    "Buckhorst, A.F.",
+    "do Canto, M.K.B.",
+    "Schmitt, R.H."
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "li2027islands": {
+   "doi": "10.1016/j.jmsy.2026.11.010",
+   "type": "journal-article",
+   "title": "Neurodynamic and reinforcement learning for dynamic scheduling of human–robot collaborative assembly tasks in mobile assembly island systems",
+   "venue": "Journal of Manufacturing Systems",
+   "year": 2027,
+   "volume": "90",
+   "issue": null,
+   "page": "243-264",
+   "article": null,
+   "authors": [
+    "Li, Yuanhao",
+    "Zhang, Geng",
+    "Pang, Yifan",
+    "Zhang, Yingfeng"
+   ],
+   "publisher": "Elsevier BV"
+  },
+  "du1990tardiness": {
+   "doi": "10.1287/moor.15.3.483",
+   "type": "journal-article",
+   "title": "Minimizing Total Tardiness on One Machine is NP-Hard",
+   "venue": "Mathematics of Operations Research",
+   "year": 1990,
+   "volume": "15",
+   "issue": "3",
+   "page": "483-495",
+   "article": null,
+   "authors": [
+    "Du, Jianzhong",
+    "Leung, Joseph Y.-T."
+   ],
+   "publisher": "Institute for Operations Research and the Management Sciences (INFORMS)"
+  }
  }
 }
