@@ -570,6 +570,59 @@ assert len(sel["worse"]) == len(worse) and worse_sel_better * 3 >= 2 * len(worse
 macro("MechStillTied", still_tied)
 macro("MechWorseSelBetter", worse_sel_better)
 macro("MechWorseSelBest", num(-min(sel["worse"]), 2))
+
+# What the released selection means say about the twin comparison of the confirmation cases. A pair enters when its
+# twin difference in confirmation is not zero and the twin was archived, so that both selection means exist.
+tied_off = [x for x in sel["tied"] if abs(x) > EPS]
+assert len(tied_off) == len(tied) - still_tied == 1 and tied_off[0] > EPS, \
+    "A76: one tied conditional child differs from its twin on the selection panel, and its mean is the higher one"
+macro("MechTiedSelOff", num(tied_off[0], 2))
+signed_pairs = [r for r in eligible_h if r["selection_h_minus_u"] != "" and abs(float(r["confirmation_h_minus_u"])) > EPS]
+sign_kept = sum(float(r["confirmation_h_minus_u"]) * float(r["selection_h_minus_u"]) > 0 for r in signed_pairs)
+won_archived = [r for r in signed_pairs if r["group"] == "better"]
+assert len(signed_pairs) == len(worse) + len(won_archived) and len(won_archived) == 1 \
+    and float(won_archived[0]["selection_h_minus_u"]) > EPS and sign_kept * 2 < len(signed_pairs), \
+    "A76: fewer than half of the pairs with a nonzero twin difference in confirmation keep its sign on the selection panel, " \
+    "and the one child that beat its twin in confirmation and whose twin was archived has the higher selection mean"
+macro("MechSignPairs", len(signed_pairs))
+macro("MechSignKept", sign_kept)
+reversed_h = [r for r in eligible_h if r["group"] == "worse" and float(r["selection_h_minus_u"]) < -EPS]
+assert len(reversed_h) == worse_sel_better
+rev_runs = defaultdict(int)
+for r in reversed_h:
+    rev_runs[SEED_NAMES[int(r["design_seed"])]] += 1
+rev_top = max(rev_runs, key=rev_runs.get)
+assert len(rev_runs) == 2 and rev_runs[rev_top] == len(reversed_h) - 1, \
+    "A77: all but one of the conditional children that reverse the twin comparison on the selection panel come from one run"
+macro("MechRevTopRun", rev_top)
+macro("MechRevTopCount", rev_runs[rev_top])
+macro("MechRevOtherRun", next(k for k in rev_runs if k != rev_top))
+macro("MechRevNoneRun", "/".join(sorted(set(SEED_NAMES.values()) - set(rev_runs))))
+
+
+def to_incumbent(r: dict, who: str) -> float:
+    """Selection mean of a child minus that of the incumbent it was compared with."""
+    return float(r[f"selection_{who}"]) - float(r["selection_incumbent"])
+
+
+rev_harm = [r for r in reversed_h if to_incumbent(r, "u") > EPS]       # the unconditional twin is worse than the incumbent
+rev_gain = [r for r in reversed_h if r not in rev_harm]
+assert len(rev_harm) > len(rev_gain) > 0 and all(abs(to_incumbent(r, "h")) < 0.25 for r in rev_harm) \
+    and all(to_incumbent(r, "u") > 0.4 for r in rev_harm), \
+    "A78: in most reversals the unconditional twin has a selection mean more than 0.4 min above that of the incumbent, " \
+    "while the conditional child stays within 0.25 min of the incumbent"
+assert all(to_incumbent(r, "h") < to_incumbent(r, "u") < -EPS for r in rev_gain), \
+    "A78: in the other reversals both children have a lower selection mean than the incumbent"
+macro("MechRevHarm", len(rev_harm))
+macro("MechRevHarmUMin", num(min(to_incumbent(r, "u") for r in rev_harm), 2))
+macro("MechRevHarmUMax", num(max(to_incumbent(r, "u") for r in rev_harm), 2))
+macro("MechRevHarmHMin", signed(min(to_incumbent(r, "h") for r in rev_harm), 2))
+macro("MechRevHarmHMax", signed(max(to_incumbent(r, "h") for r in rev_harm), 2))
+macro("MechRevGain", len(rev_gain))
+macro("MechRevGainMin", num(min(-float(r["selection_h_minus_u"]) for r in rev_gain), 2))
+macro("MechRevGainMax", num(max(-float(r["selection_h_minus_u"]) for r in rev_gain), 2))
+assert any(r["h"] == deployment["solver"] for r in reversed_h), \
+    "A79: the deployed program is one of the conditional children that lost to its twin in confirmation and has the lower selection mean"
 for m, key in ((PCET, "PCET"),):
     a = arms[m]
     macro(f"MechBeatInc{key}", a["h_beat_incumbent"])
@@ -655,6 +708,115 @@ for k, label in (("heavy", "Heavy"), ("moderate", "Moderate"), ("light", "Light"
 assert regimes["heavy"]["projection"]["starts"] >= regimes["moderate"]["projection"]["starts"] > regimes["light"]["projection"]["starts"] \
     and regimes["heavy"]["width"] > regimes["moderate"]["width"] == regimes["light"]["width"], \
     "A26: the deployed program tries more starts and wider relocation neighborhoods as g rises"
+
+# ================================================================ replay of conditional children and their twins
+# paper_assets/scripts/twin_replay.py simulated the conditional children of PCE that beat the incumbent but lost to
+# their unconditional twin on the confirmation cases, and these twins, once more: on the confirmation cases of their
+# round, on the selection panel and on the diagnostic panel. The analysis was designed after the selection means of
+# these programs were known, so it is exploratory. TWIN_PARTIAL=1 skips the completeness checks while the replay is
+# still running; no table or macro of such a run may be committed.
+TWIN_PARTIAL = os.environ.get("TWIN_PARTIAL") == "1"
+twin_rows = read_csv(DERIVED / "twin-replay.csv")
+twin = {(r["pair"], r["panel"], r["scope"]): r for r in read_csv(DERIVED / "twin-summary.csv")}
+three = {(r["pair"], r["panel"], r["scope"], r["role"]): r for r in read_csv(DERIVED / "twin-threeway.csv")}
+regime = {(r["panel"], r["scope"]): r for r in read_csv(DERIVED / "twin-regimes.csv")}
+worse_h = sorted((r for r in eligible_h if r["group"] == "worse"), key=lambda r: (int(r["design_seed"]), int(r["generation"])))
+assert len(worse_h) == len(worse)
+pair_of = {r["h"]: f"{SEED_NAMES[int(r['design_seed'])]}/{r['generation']}" for r in worse_h}
+n_diag = 36
+twin_cases = PHASES["a"] + PHASES["b"] + paper["selection_cases"] + n_diag
+if not TWIN_PARTIAL:
+    assert len(twin_rows) == 2 * len(worse_h) * twin_cases and len({(r["program"], r["case"]) for r in twin_rows}) == len(twin_rows), \
+        "A80: every program of the replay has one row for each of its confirmation, selection and diagnostic cases"
+    assert all(r["reproduced"] == "1" for r in twin_rows if r["panel"] != "diagnostic"), \
+        "A80: the replay reproduces every recorded confirmation score and every released selection mean"
+    for r in worse_h:
+        t, c = twin[pair_of[r["h"]], "selection", "all"], twin[pair_of[r["h"]], "confirmation", "all"]
+        assert abs(float(t["mean_h"]) - float(r["selection_h"])) <= EPS and abs(float(t["mean_u"]) - float(r["selection_u"])) <= EPS \
+            and abs(float(c["h_minus_u"]) - float(r["confirmation_h_minus_u"])) <= 1e-6 \
+            and int(t["cases"]) == paper["selection_cases"] and int(c["cases"]) == PHASES["a"] + PHASES["b"], \
+            "A80: the replayed means of a pair equal the released selection means and the recorded confirmation difference"
+macro("TwinPrograms", 2 * len(worse_h))
+macro("TwinEpisodes", thousands(len(twin_rows)))
+
+
+def twin_stat(r: dict, panel: str, field: str, scope: str = "all") -> float:
+    return float(twin[pair_of[r["h"]], panel, scope][field])
+
+
+def side(r: dict, panel: str) -> int:
+    """-1 if the 95% interval of the twin difference lies below zero, 1 if it lies above zero, 0 if it holds zero."""
+    lo, hi = twin_stat(r, panel, "ci95_low"), twin_stat(r, panel, "ci95_high")
+    return -1 if hi < 0 else (1 if lo > 0 else 0)
+
+
+sel_side = {r["h"]: side(r, "selection") for r in worse_h}
+macro("TwinSelBelow", sum(v < 0 for v in sel_side.values()))
+macro("TwinSelCover", sum(v == 0 for v in sel_side.values()))
+macro("TwinSelAbove", sum(v > 0 for v in sel_side.values()))
+holm = {r["h"]: twin_stat(r, "selection", "holm_p") for r in worse_h}
+macro("TwinHolmSig", sum(v < 0.05 for v in holm.values()))
+macro("TwinHolmMin", pval(min(holm.values())))
+diag_lower = [r for r in worse_h if twin_stat(r, "diagnostic", "h_minus_u") < -EPS]
+macro("TwinDiagLower", len(diag_lower))
+macro("TwinDiagBelow", sum(side(r, "diagnostic") < 0 for r in worse_h))
+macro("TwinDiagAbove", sum(side(r, "diagnostic") > 0 for r in worse_h))
+macro("TwinRevDiagLower", sum(r in diag_lower for r in reversed_h))
+PAIR_WORD = {"A/2": "ATwo", "A/11": "AEleven", "A/14": "AFourteen", "A/18": "AEighteen", "A/22": "ATwentyTwo",
+             "A/29": "ATwentyNine", "B/10": "BTen", "B/11": "BEleven", "C/26": "CTwentySix"}
+assert set(PAIR_WORD) == set(pair_of.values())
+twin_table = []
+for r in worse_h:
+    name = pair_of[r["h"]]
+    t, d, c = twin[name, "selection", "all"], twin[name, "diagnostic", "all"], twin[name, "confirmation", "all"]
+    word = PAIR_WORD[name]
+    macro(f"TwinSel{word}", signed(float(t["h_minus_u"]), 2))
+    macro(f"TwinSelCI{word}", ci(float(t["ci95_low"]), float(t["ci95_high"]), 2))
+    macro(f"TwinDiag{word}", signed(float(d["h_minus_u"]), 2))
+    macro(f"TwinOnConf{word}", num(float(c["on_pct"]), 0))
+    macro(f"TwinOnSel{word}", num(float(t["on_pct"]), 0))
+    cond = " ".join(rf"\mathit{{{w.replace('_', r'\_')}}}" if w.isidentifier() else w for w in r["condition"].split())
+    outcome = {"h": "child", "u": "twin", "other": "another child", "unchanged": "none"}[r["promotion_outcome"]]
+    mark = r"$^\dagger$" if r["h"] == deployment["solver"] else ""
+    twin_table.append([name + mark, f"${cond}$", signed(float(c["h_minus_u"]), 2),
+                       signed(float(t["h_minus_u"]), 2), ci(float(t["ci95_low"]), float(t["ci95_high"]), 2),
+                       pval(float(t["holm_p"])), f"{t['wins']}/{t['ties']}/{t['losses']}",
+                       signed(float(d["h_minus_u"]), 2), ci(float(d["ci95_low"]), float(d["ci95_high"]), 2),
+                       num(float(c["on_pct"]), 0), num(float(t["on_pct"]), 0), outcome])
+write_table("supp-twins", "@{}llr" + "rcrc" + "rc" + "rr" + "l@{}",
+            ["Pair", "New condition", r"$\Delta$", r"$\Delta$", r"95\% CI", r"$p_{\mathrm{Holm}}$", "W/T/L",
+             r"$\Delta$", r"95\% CI", "Conf.", "Sel.", "Promoted"], twin_table,
+            head=[r"& & Conf. & \multicolumn{4}{c}{Selection panel} & \multicolumn{2}{c}{Diagnostic panel} & "
+                  r"\multicolumn{2}{c}{On (\%)} & \\",
+                  r"\cmidrule(lr){3-3}\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}"])
+
+# share of the decisions at which the new condition is on, and whether it switches within a case
+conf_switching = sum(int(twin[pair_of[r["h"]], "confirmation", "all"]["cases_switching"]) for r in worse_h)
+macro("TwinConfCases", len(worse_h) * (PHASES["a"] + PHASES["b"]))
+macro("TwinConfSwitching", conf_switching)
+sel_switching = sum(int(twin[pair_of[r["h"]], "selection", "all"]["cases_switching"]) for r in worse_h)
+macro("TwinSelCases", thousands(sum(int(twin[pair_of[r["h"]], "selection", "all"]["cases"]) for r in worse_h)))
+macro("TwinSelSwitching", thousands(sel_switching))
+shift = [abs(twin_stat(r, "selection", "on_pct") - twin_stat(r, "confirmation", "on_pct")) for r in worse_h]
+macro("TwinOnShiftMax", num(max(shift), 0))
+macro("TwinOnShiftOverTen", sum(x > 10 for x in shift))
+
+# the deployed program by regime: shares of its decisions on the confirmation cases of its round and on the panels
+dep_pair = pair_of[deployment["solver"]]
+for panel, key in (("confirmation", "Conf"), ("selection", "Sel"), ("diagnostic", "Diag")):
+    g = regime[panel, "all"]
+    for name in ("heavy", "moderate", "light"):
+        macro(f"Regime{name.capitalize()}{key}", num(float(g[f"{name}_pct"]), 0))
+for scope, key in (("size=S", "S"), ("size=M", "M"), ("size=L", "L"), ("load=0.65", "Low"), ("load=0.95", "High")):
+    if ("selection", scope) in regime:
+        macro(f"RegimeHeavySel{key}", num(float(regime["selection", scope]["heavy_pct"]), 0))
+        macro(f"RegimeLightSel{key}", num(float(regime["selection", scope]["light_pct"]), 0))
+macro("RegimeDecisions", thousands(sum(int(regime[panel, "all"]["decisions"]) for panel in ("confirmation", "selection", "diagnostic"))))
+macro("RegimeIdleDecisions", sum(int(regime[panel, "all"]["idle_decisions"]) for panel in ("confirmation", "selection", "diagnostic")))
+assert all(int(g["unreachable_decisions"]) == 0 for g in regime.values()), \
+    "A81: no decision of the replayed deployed program ends in a leaf that the implications between its conditions exclude"
+assert float(regime["selection", "all"]["heavy_pct"]) > float(regime["confirmation", "all"]["heavy_pct"]), \
+    "A81: the deployed program decides in heavy congestion more often on the selection cases than on the short confirmation cases of its round"
 
 # ================================================================ search curves
 cv = defaultdict(list)

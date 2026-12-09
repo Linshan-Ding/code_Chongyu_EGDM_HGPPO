@@ -3,6 +3,8 @@
 % Leaves (code = branch taken at c1 c2 c3): 111 w4 s8 b.25; 011 w3 s8 b.5; 001 w3 s2 b.5; 000, 110, 100, 010 w2 s0 b.1;
 % 101 w3 s2 b.5. Unreachable: 110, 010 (c2 > 0 implies c3 > 0), 10x (c1 > 0 implies c2 > 0).
 % Leaf 000 needs g + route_spread <= 0, i.e. route_spread = 1, queue = 0, transit = 0 and late = 1.
+% The percentages under the reachable leaves are read from program-data.tex (data_program.py): the share of the
+% decisions of the offline replay on the selection cases that end in each leaf.
 \documentclass[border=1pt]{standalone}
 \input{scifig-preamble}
 \usepackage{fontawesome5}
@@ -22,29 +24,32 @@
   band/.style={draw=none},
   axisline/.style={line width=0.5pt},
   stepline/.style={line width=1.1pt, black}}
+\input{program-data}
 \begin{document}
 \hyphenpenalty=10000 \exhyphenpenalty=10000
 \begin{tikzpicture}
   % ================================ (a) switch tree ================================
   \node[ptitle] at (0,0) {(a) Deployed program};
-  \node[sw] (r) at (40mm,-8mm) {$c_1$};
-  \node[sw] (a) at (20mm,-17mm) {$c_2$};
-  \node[sw] (b) at (60mm,-17mm) {$c_2$};
-  \node[sw] (a1) at (10mm,-26mm) {$c_3$};
-  \node[sw, dead] (a0) at (30mm,-26mm) {$c_3$};
-  \node[sw] (b1) at (50mm,-26mm) {$c_3$};
-  \node[sw] (b0) at (70mm,-26mm) {$c_3$};
-  \node[leaf, fill=rH] (l111) at (5mm,-35mm) {H};
-  \node[leaf, dead] (l110) at (15mm,-35mm) {--};
-  \node[leaf, dead] (l101) at (25mm,-35mm) {--};
-  \node[leaf, dead] (l100) at (35mm,-35mm) {--};
-  \node[leaf, fill=rM] (l011) at (45mm,-35mm) {M};
-  \node[leaf, dead] (l010) at (55mm,-35mm) {--};
-  \node[leaf, fill=rL] (l001) at (65mm,-35mm) {L};
-  \node[leaf, fill=rF] (l000) at (75mm,-35mm) {F};
+  \node[sw] (r) at (40mm,-6.5mm) {$c_1$};
+  \node[sw] (a) at (20mm,-15.5mm) {$c_2$};
+  \node[sw] (b) at (60mm,-15.5mm) {$c_2$};
+  \node[sw] (a1) at (10mm,-24.5mm) {$c_3$};
+  \node[sw, dead] (a0) at (30mm,-24.5mm) {$c_3$};
+  \node[sw] (b1) at (50mm,-24.5mm) {$c_3$};
+  \node[sw] (b0) at (70mm,-24.5mm) {$c_3$};
+  \node[leaf, fill=rH] (l111) at (5mm,-33.5mm) {H};
+  \node[leaf, dead] (l110) at (15mm,-33.5mm) {--};
+  \node[leaf, dead] (l101) at (25mm,-33.5mm) {--};
+  \node[leaf, dead] (l100) at (35mm,-33.5mm) {--};
+  \node[leaf, fill=rM] (l011) at (45mm,-33.5mm) {M};
+  \node[leaf, dead] (l010) at (55mm,-33.5mm) {--};
+  \node[leaf, fill=rL] (l001) at (65mm,-33.5mm) {L};
+  \node[leaf, fill=rF] (l000) at (75mm,-33.5mm) {F};
   \foreach \p/\c in {r/a, r/b, a/a1, b/b1, b/b0, a1/l111, b1/l011, b0/l001, b0/l000} \draw[edge] (\p) -- (\c);
+  \foreach \l/\v in {l111/\shareH, l011/\shareM, l001/\shareL, l000/\shareF}
+    \node[font=\scriptsize, anchor=north, inner sep=0.9pt] at (\l.south) {\v\%};
   \foreach \p/\c in {a/a0, a0/l101, a0/l100, a1/l110, b1/l010} \draw[deadedge] (\p) -- (\c);
-  \node[font=\scriptsize, anchor=north west, align=left, inner sep=0pt] at (0,-40mm)
+  \node[font=\scriptsize, anchor=north west, align=left, inner sep=0pt] at (0,-40.6mm)
     {$c_1=g-\mathit{urgent}$,\enspace $c_2=g$,\enspace $c_3=g+\mathit{spread}$,\enspace
      $g=\mathit{queue}+\mathit{transit}-\mathit{late}$\\[2.6pt]
      Left child if $c>0$. Dashed: unreachable, as $c_1>0\Rightarrow c_2>0\Rightarrow c_3>0$};

@@ -74,7 +74,11 @@ def setup():
 
 def episode(task):
     """One episode of one program on one case; returns the statistics of its schedule."""
-    name, desc, spec = task
+    return run(*task)
+
+
+def run(name, desc, spec, probe=None):
+    """Simulate one program on one case. `probe(policy, events)` may add columns read from the policy after the episode."""
     import torch
 
     from agent.formal.protocol import avg_tardiness
@@ -125,6 +129,7 @@ def episode(task):
             raise ValueError("An operation has no execution mode")
         minutes = {m: sum(o.completion_time - o.start_time for o in v) for m, v in modes.items()}
         release = {o.order_id: o.release_time for o in state.orders}
+        extra = probe(policy, events) if probe is not None else {}
         return dict(
             method=name, case=spec["instance_id"], run=desc["seed"], setting=spec["cell"], size=spec["size"],
             scenario=spec["parameters"]["scenario"], load=spec["parameters"]["load_ratio"],
@@ -136,7 +141,7 @@ def episode(task):
             minutes_H=repr(minutes["H"]), minutes_R=repr(minutes["R"]), minutes_HR=repr(minutes["HR"]),
             tardy_orders=sum(1 for o in orders if o[3] > 1e-9),
             flow_time=repr(sum(o[2] - release[o[0]] for o in orders) / len(orders)),
-            max_tardiness=repr(max(o[3] for o in orders)))
+            max_tardiness=repr(max(o[3] for o in orders)), **extra)
 
 
 def load() -> list[dict]:

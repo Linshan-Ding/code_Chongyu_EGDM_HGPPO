@@ -1,5 +1,5 @@
 """figures/build_all.py — 跑全部 plot_*.py, 编译全部 fig-*.tex, 逐个跑碰撞与闭口机检, 转 PNG 目检稿, 成品送进论文仓库。"""
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -15,12 +15,19 @@ def run(cmd, what):
 def stale(src, dst):                                  # 产物缺失或旧于源文件才重做
     return not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime
 
+def tex_stale(tex):                                   # TikZ 图:源文件或它 \input 的本目录文件(生成的数据)比 PDF 新就重编
+    pdf = tex.with_suffix(".pdf")
+    deps = [HERE / f"{name}.tex" for name in re.findall(r"\\input\{([\w-]+)\}", tex.read_text(encoding="utf-8"))]
+    return any(stale(d, pdf) for d in [tex, *(d for d in deps if d.exists())])
+
 for py in sorted(HERE.glob("plot_*.py")):             # 路线 A
     pdf = HERE / f"fig-{py.stem[5:]}.pdf"
     if stale(py, pdf):
         run([sys.executable, py.name], py.name)
+for py in sorted(HERE.glob("data_*.py")):             # TikZ 图用到的生成数据:每次都跑,内容不变则不改文件
+    run([sys.executable, py.name], py.name)
 for tex in sorted(HERE.glob("fig-*.tex")):            # 路线 B
-    if stale(tex, tex.with_suffix(".pdf")):
+    if tex_stale(tex):
         run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", tex.name], tex.name)
 for pdf in sorted(HERE.glob("fig-*.pdf")):            # 碰撞与闭口机检:每次都查(不到 1 秒/张),有 FAIL 即停
     run([sys.executable, "figcheck.py"] + (["--allow-open"] if pdf.name in OPEN_FRAME_OK else []) + [pdf.name],

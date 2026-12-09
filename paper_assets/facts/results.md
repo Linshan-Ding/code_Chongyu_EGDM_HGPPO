@@ -45,6 +45,10 @@ its tag, so a changed result stops the build.
 - [A22] The deployed program entered the population as an eligible conditional child, lost its promotion and won the selection panel against its twin.
 - [A23] Each of the three switch conditions of the deployed program entered through a conditional child that did not beat its twin.
 - [A37] The first two switch conditions of the deployed program reached the incumbent through promotion ties with their twins, and the child that added the third lost its promotion.
+- [A76] One tied conditional child differs from its twin on the selection panel, and its mean is the higher one. Of the pairs with a nonzero twin difference in confirmation and an archived twin, fewer than half keep the sign of this difference on the selection panel, and the one child that beat its twin in confirmation and whose twin was archived has the higher selection mean.
+- [A77] All but one of the conditional children that reverse the twin comparison on the selection panel come from one design run, one comes from a second run and none from the third.
+- [A78] In most reversals the unconditional twin has a selection mean more than 0.4 min above that of the incumbent of its round, while the conditional child stays within 0.25 min of the incumbent. In the other reversals both children have a lower selection mean than the incumbent.
+- [A79] The deployed program is one of the conditional children that lost to its twin in confirmation and has the lower selection mean.
 
 ## First study
 
