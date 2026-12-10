@@ -18,7 +18,6 @@ The module also holds the paired statistics of the sequential comparison.
 """
 
 from collections import OrderedDict
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +25,7 @@ import numpy as np
 from rhca.dsl.canonical import canonical
 from rhca.dsl.equivalence import agree
 from rhca.episode import episode_log, run_episode
-from rhca.util import json_digest
+from rhca.util import json_digest, process_pool
 
 
 class OutOfBudget(Exception):
@@ -53,6 +52,7 @@ class Evaluator:
         self.limit = int(limit)
         self.workers = max(1, int(workers))
         self.spent = 0
+        self.saved = 0  # orders of the episodes obtained by exact equivalence
         self.episodes = {"simulated": 0, "derived": 0}
         self._rows = {}
         self._programs = {}
@@ -143,7 +143,7 @@ class Evaluator:
         payload = [(self.root, spec, self._programs[pid]) for pid, spec in jobs]
         if self.workers > 1 and len(payload) > 1:
             if self._pool is None:
-                self._pool = ProcessPoolExecutor(self.workers)
+                self._pool = process_pool(self.workers)
             rows = list(self._pool.map(_episode, payload, chunksize=1))
         else:
             rows = [_episode(job) for job in payload]
@@ -151,6 +151,8 @@ class Evaluator:
             self._rows[pid, spec["instance_id"]] = {**row, "source": "simulated"}
         self._rows.update(derived)
         self.spent += cost
+        size = {spec["instance_id"]: orders_of(spec) for _, cases, _ in requests for spec in cases}
+        self.saved += sum(size[case] for _, case in derived)
         self.episodes["simulated"] += len(jobs)
         self.episodes["derived"] += len(derived)
 
@@ -184,7 +186,8 @@ class Evaluator:
         return len({pid for pid, _ in self._rows})
 
     def ledger(self):
-        return {"simulated_orders": self.spent, "limit": self.limit, **self.episodes}
+        return {"simulated_orders": self.spent, "limit": self.limit, **self.episodes,
+                "derived_orders": self.saved}
 
 
 def sign_flip_p(differences, seed=0, *, samples=19999, exact=18):

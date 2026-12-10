@@ -14,7 +14,6 @@ No scheduling program and no language model takes part. The result is
 configs/calibration.json and the report docs/calibration.md.
 """
 
-from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 from pathlib import Path
 from time import perf_counter
@@ -25,8 +24,8 @@ from rhca.config import CONFIGS, ROOT
 from rhca.dsl.features import DYNAMIC, first_observation, observation
 from rhca.dsl.shop import ShopModel
 from rhca.episode import OBJECTIVE, instance, simulate
-from rhca.study.benchmark import case_spec, design, structures
-from rhca.util import file_hash, json_digest, read_json, write_json
+from rhca.study.benchmark import case_spec, design, design_digest, structures
+from rhca.util import json_digest, process_pool, read_json, write_json
 
 
 def _stats(job):
@@ -88,7 +87,7 @@ def run(root, jobs, workers):
     jobs = [(str(root), spec, desc, bool(flag)) for spec, desc, flag in jobs]
     if workers <= 1:
         return [_stats(job) for job in jobs]
-    with ProcessPoolExecutor(workers) as pool:
+    with process_pool(workers) as pool:
         return list(pool.map(_stats, jobs, chunksize=1))
 
 
@@ -285,7 +284,7 @@ def calibrate(root, workers=1):
     meets_targets = stable and not chosen["violations"]
     lengths = short_cases(root, workers, chosen)
     record = dict(
-        benchmark_sha256=file_hash(CONFIGS / "benchmark.yaml"),
+        design_sha256=design_digest(),
         objective=OBJECTIVE,
         meets_targets=meets_targets,
         stable=stable,

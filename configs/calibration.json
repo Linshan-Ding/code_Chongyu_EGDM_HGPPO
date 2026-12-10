@@ -1,5 +1,5 @@
 {
-  "benchmark_sha256": "65995161fe2910812f4efe734e0cc705982000042894c6838f709b02e33eedf8",
+  "design_sha256": "6c96ee3c733be22b7e07be7b18561ed0e05243084d50d4b5b8ca7fb663d9385e",
   "objective": "case-mean-unweighted-tardiness-minutes-2",
   "meets_targets": true,
   "stable": true,

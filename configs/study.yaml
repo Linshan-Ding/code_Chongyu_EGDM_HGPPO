@@ -29,10 +29,59 @@ budget:
   output_tokens: 1600000      # charged completion tokens, reasoning included
   simulated_orders: 400000    # orders of all episodes a run needs (machine independent)
 
-# Number of design runs per method, by stage and role of the method.
-runs:
-  pilot: {primary: 3, ablation: 3, baseline: 3, supplementary: 0}
-  confirmatory: {primary: 10, ablation: 10, baseline: 10, supplementary: 5}
+# ---------------------------------------------------------------------------
+# Stages. A stage keeps all of its files under runs/<stage>/. `runs` is the
+# number of design runs per method, by role of the method. Every stage designs
+# on the development and validation panels; `test_panels` are evaluated after
+# the design runs, and the first of them carries the main result.
+stages:
+  pilot:                       # development stage: decisions about the method
+    test_panels: [pilot]
+    runs: {primary: 3, ablation: 3, baseline: 3, supplementary: 0}
+  confirmatory:                # needs the protocol lock; its cases derive from the lock hash
+    test_panels: [confirmatory, generalisation, tiny]
+    runs: {primary: 10, ablation: 10, baseline: 10, supplementary: 5}
+  smoke:                       # offline check of the whole pipeline with a stub model
+    offline: true
+    sizes: [S]                 # only the small cases of every panel
+    test_panels: [pilot, tiny]
+    runs: {primary: 2, ablation: 2, baseline: 2, supplementary: 0}
+    budget: {calls: 10, output_tokens: 200000, simulated_orders: 12000}
+
+# ---------------------------------------------------------------------------
+# Rule baselines. Every rule is tuned on the tuning panel over its grid
+# (`python -m rhca.cli tune`, result in configs/tuned_rules.json); the setting
+# with the lowest mean tardiness is used in all later stages. `seeds` is the
+# number of repetitions of a randomised rule in the evaluation.
+rules:
+  Fixed-ATC:
+    grid: {atc_k: [0.5, 1.0, 2.0, 4.0, 8.0]}
+  Periodic-ATC:
+    grid: {atc_k: [0.5, 1.0, 2.0, 4.0, 8.0], period_minutes: [5.0, 10.0, 20.0, 40.0]}
+  Urgent-ATC:
+    grid: {atc_k: [0.5, 1.0, 2.0, 4.0, 8.0]}
+  RH-ALNS:
+    grid: {atc_k: [2.0, 4.0], alns_iterations: [20, 40, 80], alns_moves: [2, 4]}
+    seeds: 3
+
+# ---------------------------------------------------------------------------
+# Analysis. The outcome of a design run is the mean tardiness (minutes) of its
+# final program on the first test panel of the stage, every case counting once.
+analysis:
+  primary: pce
+  # Primary family: the main method against each of these, two-sided
+  # Mann-Whitney tests on run-level outcomes, Holm-adjusted.
+  family: [pce-u-only, pce-fixed, pce-random-cases, pce-score-only, eoh, reevo, evodr, gphh]
+  alpha: 0.05
+  bootstrap_samples: 10000
+  seed: 20261210
+  # Rule for the size of the confirmatory panel, applied to the pilot results
+  # (rhca/study/statistics.py, panel_size).
+  panel_size: {runs: 10, power: 0.80, relative_difference: 0.02, cases_per_configuration: [2, 3, 4]}
+  # Request limits after the pilot: factor times the 95th percentile of the
+  # completion tokens of a role; at most this share of answers may be truncated.
+  token_limit_factor: 1.5
+  truncated_share_limit: 0.02
 
 # ---------------------------------------------------------------------------
 # Methods. `base` inherits the entry of another method; `settings` are merged

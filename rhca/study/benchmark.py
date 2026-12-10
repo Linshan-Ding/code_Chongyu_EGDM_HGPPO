@@ -4,15 +4,31 @@ from functools import lru_cache
 from itertools import product
 
 from rhca.config import CONFIGS, raw
-from rhca.util import read_json, seed_for
+from rhca.util import json_digest, read_json, seed_for
 
 NAMESPACE = "rhca-v2"
 PANELS = ("development", "validation", "tuning", "pilot", "generalisation")
+REGISTERED = (*PANELS, "tiny")  # panels that exist before the protocol lock
+
+
+CALIBRATED_PARTS = ("sizes", "scenarios", "relocation", "skills", "load_definition", "due_basis",
+                    "calibration")
 
 
 def design():
     """The hand-written benchmark design (configs/benchmark.yaml)."""
     return raw("benchmark.yaml")
+
+
+def design_digest():
+    """Hash of the parts of the design that the calibration depends on."""
+    d = design()
+    return json_digest({key: d[key] for key in CALIBRATED_PARTS})
+
+
+def calibration_is_current():
+    """Whether configs/calibration.json was produced from the present design."""
+    return read_json(CONFIGS / "calibration.json").get("design_sha256") == design_digest()
 
 
 @lru_cache(maxsize=1)
@@ -38,16 +54,18 @@ def configurations(loads=None, scenarios=None):
 
 
 def case_spec(panel, size, scenario, load, relocation, index, *, due_factor, orders=None,
-              namespace=NAMESPACE, tag=""):
+              namespace=NAMESPACE, tag="", shape=None):
     """A case specification. The seed depends only on the namespace and the case name.
 
     The confirmatory panel passes the protocol-lock hash as namespace, so its
     cases cannot be generated before the lock exists. ``tag`` extends the name
     without changing the seed (the calibration uses it to compare due-date
-    factors on the same arrivals).
+    factors on the same arrivals). ``shape`` replaces the registered size
+    (tiny cases); the generator profile is then that of size S.
     """
     d = design()
-    shape = d["sizes"][size]
+    profile = size if shape is None else "S"
+    shape = d["sizes"][size] if shape is None else shape
     name = (
         f"{panel}-{size}-{scenario}-{round(100 * load):03d}-{round(100 * relocation):03d}-{index:02d}"
     )
@@ -55,7 +73,7 @@ def case_spec(panel, size, scenario, load, relocation, index, *, due_factor, ord
         instance_id=name + tag,
         seed=seed_for(f"{namespace}/{name}"),
         parameters=dict(
-            scale=size,
+            scale=profile,
             scenario=scenario,
             load_ratio=float(load),
             relocation_multiplier=float(relocation),
@@ -80,7 +98,7 @@ def case_spec(panel, size, scenario, load, relocation, index, *, due_factor, ord
 def panel(name, *, lock_hash=None):
     """The cases of a panel, in a fixed order."""
     d, chosen = design(), calibrated()
-    settings = d["panels"][name]
+    settings = d["panels"].get(name, {})
     due = chosen["due_factor"]
     if name == "generalisation":
         shift = settings["tight_due_factor_shift"]
@@ -91,6 +109,15 @@ def panel(name, *, lock_hash=None):
         ]
         tighter = [case_spec("tight", *config, 0, due_factor=tight) for config in configurations()]
         return unseen + tighter
+    if name == "tiny":
+        tiny = d["tiny"]
+        return [
+            case_spec("tiny", size, tiny["scenario"], load, relocation, index, due_factor=due, shape=shape)
+            for size, shape in tiny["shapes"].items()
+            for load in chosen["loads"]
+            for relocation in d["relocation"]
+            for index in range(tiny["cases"])
+        ]
     if name == "confirmatory":
         if not lock_hash:
             raise ValueError("the confirmatory panel exists only after the protocol lock")

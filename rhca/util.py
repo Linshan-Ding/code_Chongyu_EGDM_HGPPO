@@ -1,11 +1,13 @@
-"""Content identities, atomic records and write-once files."""
+"""Content identities, atomic records, write-once files and worker pools."""
 
 import gzip
 import hashlib
 import json
+import multiprocessing
 import os
 import time
 import uuid
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from filelock import FileLock
@@ -85,3 +87,14 @@ def immutable(path, value):
 def seed_for(label):
     """A 32-bit seed that depends only on the label text."""
     return int.from_bytes(hashlib.sha256(label.encode()).digest()[:4], "big")
+
+
+def process_pool(workers):
+    """A pool of freshly started interpreters.
+
+    Workers are started with "spawn" on every platform: a forked child of a
+    process that also runs threads (the concurrent model calls) can inherit a
+    held lock, and Windows has no fork. The functions sent to the pool must
+    therefore be importable and must not rely on state set after import.
+    """
+    return ProcessPoolExecutor(max(1, int(workers)), mp_context=multiprocessing.get_context("spawn"))

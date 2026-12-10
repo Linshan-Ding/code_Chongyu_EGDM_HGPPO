@@ -71,6 +71,20 @@ def test_ledger_charges_every_needed_episode_once(tmp_path):
     assert ev.programs_evaluated() == 1
 
 
+def test_worker_processes_return_the_same_rows(tmp_path):
+    cases = tiny_cases("validation", 8)[:4]
+    alone = Evaluator(tmp_path / "one", 1000)
+    alone.run([(alone.key(SEED), cases, ())])
+    pooled = Evaluator(tmp_path / "pool", 1000, workers=2)
+    try:
+        pooled.run([(pooled.key(SEED), cases, ())])
+    finally:
+        pooled.close()
+    seed = alone.key(SEED)
+    assert pooled.values(seed, cases) == alone.values(seed, cases)
+    assert pooled.ledger() == alone.ledger()
+
+
 def test_out_of_budget_has_no_side_effects(tmp_path):
     cases = tiny_cases("validation", 8)[:3]
     ev = Evaluator(tmp_path, 20)
@@ -80,7 +94,9 @@ def test_out_of_budget_has_no_side_effects(tmp_path):
     assert ev.spent == 0 and ev.known(seed, cases[0]) is None
     assert not ev.affordable([(seed, cases, ())]) and ev.affordable([(seed, cases[:2], ())])
     ev.run([(seed, cases[:2], ())])
-    assert ev.spent == 16 and ev.ledger() == {"simulated_orders": 16, "limit": 20, "simulated": 2, "derived": 0}
+    assert ev.spent == 16
+    assert ev.ledger() == {"simulated_orders": 16, "limit": 20, "simulated": 2, "derived": 0,
+                           "derived_orders": 0}
 
 
 def test_child_that_never_switches_is_derived_without_charge(tmp_path):
@@ -94,6 +110,7 @@ def test_child_that_never_switches_is_derived_without_charge(tmp_path):
     before = ev.spent
     ev.run([(h, cases, (seed, u))])
     assert ev.spent == before and ev.episodes["derived"] == 2
+    assert ev.ledger()["derived_orders"] == 16
     assert ev.values(h, cases) == ev.values(seed, cases)
     assert ev.log(h, cases[0]) == ev.log(seed, cases[0])
     # The unconditional child differs and is simulated.

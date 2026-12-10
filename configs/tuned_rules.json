@@ -1,0 +1,381 @@
+{
+  "panel_sha256": "f02f36832b9442222a87c72e09089bc3bca3d20d5dd6adf862e57bba1e5226e8",
+  "grid_sha256": "19304afbce728809da41b8f2186ed22411b63b2e68066e39795397ba1f01bbdb",
+  "cases": 36,
+  "reference": "Urgent-ATC",
+  "rules": {
+    "Fixed-ATC": {
+      "parameters": {
+        "atc_k": 4.0
+      },
+      "mean_tardiness": 66.144142585775,
+      "grid": [
+        {
+          "parameters": {
+            "atc_k": 0.5
+          },
+          "mean_tardiness": 69.93391998023716,
+          "tardy_share": 0.8023809523809524
+        },
+        {
+          "parameters": {
+            "atc_k": 1.0
+          },
+          "mean_tardiness": 67.20746048063444,
+          "tardy_share": 0.7171130952380953
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0
+          },
+          "mean_tardiness": 66.26672038440294,
+          "tardy_share": 0.692906746031746
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0
+          },
+          "mean_tardiness": 66.144142585775,
+          "tardy_share": 0.6751488095238095
+        },
+        {
+          "parameters": {
+            "atc_k": 8.0
+          },
+          "mean_tardiness": 66.22247758543475,
+          "tardy_share": 0.665203373015873
+        }
+      ]
+    },
+    "Periodic-ATC": {
+      "parameters": {
+        "atc_k": 2.0,
+        "period_minutes": 20.0
+      },
+      "mean_tardiness": 26.535460744389113,
+      "grid": [
+        {
+          "parameters": {
+            "atc_k": 0.5,
+            "period_minutes": 5.0
+          },
+          "mean_tardiness": 33.48387328377122,
+          "tardy_share": 0.7226190476190476
+        },
+        {
+          "parameters": {
+            "atc_k": 0.5,
+            "period_minutes": 10.0
+          },
+          "mean_tardiness": 32.877082856997646,
+          "tardy_share": 0.7466269841269841
+        },
+        {
+          "parameters": {
+            "atc_k": 0.5,
+            "period_minutes": 20.0
+          },
+          "mean_tardiness": 34.19735809718199,
+          "tardy_share": 0.7403025793650794
+        },
+        {
+          "parameters": {
+            "atc_k": 0.5,
+            "period_minutes": 40.0
+          },
+          "mean_tardiness": 33.80366805169562,
+          "tardy_share": 0.7276041666666667
+        },
+        {
+          "parameters": {
+            "atc_k": 1.0,
+            "period_minutes": 5.0
+          },
+          "mean_tardiness": 29.275206477498095,
+          "tardy_share": 0.6561507936507937
+        },
+        {
+          "parameters": {
+            "atc_k": 1.0,
+            "period_minutes": 10.0
+          },
+          "mean_tardiness": 30.5071246880209,
+          "tardy_share": 0.6647073412698412
+        },
+        {
+          "parameters": {
+            "atc_k": 1.0,
+            "period_minutes": 20.0
+          },
+          "mean_tardiness": 31.368979886181577,
+          "tardy_share": 0.6397569444444444
+        },
+        {
+          "parameters": {
+            "atc_k": 1.0,
+            "period_minutes": 40.0
+          },
+          "mean_tardiness": 28.86775336551488,
+          "tardy_share": 0.6485367063492063
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "period_minutes": 5.0
+          },
+          "mean_tardiness": 28.25042228629954,
+          "tardy_share": 0.6406001984126983
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "period_minutes": 10.0
+          },
+          "mean_tardiness": 27.753585817481493,
+          "tardy_share": 0.6362103174603174
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "period_minutes": 20.0
+          },
+          "mean_tardiness": 26.535460744389113,
+          "tardy_share": 0.6222470238095238
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "period_minutes": 40.0
+          },
+          "mean_tardiness": 30.47654790074894,
+          "tardy_share": 0.6387896825396825
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "period_minutes": 5.0
+          },
+          "mean_tardiness": 30.40097660185897,
+          "tardy_share": 0.6404761904761904
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "period_minutes": 10.0
+          },
+          "mean_tardiness": 27.817089013420702,
+          "tardy_share": 0.6263888888888889
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "period_minutes": 20.0
+          },
+          "mean_tardiness": 27.3212739220183,
+          "tardy_share": 0.6117063492063493
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "period_minutes": 40.0
+          },
+          "mean_tardiness": 30.474803062154802,
+          "tardy_share": 0.6218253968253968
+        },
+        {
+          "parameters": {
+            "atc_k": 8.0,
+            "period_minutes": 5.0
+          },
+          "mean_tardiness": 27.694460212601825,
+          "tardy_share": 0.6321428571428571
+        },
+        {
+          "parameters": {
+            "atc_k": 8.0,
+            "period_minutes": 10.0
+          },
+          "mean_tardiness": 30.564564817014645,
+          "tardy_share": 0.6180059523809525
+        },
+        {
+          "parameters": {
+            "atc_k": 8.0,
+            "period_minutes": 20.0
+          },
+          "mean_tardiness": 31.504093946640946,
+          "tardy_share": 0.6185515873015873
+        },
+        {
+          "parameters": {
+            "atc_k": 8.0,
+            "period_minutes": 40.0
+          },
+          "mean_tardiness": 31.638306345840267,
+          "tardy_share": 0.6020089285714286
+        }
+      ]
+    },
+    "Urgent-ATC": {
+      "parameters": {
+        "atc_k": 4.0
+      },
+      "mean_tardiness": 13.095314857135662,
+      "grid": [
+        {
+          "parameters": {
+            "atc_k": 0.5
+          },
+          "mean_tardiness": 16.247437256439483,
+          "tardy_share": 0.5574404761904762
+        },
+        {
+          "parameters": {
+            "atc_k": 1.0
+          },
+          "mean_tardiness": 14.293100021682672,
+          "tardy_share": 0.42430555555555555
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0
+          },
+          "mean_tardiness": 15.124604123575377,
+          "tardy_share": 0.4126736111111111
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0
+          },
+          "mean_tardiness": 13.095314857135662,
+          "tardy_share": 0.3764136904761905
+        },
+        {
+          "parameters": {
+            "atc_k": 8.0
+          },
+          "mean_tardiness": 13.246237048738063,
+          "tardy_share": 0.36743551587301587
+        }
+      ]
+    },
+    "RH-ALNS": {
+      "parameters": {
+        "atc_k": 2.0,
+        "alns_iterations": 80,
+        "alns_moves": 2
+      },
+      "mean_tardiness": 26.13370194632037,
+      "grid": [
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "alns_iterations": 20,
+            "alns_moves": 2
+          },
+          "mean_tardiness": 26.448963770081345,
+          "tardy_share": 0.6364583333333333
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "alns_iterations": 20,
+            "alns_moves": 4
+          },
+          "mean_tardiness": 36.979584824716284,
+          "tardy_share": 0.6901537698412699
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "alns_iterations": 40,
+            "alns_moves": 2
+          },
+          "mean_tardiness": 27.834623281910435,
+          "tardy_share": 0.6426587301587302
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "alns_iterations": 40,
+            "alns_moves": 4
+          },
+          "mean_tardiness": 35.99688759716833,
+          "tardy_share": 0.6881200396825397
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "alns_iterations": 80,
+            "alns_moves": 2
+          },
+          "mean_tardiness": 26.13370194632037,
+          "tardy_share": 0.6252728174603175
+        },
+        {
+          "parameters": {
+            "atc_k": 2.0,
+            "alns_iterations": 80,
+            "alns_moves": 4
+          },
+          "mean_tardiness": 33.86215067374223,
+          "tardy_share": 0.6878224206349207
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "alns_iterations": 20,
+            "alns_moves": 2
+          },
+          "mean_tardiness": 27.951648234396128,
+          "tardy_share": 0.6394097222222223
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "alns_iterations": 20,
+            "alns_moves": 4
+          },
+          "mean_tardiness": 36.02217371663949,
+          "tardy_share": 0.6788938492063492
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "alns_iterations": 40,
+            "alns_moves": 2
+          },
+          "mean_tardiness": 29.915104165379407,
+          "tardy_share": 0.6420386904761904
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "alns_iterations": 40,
+            "alns_moves": 4
+          },
+          "mean_tardiness": 36.519871978456834,
+          "tardy_share": 0.6791170634920635
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "alns_iterations": 80,
+            "alns_moves": 2
+          },
+          "mean_tardiness": 28.92906022457447,
+          "tardy_share": 0.6424851190476191
+        },
+        {
+          "parameters": {
+            "atc_k": 4.0,
+            "alns_iterations": 80,
+            "alns_moves": 4
+          },
+          "mean_tardiness": 35.270632897643466,
+          "tardy_share": 0.6764632936507937
+        }
+      ]
+    }
+  }
+}

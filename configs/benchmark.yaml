@@ -61,3 +61,14 @@ panels:
   generalisation:
     scenarios: [D2, D5]                      # unseen scenarios, one case per configuration
     tight_due_factor_shift: -0.4             # main scenarios with a tighter factor range
+
+tiny:
+  # Small cases with a clairvoyant lower bound from the offline MILP
+  # (rhca/study/exact.py). They check the simulator against an independent
+  # model and show how far the online methods are from the bound.
+  shapes:
+    T1: {stages: 2, cells: 3, workers: 2, robots: 2, products: 2, orders: 6}
+    T2: {stages: 3, cells: 5, workers: 3, robots: 3, products: 2, orders: 6}
+  scenario: D1
+  cases: 3                                   # per shape, load level and relocation multiplier
+  time_limit_seconds: 300                    # per case; a bound is valid whatever the limit

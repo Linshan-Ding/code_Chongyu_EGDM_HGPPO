@@ -1,0 +1,247 @@
+{
+  "panel_sha256": "7c1d2ec8b3f989f75e27be0abc7427ad0d72aa4e91e621698f25d4309d312358",
+  "time_limit_seconds": 300.0,
+  "cases": [
+    {
+      "instance_id": "tiny-T1-D1-090-050-00",
+      "data_sha256": "bdb647cd6328358c147f6ef729cdc9bdb4e3688bad6b3fc4b5e2aaf8a392fd4d",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 8.0
+    },
+    {
+      "instance_id": "tiny-T1-D1-090-050-01",
+      "data_sha256": "2eaa39b2e573ed0eb5a71d1fd92c4ec1341a9ee99b4505110194a7f60ca1cb12",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 4.815381530563614,
+      "proven_optimal": true,
+      "incumbent": 4.815381530563614,
+      "seconds": 19.3
+    },
+    {
+      "instance_id": "tiny-T1-D1-090-050-02",
+      "data_sha256": "9ec67c3a40d72b7cb445b4aa462a6f44210de874a76278c58a13e30b0a0ac4ab",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 0.8
+    },
+    {
+      "instance_id": "tiny-T1-D1-090-200-00",
+      "data_sha256": "942decaaf5c9f8c6586706f19bb1aa8d3f9ea0f27c540d124f491c46fabadc47",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 2.4689463258266326,
+      "proven_optimal": false,
+      "incumbent": 7.924244202933822,
+      "seconds": 300.0
+    },
+    {
+      "instance_id": "tiny-T1-D1-090-200-01",
+      "data_sha256": "e17f72da204acb5c93146d69d75ad48a6bf201f962fa61ab12d59646c763b4e4",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 1.1380528670591399,
+      "proven_optimal": true,
+      "incumbent": 1.1380528670591399,
+      "seconds": 7.2
+    },
+    {
+      "instance_id": "tiny-T1-D1-090-200-02",
+      "data_sha256": "59f3dae67bd89348434aba30b49953a64a6a9fc73fe485877eeab30de3800da7",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 2.7767669280438056,
+      "proven_optimal": true,
+      "incumbent": 2.7767669280438056,
+      "seconds": 88.5
+    },
+    {
+      "instance_id": "tiny-T1-D1-120-050-00",
+      "data_sha256": "c8b892077b8d2f2bdcd3505d4d4dd2aa8d70ece38caef334e674fc94cb6fbb83",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 5.7
+    },
+    {
+      "instance_id": "tiny-T1-D1-120-050-01",
+      "data_sha256": "085467b12cb9f01ddc3cd063873aeef881115b0982b437eeb7826e43bca2fbe6",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0,
+      "proven_optimal": false,
+      "incumbent": 0.21961820393815715,
+      "seconds": 300.0
+    },
+    {
+      "instance_id": "tiny-T1-D1-120-050-02",
+      "data_sha256": "217bfb454a06b34a859e9680489240802cfe9e83b72ff6067aca5c9b74843609",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 0.9
+    },
+    {
+      "instance_id": "tiny-T1-D1-120-200-00",
+      "data_sha256": "51fa34a25d916215a6eff167e6a186530438d0cfec784f78c6c2008c25def25f",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 11.8
+    },
+    {
+      "instance_id": "tiny-T1-D1-120-200-01",
+      "data_sha256": "289e393371ecb64bb4d229aa4d5b2df72883dd1109f772a1bb2bb670885700fc",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.0810170445529342,
+      "proven_optimal": true,
+      "incumbent": 0.0810170445529342,
+      "seconds": 220.6
+    },
+    {
+      "instance_id": "tiny-T1-D1-120-200-02",
+      "data_sha256": "95d521425d2270b309c9b0a19e1ca11de69a2f7247ff8d1a7c272b144d7e0fe1",
+      "orders": 6,
+      "operations": 12,
+      "lower_bound": 0.029715413771690416,
+      "proven_optimal": true,
+      "incumbent": 0.029715413771690416,
+      "seconds": 15.5
+    },
+    {
+      "instance_id": "tiny-T2-D1-090-050-00",
+      "data_sha256": "2ea31e3850941160e4ff7d8528ecfb2633dc21afedaf52d5bc6c0005cf310097",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 10.5
+    },
+    {
+      "instance_id": "tiny-T2-D1-090-050-01",
+      "data_sha256": "4f3cc7b8233c2e416c28e905df271729a46794f537346af487140261ffcba35e",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 74.1
+    },
+    {
+      "instance_id": "tiny-T2-D1-090-050-02",
+      "data_sha256": "e251bccc6717fcdc3171c36fe431dda6c3d0bc2b564cda4e7f36b9538f50d9f1",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 145.9
+    },
+    {
+      "instance_id": "tiny-T2-D1-090-200-00",
+      "data_sha256": "6d2e9dd2a33a2be9829adaeb91964469f29ae395dc37f4c1ae2ee5bed9ff0788",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 123.4
+    },
+    {
+      "instance_id": "tiny-T2-D1-090-200-01",
+      "data_sha256": "19e425430a1c7b7406e28df5b50fd05cdeee12a869b5b271ae6fa937bf1a44e7",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 236.8
+    },
+    {
+      "instance_id": "tiny-T2-D1-090-200-02",
+      "data_sha256": "df42b0c72b5161b48479ffc7f695c5fafd45d366dc5a1669498a4e556cc31e30",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": false,
+      "incumbent": 2.839241906692955,
+      "seconds": 300.1
+    },
+    {
+      "instance_id": "tiny-T2-D1-120-050-00",
+      "data_sha256": "74fbad0d880d2cc58c0d7b27ab9b1c427b23195d6e7e091c67b96b8df726f8ad",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 18.1
+    },
+    {
+      "instance_id": "tiny-T2-D1-120-050-01",
+      "data_sha256": "7f3b4211d8f2374de3f7098f536f6ebe8b3a57cded1c57a0e56fd79c6592c719",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 128.4
+    },
+    {
+      "instance_id": "tiny-T2-D1-120-050-02",
+      "data_sha256": "ab91586a2ee4330880d93a202c8d757884e7347a8fc7a6e2b971b0066c38ae13",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 41.5
+    },
+    {
+      "instance_id": "tiny-T2-D1-120-200-00",
+      "data_sha256": "8056dcf75f1aff730b09b1af565ff380f63615b433fec6bb23a8c50e642dd7ee",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 281.3
+    },
+    {
+      "instance_id": "tiny-T2-D1-120-200-01",
+      "data_sha256": "5caadd769794b68f29f9b8a568463b484e1bd63cd2f0c54748a738e9f4383bdf",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 0.0,
+      "proven_optimal": true,
+      "incumbent": 0.0,
+      "seconds": 101.1
+    },
+    {
+      "instance_id": "tiny-T2-D1-120-200-02",
+      "data_sha256": "927c408e6899f4a81ed73b696afc747bc30e7951624019695ac520e24f61a22e",
+      "orders": 6,
+      "operations": 18,
+      "lower_bound": 1.00442666126841e-15,
+      "proven_optimal": true,
+      "incumbent": 1.00442666126841e-15,
+      "seconds": 122.0
+    }
+  ],
+  "proven_optimal": 21
+}
