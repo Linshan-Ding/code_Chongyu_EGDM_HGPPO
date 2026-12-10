@@ -49,6 +49,22 @@ its tag, so a changed result stops the build.
 - [A77] All but one of the conditional children that reverse the twin comparison on the selection panel come from one design run, one comes from a second run and none from the third.
 - [A78] In most reversals the unconditional twin has a selection mean more than 0.4 min above that of the incumbent of its round, while the conditional child stays within 0.25 min of the incumbent. In the other reversals both children have a lower selection mean than the incumbent.
 - [A79] The deployed program is one of the conditional children that lost to its twin in confirmation and has the lower selection mean.
+- [A82] Several of the conditional children that lost to their twin, all from one design run, add one and the same condition, the negation of the root condition of the deployed program, and each of them reverses on the selection panel. The reversals therefore carry fewer distinct conditions than there are reversals, and the pairs are not independent.
+
+## Replay of the conditional children that lost to their twin (Section V-D, V-F and Supplementary Section S5)
+
+The conditional children of PCE that beat the incumbent but lost to their unconditional twin on the confirmation
+cases, and these twins, were simulated once more: on the confirmation cases of their round, on the selection panel
+and on the diagnostic panel (`paper_assets/scripts/twin_replay.py`, per-episode rows in
+`paper_assets/derived/twin-replay.csv`, summaries by `derive.py` twins()). The replay calls no LLM and adds no
+instance. It was designed after the selection means of these programs were known, so the paper reports it as
+exploratory. The intervals and tests are those of the study (`agent/formal/statistics.py`), with Holm's adjustment
+over the pairs. The counts of pairs by the position of their interval are printed as they come out and are not
+asserted, because the text follows the result.
+
+- [A80] The replay holds one row for every program and every one of its confirmation, selection and diagnostic cases. It reproduces every recorded confirmation score and every released selection mean, and the replayed means of each pair equal the released selection means and the recorded confirmation difference.
+- [A81] No decision of the replayed deployed program ends in a leaf that the implications between its conditions exclude, and the program decides in heavy congestion more often on the selection cases than on the short confirmation cases of its round.
+- The shares of decisions by regime that fig-program prints are compared with the macros of the text when the figures are built (`paper_assets/figures/data_program.py`).
 
 ## First study
 

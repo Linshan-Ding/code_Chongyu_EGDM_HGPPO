@@ -623,6 +623,40 @@ macro("MechRevGainMin", num(min(-float(r["selection_h_minus_u"]) for r in rev_ga
 macro("MechRevGainMax", num(max(-float(r["selection_h_minus_u"]) for r in rev_gain), 2))
 assert any(r["h"] == deployment["solver"] for r in reversed_h), \
     "A79: the deployed program is one of the conditional children that lost to its twin in confirmation and has the lower selection mean"
+
+
+def linear(expr: str) -> dict:
+    """Coefficients of a condition that is written as a signed sum of state features."""
+    out, sign = defaultdict(int), 1
+    for token in expr.split():
+        if token in ("+", "-"):
+            sign = 1 if token == "+" else -1
+        else:
+            assert token.isidentifier(), f"a condition is a signed sum of features: {expr}"
+            out[token] += sign
+    return {k: v for k, v in out.items() if v}
+
+
+# Several pairs can add one and the same condition, so the pairs are not independent pieces of evidence.
+by_condition = defaultdict(list)
+for r in eligible_h:
+    if r["group"] == "worse":
+        by_condition[frozenset(linear(r["condition"]).items())].append(r)
+shared = [g for g in by_condition.values() if len(g) > 1]
+root_condition = linear(deployment["descriptor"]["evolved"]["switch"])
+assert len(shared) == 1 and len({r["design_seed"] for r in shared[0]}) == 1 and all(r in reversed_h for r in shared[0]) \
+    and linear(shared[0][0]["condition"]) == {k: -v for k, v in root_condition.items()}, \
+    "A82: several of the conditional children that lost to their twin, all from one run, add one and the same condition, " \
+    "the negation of the root condition of the deployed program, and each of them reverses on the selection panel"
+rev_conditions = {frozenset(linear(r["condition"]).items()) for r in reversed_h}
+assert len(rev_conditions) == len(reversed_h) - len(shared[0]) + 1 < len(reversed_h), \
+    "A82: the reversals carry fewer distinct conditions than there are reversals"
+shared_rounds = sorted(int(r["generation"]) for r in shared[0])
+macro("MechWorseConditions", len(by_condition))
+macro("MechRevConditions", len(rev_conditions))
+macro("MechSharedPairs", len(shared_rounds))
+macro("MechSharedRounds", ", ".join(map(str, shared_rounds[:-1])) + f" and {shared_rounds[-1]}")
+macro("MechSharedRun", SEED_NAMES[int(shared[0][0]["design_seed"])])
 for m, key in ((PCET, "PCET"),):
     a = arms[m]
     macro(f"MechBeatInc{key}", a["h_beat_incumbent"])
@@ -750,6 +784,11 @@ def side(r: dict, panel: str) -> int:
     return -1 if hi < 0 else (1 if lo > 0 else 0)
 
 
+def pair_mark(r: dict) -> str:
+    """The marks of Fig. 5(b): a dagger for the pairs that added one and the same condition, a star for the deployed program."""
+    return (r"$^\dagger$" if r in shared[0] else "") + (r"$^\star$" if r["h"] == deployment["solver"] else "")
+
+
 sel_side = {r["h"]: side(r, "selection") for r in worse_h}
 macro("TwinSelBelow", sum(v < 0 for v in sel_side.values()))
 macro("TwinSelCover", sum(v == 0 for v in sel_side.values()))
@@ -777,8 +816,7 @@ for r in worse_h:
     macro(f"TwinOnSel{word}", num(float(t["on_pct"]), 0))
     cond = " ".join(rf"\mathit{{{w.replace('_', r'\_')}}}" if w.isidentifier() else w for w in r["condition"].split())
     outcome = {"h": "child", "u": "twin", "other": "another child", "unchanged": "none"}[r["promotion_outcome"]]
-    mark = r"$^\dagger$" if r["h"] == deployment["solver"] else ""
-    twin_table.append([name + mark, f"${cond}$", signed(float(c["h_minus_u"]), 2),
+    twin_table.append([name + pair_mark(r), f"${cond}$", signed(float(c["h_minus_u"]), 2),
                        signed(float(t["h_minus_u"]), 2), ci(float(t["ci95_low"]), float(t["ci95_high"]), 2),
                        pval(float(t["holm_p"])), f"{t['wins']}/{t['ties']}/{t['losses']}",
                        signed(float(d["h_minus_u"]), 2), ci(float(d["ci95_low"]), float(d["ci95_high"]), 2),
@@ -789,6 +827,48 @@ write_table("supp-twins", "@{}llr" + "rcrc" + "rc" + "rr" + "l@{}",
             head=[r"& & Conf. & \multicolumn{4}{c}{Selection panel} & \multicolumn{2}{c}{Diagnostic panel} & "
                   r"\multicolumn{2}{c}{On (\%)} & \\",
                   r"\cmidrule(lr){3-3}\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}"])
+
+
+
+def cell(key: tuple, field: str, nd: int, fmt=num) -> str:
+    """A value of the replay summary, or a dash while the replay has not reached that part (TWIN_PARTIAL)."""
+    r = twin.get(key)
+    return fmt(float(r[field]), nd) if r is not None and r[field] != "" else "--"
+
+
+# by size: twin difference and share of decisions with the new condition on; schedule statistics of both programs
+size_table = []
+for r in worse_h:
+    name = pair_of[r["h"]]
+    key = (name, "selection", "all")
+    size_table.append([name + pair_mark(r), *(cell((name, "selection", z), "h_minus_u", 2, signed) for z in "SML"),
+                       cell((name, "confirmation", "all"), "on_pct", 0), *(cell((name, "selection", z), "on_pct", 0) for z in "SML"),
+                       cell(key, "moves_per_order_h", 2), cell(key, "moves_per_order_u", 2),
+                       cell(key, "hr_pct_h", 1), cell(key, "hr_pct_u", 1), cell(key, "tardy_pct_h", 1), cell(key, "tardy_pct_u", 1)])
+write_table("supp-twins-size", "@{}l" + "rrr" + "rrrr" + "rr" * 3 + "@{}",
+            ["Pair", "S", "M", "L", "Conf.", "S", "M", "L", "Child", "Twin", "Child", "Twin", "Child", "Twin"], size_table,
+            head=[r"& \multicolumn{3}{c}{Selection $\Delta$ by size} & \multicolumn{4}{c}{On (\%)} & "
+                  r"\multicolumn{2}{c}{Moves per order} & \multicolumn{2}{c}{Mode HR (\%)} & \multicolumn{2}{c}{Tardy orders (\%)} \\",
+                  r"\cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(l){13-14}"])
+
+# the pairs whose incumbent is itself a replayed program: child and twin against the incumbent they were compared with
+three_pairs = sorted({k[0] for k in three if k[1:3] == ("selection", "all")}, key=lambda n: (n[0], int(n[2:])))
+assert set(three_pairs) <= set(pair_of.values()) and {k[3] for k in three} == {"h", "u"}
+three_table = []
+for name in three_pairs:
+    h, u = three[name, "selection", "all", "h"], three[name, "selection", "all", "u"]
+    three_table.append([name + r"$^\dagger$" * any(pair_of[r["h"]] == name for r in shared[0]), signed(float(h["minus_incumbent"]), 2), ci(float(h["ci95_low"]), float(h["ci95_high"]), 2),
+                        f"{h['wins']}/{h['ties']}/{h['losses']}",
+                        signed(float(u["minus_incumbent"]), 2), ci(float(u["ci95_low"]), float(u["ci95_high"]), 2),
+                        f"{u['wins']}/{u['ties']}/{u['losses']}"])
+write_table("supp-twins-three", "@{}l" + "rcc" * 2 + "@{}",
+            ["Pair", r"$\Delta$", r"95\% CI", "W/T/L", r"$\Delta$", r"95\% CI", "W/T/L"], three_table,
+            head=[r"& \multicolumn{3}{c}{Child $-$ incumbent} & \multicolumn{3}{c}{Twin $-$ incumbent} \\",
+                  r"\cmidrule(lr){2-4}\cmidrule(l){5-7}"])
+macro("TwinThreePairs", len(three_pairs))
+macro("TwinThreeUAbove", sum(float(three[n, "selection", "all", "u"]["ci95_low"]) > 0 for n in three_pairs))
+macro("TwinThreeHCover", sum(float(three[n, "selection", "all", "h"]["ci95_low"]) <= 0 <= float(three[n, "selection", "all", "h"]["ci95_high"])
+                             for n in three_pairs))
 
 # share of the decisions at which the new condition is on, and whether it switches within a case
 conf_switching = sum(int(twin[pair_of[r["h"]], "confirmation", "all"]["cases_switching"]) for r in worse_h)
@@ -801,16 +881,18 @@ shift = [abs(twin_stat(r, "selection", "on_pct") - twin_stat(r, "confirmation", 
 macro("TwinOnShiftMax", num(max(shift), 0))
 macro("TwinOnShiftOverTen", sum(x > 10 for x in shift))
 
-# the deployed program by regime: shares of its decisions on the confirmation cases of its round and on the panels
+# The deployed program by regime: shares of its decisions on the confirmation cases of its round and on the panels.
+# One decimal, so that the three shares of a panel add up to 100; fig-program prints the selection shares with the
+# same rounding (figures/data_program.py compares its numbers with these macros).
 dep_pair = pair_of[deployment["solver"]]
 for panel, key in (("confirmation", "Conf"), ("selection", "Sel"), ("diagnostic", "Diag")):
     g = regime[panel, "all"]
     for name in ("heavy", "moderate", "light"):
-        macro(f"Regime{name.capitalize()}{key}", num(float(g[f"{name}_pct"]), 0))
+        macro(f"Regime{name.capitalize()}{key}", num(float(g[f"{name}_pct"]), 1))
 for scope, key in (("size=S", "S"), ("size=M", "M"), ("size=L", "L"), ("load=0.65", "Low"), ("load=0.95", "High")):
     if ("selection", scope) in regime:
-        macro(f"RegimeHeavySel{key}", num(float(regime["selection", scope]["heavy_pct"]), 0))
-        macro(f"RegimeLightSel{key}", num(float(regime["selection", scope]["light_pct"]), 0))
+        macro(f"RegimeHeavySel{key}", num(float(regime["selection", scope]["heavy_pct"]), 1))
+        macro(f"RegimeLightSel{key}", num(float(regime["selection", scope]["light_pct"]), 1))
 macro("RegimeDecisions", thousands(sum(int(regime[panel, "all"]["decisions"]) for panel in ("confirmation", "selection", "diagnostic"))))
 macro("RegimeIdleDecisions", sum(int(regime[panel, "all"]["idle_decisions"]) for panel in ("confirmation", "selection", "diagnostic")))
 assert all(int(g["unreachable_decisions"]) == 0 for g in regime.values()), \

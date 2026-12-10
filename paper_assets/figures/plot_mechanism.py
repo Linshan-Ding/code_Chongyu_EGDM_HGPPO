@@ -10,6 +10,7 @@ from common import COL2, COLOR, DERIVED, MAN, OI, PCE, PCET, SEED_NAME, read_csv
 from scifig_style import save_exact
 
 EPS = 1e-8
+BAND = 1.9          # rows left free below the last pair in (b) and (c): the legend of (b) sits there, clear of every interval
 setup(COL2, 58)
 cand = read_csv(MAN / "conditional-candidates.csv")
 eligible = read_csv(DERIVED / "eligible-h-vs-u.csv")
@@ -64,23 +65,26 @@ ax.set_title("(a)", loc="left", fontsize=8, pad=2)
 twin = {(r["pair"], r["panel"]): r for r in read_csv(DERIVED / "twin-summary.csv") if r["scope"] == "all"}
 worse = sorted((r for r in eligible if r["group"] == "worse"), key=lambda r: (int(r["design_seed"]), int(r["generation"])))
 names = [f"{SEED_NAME[int(r['design_seed'])]}/{r['generation']}" for r in worse]
+terms = [tuple(sorted(r["condition"].replace("- ", "-").replace("+ ", "").split())) for r in worse]   # a condition as a set of signed features
+marks = [(r"$^\dagger$" if terms.count(t) > 1 else "") + (r" $\star$" if r["h"] == deployed else "") for r, t in zip(worse, terms)]
+assert len({t for t in terms if terms.count(t) > 1}) <= 1, "one mark stands for one shared condition"
 y = np.arange(len(worse))
 ax = axes[1]
-ax.axvline(0, color="black", lw=0.5, zorder=1)
+ax.plot([0, 0], [-0.5, len(worse) - 0.5], color="black", lw=0.5, zorder=1)      # the zero line stops above the legend band
 for i, (r, name) in enumerate(zip(worse, names)):
     t, c = twin[name, "selection"], twin[name, "confirmation"]
     lo, hi, mid = float(t["ci95_low"]), float(t["ci95_high"]), float(t["h_minus_u"])
     ax.plot([lo, hi], [i, i], color=GROUP["worse"], lw=1.3, solid_capstyle="butt", zorder=3)
     ax.plot(float(c["h_minus_u"]), i, ls="none", marker="o", ms=3.6, mfc="white", mec="black", mew=0.6, zorder=4)
     ax.plot(mid, i, ls="none", marker="o", ms=3.6, mfc=GROUP["worse"], mec="black", mew=0.5, zorder=5)
-ax.set_yticks(y, [n + (r" $\star$" if r["h"] == deployed else "") for n, r in zip(names, worse)])
-ax.set_ylim(len(worse) - 0.5, -0.5)
+ax.set_yticks(y, [n + m for n, m in zip(names, marks)])     # dagger: pairs that added one and the same condition; star: deployed
+ax.set_ylim(len(worse) - 0.5 + BAND, -0.5)
 ax.set_xlabel(r"$\Delta(P^{\mathrm{c}},P^{\mathrm{u}})$ (min)")
 ax.grid(axis="y", visible=False)
 handles = [plt.Line2D([], [], ls="none", marker="o", ms=3.6, mfc="white", mec="black", mew=0.6, label="Confirmation, 8 short cases"),
            plt.Line2D([], [], color=GROUP["worse"], lw=1.3, marker="o", ms=3.6, mfc=GROUP["worse"], mec="black", mew=0.5,
                       label="Selection, 144 cases, 95% CI")]
-ax.legend(handles=handles, loc="lower left", fontsize=7, handletextpad=0.4, borderaxespad=0.3, labelspacing=0.25,
+ax.legend(handles=handles, loc="lower center", fontsize=7, handletextpad=0.4, borderaxespad=0.3, labelspacing=0.25,
           handlelength=1.4, frameon=True, framealpha=1.0, edgecolor="0.6", fancybox=False)
 ax.set_title("(b)", loc="left", fontsize=8, pad=2)
 
@@ -92,7 +96,7 @@ for i, name in enumerate(names):
     ax.plot(c, i, ls="none", marker="o", ms=3.6, mfc="white", mec="black", mew=0.6, zorder=4)
     ax.plot(t, i, ls="none", marker="o", ms=3.6, mfc=GROUP["worse"], mec="black", mew=0.5, zorder=5)
 ax.set_yticks(y, [""] * len(y))
-ax.set_ylim(len(worse) - 0.5, -0.5)
+ax.set_ylim(len(worse) - 0.5 + BAND, -0.5)
 ax.set_xlim(-4, 104)
 ax.set_xticks([0, 25, 50, 75, 100])
 ax.set_xlabel("New condition on (% of decisions)")
