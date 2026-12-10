@@ -24,6 +24,8 @@ import argparse
 import os
 import sys
 
+from rhca.util import usable_cpus
+
 
 def _calibrate(args):
     from rhca.study import calibration
@@ -203,7 +205,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m rhca.cli", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    workers = max(1, (os.cpu_count() or 2) - 1)
+    workers = max(1, usable_cpus() - 1)
 
     def command(name, run, text, *, stage=False, pool=True):
         p = commands.add_parser(name, help=text)
@@ -234,7 +236,9 @@ def main(argv=None):
     p.set_defaults(workers=1)
     p.add_argument("--methods", default=None, help="comma-separated method names (default: all)")
     p.add_argument("--task", type=int, default=None, help="execute only this run of the stage (job arrays)")
-    p.add_argument("--jobs", type=int, default=1, help="design runs executed at the same time")
+    p.add_argument("--jobs", type=int, default=1,
+                   help="design runs executed at the same time; the simulation processes per run "
+                        "are reduced so that all runs fit the usable CPUs")
     p.add_argument("--concurrency", type=int, default=4, help="simultaneous requests of one design run")
 
     p = command("evaluate", _evaluate, "evaluate final programs and tuned rules on the test panels", stage=True)
@@ -277,4 +281,12 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader of a pipe (head, less) closed it early; point stdout at the
+        # null device so that the interpreter does not report it again at exit.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 1
+    sys.exit(code)

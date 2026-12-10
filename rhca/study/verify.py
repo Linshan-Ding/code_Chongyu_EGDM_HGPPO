@@ -59,6 +59,8 @@ def _replay_episode(job):
     root, spec, desc, expected = job
     try:
         row = replay(root, spec, desc)
+    except FileNotFoundError:
+        return f"{spec['instance_id']}: the witness of the episode is missing (`evaluate` simulates it again)"
     except Exception as exc:
         return f"{spec['instance_id']}: {type(exc).__name__}: {exc}"[:300]
     if row["z"] != expected:

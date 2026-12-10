@@ -39,7 +39,7 @@ from rhca.search.common import Run
 from rhca.search.evaluation import Evaluator
 from rhca.study import protocol
 from rhca.study.benchmark import panel
-from rhca.util import process_pool, read_json, seed_for, write_json
+from rhca.util import process_pool, read_json, seed_for, usable_cpus, write_json
 
 STAGES = ("pilot", "confirmatory", "smoke")
 DESIGN_PANELS = ("development", "validation")
@@ -223,8 +223,21 @@ def _task(job):
     return method, index, "complete", time.time() - started
 
 
+def workers_per_run(jobs, workers, cpus):
+    """Simulation processes of one design run when ``jobs`` runs execute at the same time."""
+    workers = max(1, int(workers))
+    return workers if jobs <= 1 else max(1, min(workers, cpus // jobs))
+
+
 def design(stage, tasks, *, jobs=1, workers=1, concurrency=4, report=print):
-    """Execute design runs, ``jobs`` at a time. Returns the list of (method, index, status)."""
+    """Execute design runs, ``jobs`` at a time. Returns the list of (method, index, status).
+
+    ``workers`` simulation processes serve each run. With several runs at a
+    time the number is reduced so that all runs together use no more
+    processes than the CPUs this process may use.
+    """
+    jobs = max(1, min(int(jobs), len(tasks) or 1))
+    workers = workers_per_run(jobs, workers, usable_cpus())
     payload = [(stage.name, str(stage.root), stage.study, method, index, workers, concurrency)
                for method, index in tasks]
     done = []

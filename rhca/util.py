@@ -89,6 +89,11 @@ def seed_for(label):
     return int.from_bytes(hashlib.sha256(label.encode()).digest()[:4], "big")
 
 
+def usable_cpus():
+    """CPUs this process may use (the allocation of a batch job, not the whole node)."""
+    return os.process_cpu_count() or 1
+
+
 def process_pool(workers):
     """A pool of freshly started interpreters.
 

@@ -362,6 +362,27 @@ def test_slurm_script_has_one_task_per_design_run(pipeline):
     assert f"mkdir -p {pipeline.stage.root.resolve()}/slurm" in text
 
 
+def test_summary_table_shows_the_parts_of_a_panel():
+    row = {"label": "PCE", "kind": "method", "runs": 2, "mean": 1.0, "sd": 0.1, "median": 1.0, "best": 0.9,
+           "worst": 1.1, "by_size": {"S": 1.0}, "by_part": {"tight": 1.5, "unseen": 0.5}, "tardy_share": 0.3,
+           "runs_better_than_reference": 1}
+    text = report._summary_table({"summary": [row]})
+    assert "| S | tight | unseen |" in text and "| 1.50 | 0.50 |" in text
+    text = report._summary_table({"summary": [{**row, "by_part": {}}]})
+    assert "tight" not in text
+    sizes = {"L": 3.0, "M": 2.0, "S": 1.0, "T1": 0.5}
+    text = report._summary_table({"summary": [{**row, "by_size": sizes, "by_part": {}}]})
+    assert "| S | M | L | T1 |" in text and "| 1.00 | 2.00 | 3.00 | 0.50 |" in text
+
+
+def test_parallel_design_runs_share_the_usable_cpus():
+    assert runner.workers_per_run(1, 7, 8) == 7          # one run at a time keeps what was asked for
+    assert runner.workers_per_run(4, 7, 8) == 2
+    assert runner.workers_per_run(22, 63, 64) == 2
+    assert runner.workers_per_run(16, 2, 8) == 1          # never fewer than one process per run
+    assert runner.workers_per_run(3, 0, 8) == 1
+
+
 def test_command_line_reports_status_and_protocol_errors(pipeline, capsys, monkeypatch, tmp_path):
     assert cli.main(["status", "--stage", "smoke", "--root", str(pipeline.stage.root)]) is None
     out = capsys.readouterr().out

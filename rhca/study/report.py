@@ -47,8 +47,11 @@ def _csv(path, headers, rows):
 
 
 def _summary_table(panel):
-    sizes = sorted({size for row in panel["summary"] for size in row["by_size"]})
-    headers = ["Solver", "Rows", "Mean", "SD", "Median", "Best", "Worst", *sizes, "Tardy %", "Beat ref."]
+    # Shop sizes from small to large; the shapes of the tiny cases follow by name.
+    sizes = sorted({size for row in panel["summary"] for size in row["by_size"]},
+                   key=lambda size: ("SML".find(size) if size in ("S", "M", "L") else 3, size))
+    parts = sorted({part for row in panel["summary"] for part in row["by_part"]})
+    headers = ["Solver", "Rows", "Mean", "SD", "Median", "Best", "Worst", *sizes, *parts, "Tardy %", "Beat ref."]
     rows = []
     for row in sorted(panel["summary"], key=lambda r: r["mean"]):
         beat = "-" if row["kind"] != "method" or row["runs_better_than_reference"] is None \
@@ -56,6 +59,7 @@ def _summary_table(panel):
         rows.append([row["label"], row["runs"], _number(row["mean"]), _number(row["sd"]),
                      _number(row["median"]), _number(row["best"]), _number(row["worst"]),
                      *[_number(row["by_size"].get(size)) for size in sizes],
+                     *[_number(row["by_part"].get(part)) for part in parts],
                      _number(100 * row["tardy_share"], 1), beat])
     return _table(headers, rows)
 
@@ -115,6 +119,10 @@ def markdown(a):
             out += [f"Reference rule: {panel['reference_rule']} ({_number(panel['reference_mean'])} min). "
                     "`Beat ref.` counts the runs with a lower outcome than the reference rule.", ""]
         out += [_summary_table(panel), ""]
+        if any(row["by_part"] for row in panel["summary"]):
+            out += ["The columns after the sizes are the two parts of the panel: `unseen` holds the cases of the "
+                    "scenarios that no method saw during design, `tight` the cases of the main scenarios with a "
+                    "tighter due-date factor.", ""]
         failed = [(row["label"], row["failed_episodes"]) for row in panel["summary"] if row["failed_episodes"]]
         if failed:
             out += ["Failed test episodes (replaced by the worst result on the case): "
@@ -236,7 +244,7 @@ def write(stage, analysis):
         for row in panel["summary"]:
             summary.append([name, row["solver"], row["kind"], row["runs"], row["mean"], row["sd"], row["median"],
                             row["best"], row["worst"], row["tardy_share"], row["failed_episodes"],
-                            json.dumps(row["by_size"], sort_keys=True)])
+                            json.dumps(row["by_size"], sort_keys=True), json.dumps(row["by_part"], sort_keys=True)])
         for row in panel["contrasts"]:
             contrasts.append([name, row["family"], analysis["primary"], row["method"], row["runs_a"], row["runs_b"],
                               row["mean_a"], row["mean_b"], row["difference"], row["relative_difference"],
@@ -249,7 +257,7 @@ def write(stage, analysis):
              [row for row in configurations if row[0] == name])
     _csv(directory / "summary.csv",
          ["panel", "solver", "kind", "rows", "mean", "sd", "median", "best", "worst", "tardy_share",
-          "failed_episodes", "mean_by_size"], summary)
+          "failed_episodes", "mean_by_size", "mean_by_part"], summary)
     _csv(directory / "contrasts.csv",
          ["panel", "family", "method_a", "method_b", "runs_a", "runs_b", "mean_a", "mean_b", "a_minus_b",
           "relative_difference", "ci95_low", "ci95_high", "test", "p_value", "holm_p", "a12", "cases_better",

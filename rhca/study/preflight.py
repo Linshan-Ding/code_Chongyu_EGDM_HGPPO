@@ -24,7 +24,7 @@ from rhca.search.evaluation import Evaluator
 from rhca.study import exact, protocol, tuning
 from rhca.study.benchmark import REGISTERED, calibration_is_current, design_digest, panel
 from rhca.study.runner import open_stage
-from rhca.util import read_json, seed_for, write_json
+from rhca.util import read_json, seed_for, usable_cpus, write_json
 
 NAMES = {"numpy": "numpy", "scipy": "scipy", "PyYAML": "PyYAML", "filelock": "filelock",
          "matplotlib": "matplotlib", "pytest": "pytest"}
@@ -54,7 +54,7 @@ def _python():
     version = platform.python_version()
     if not version.startswith("3.13."):
         raise ValueError(f"Python {version}; the study is pinned to Python 3.13")
-    return f"Python {version} on {platform.platform(terse=True)}, {os.cpu_count()} CPUs"
+    return f"Python {version} on {platform.platform(terse=True)}, {usable_cpus()} usable CPUs"
 
 
 def _cases():

@@ -1,7 +1,7 @@
 """Offline responders for every language-model role of the study.
 
 The responders draw from the typed design space at random. They exist to
-exercise the complete pipeline without a network (tests, ``smoke --offline``):
+exercise the complete pipeline without a network (tests and the smoke stage):
 every code path that a real answer can take is reached, including unusable
 answers and their repair. Results obtained with them say nothing about a
 language model and are never accepted where provider responses are required.
