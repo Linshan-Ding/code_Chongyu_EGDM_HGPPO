@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Tables and result macros of the manuscript and its supplement, generated from the archived results.
 
+This script is bound to the code and data of the first study (v1): run it on commit 1dde96e (archive/v1/README.md).
+
 Run from the code repository root, after derive.py:
 
     python paper_assets/formal-v4/scripts/derive.py

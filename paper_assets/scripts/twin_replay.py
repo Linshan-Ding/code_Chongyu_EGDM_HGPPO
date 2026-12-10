@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Replay conditional children and their unconditional twins on registered cases.
 
+This script is bound to the code and data of the first study (v1): run it on commit 1dde96e (archive/v1/README.md).
+
 Nothing is designed, tuned or selected here, and no language model is called. The script takes the conditional
 children of PCE that beat the incumbent on the confirmation cases of their round but lost to their unconditional twin
 there (group `worse` of `derived/eligible-h-vs-u.csv`), and it runs each child and its twin again on

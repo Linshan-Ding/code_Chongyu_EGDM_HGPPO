@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Derived statistics for the manuscript, recomputed from the archived per-case results.
 
+This script is bound to the code and data of the first study (v1): run it on commit 1dde96e (archive/v1/README.md).
+
 Run from the code repository root:
 
     python paper_assets/formal-v4/scripts/derive.py

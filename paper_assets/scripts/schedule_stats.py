@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Re-simulate deployed programs on the test panel and record what their schedules do.
 
+This script is bound to the code and data of the first study (v1): run it on commit 1dde96e (archive/v1/README.md).
+
 Nothing is designed, tuned or selected here, and no language model is called. Each deployed program is run again on
 the registered test cases. The mean tardiness of a case must reproduce the published value; a case that does not is
 marked, and `make_tables.py` refuses a method with such a case. The run then yields what the published files do not
