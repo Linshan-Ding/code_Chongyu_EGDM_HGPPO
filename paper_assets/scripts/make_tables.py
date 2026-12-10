@@ -913,7 +913,31 @@ macro("TwinSelBelowHolmKept", sum(r in holm_sig for r in sel_below))
 macro("TwinSelAboveRun", SEED_NAMES[int(sel_above[0]["design_seed"])] if sel_above else "--")
 macro("TwinSelAboveRound", sel_above[0]["generation"] if sel_above else "--")
 macro("TwinSelAboveDelta", num(twin_stat(sel_above[0], "selection", "h_minus_u"), 3) if sel_above else "--")
-PAIR_WORD = {"A/2": "ATwo", "A/11": "AEleven", "A/14": "AFourteen", "A/18": "AEighteen", "A/22": "ATwentyTwo",
+
+# What the text states about the diagnostic panel (A89). It names the pairs whose interval lies below zero there and
+# bounds the differences of those above zero, so these statements are pinned as well.
+diag_below = [r for r in worse_h if side(r, "diagnostic") < 0]
+diag_above = [r for r in worse_h if side(r, "diagnostic") > 0]
+diag_above_bound = -(-max((abs(twin_stat(r, "diagnostic", "h_minus_u")) for r in diag_above), default=0.0) // 0.01) / 100
+if not TWIN_PARTIAL:
+    assert all(abs(twin_stat(r, p, "h_minus_u")) > EPS for r in worse_h for p in ("selection", "diagnostic")) \
+        and all((twin_stat(r, "selection", "h_minus_u") < 0) == (twin_stat(r, "diagnostic", "h_minus_u") < 0) for r in worse_h), \
+        "A89: on the diagnostic panel, every twin difference has the sign that it has on the selection panel"
+    assert diag_below and all(r in shared[0] for r in diag_below) and len({r["design_seed"] for r in diag_below}) == 1 \
+        and [r for r in sel_below if r in diag_below] == sel_below[:1], \
+        "A89: the pairs whose diagnostic interval lies below zero carry the shared condition, and only the first pair " \
+        "lies below zero on both panels"
+    assert diag_above and all(r not in reversed_h for r in diag_above) and sel_above[0] in diag_above \
+        and all(abs(twin_stat(r, "diagnostic", "h_minus_u")) < diag_above_bound for r in diag_above) and diag_above_bound <= 0.05, \
+        "A89: the pairs whose diagnostic interval lies above zero are not reversals, the pair above zero on the " \
+        "selection panel among them, and they differ by less than 0.05 min"
+macro("TwinDiagBelowRun", SEED_NAMES[int(diag_below[0]["design_seed"])] if diag_below else "--")
+macro("TwinDiagBelowRounds", " and ".join(r["generation"] for r in diag_below) or "--")
+macro("TwinDiagAboveBound", f"{diag_above_bound:.2f}" if diag_above else "--")
+macro("TwinDiagAbovePairs", " and ".join(f"round {r['generation']} of run {SEED_NAMES[int(r['design_seed'])]}"
+                                         for r in diag_above) or "--")
+macro("TwinBothBelowRound", next((r["generation"] for r in sel_below if r in diag_below), "--"))
+PAIR_WORD ={"A/2": "ATwo", "A/11": "AEleven", "A/14": "AFourteen", "A/18": "AEighteen", "A/22": "ATwentyTwo",
              "A/29": "ATwentyNine", "B/10": "BTen", "B/11": "BEleven", "C/26": "CTwentySix"}
 assert set(PAIR_WORD) == set(pair_of.values())
 twin_table = []
@@ -1020,6 +1044,9 @@ assert min(shared_on_conf) - max(shared_on_sel) > 15, \
     "points lower on the selection panel than the lowest share on the confirmation cases"
 macro("TwinSharedOnConfRange", share_range(shared_on_conf))
 macro("TwinSharedOnSelRange", share_range(shared_on_sel))
+for z in "SML":
+    by_size = [twin_val(n, "selection", z, "on_pct") for n in shared_names]
+    macro(f"TwinSharedOn{z}Range", share_range(by_size) if all(v is not None for v in by_size) else "--")
 span_macros("TwinThreeH", [float(three[n, "selection", "all", "h"]["minus_incumbent"]) for n in three_pairs], 2)
 span_macros("TwinThreeU", [float(three[n, "selection", "all", "u"]["minus_incumbent"]) for n in three_pairs], 2)
 assert set(three_pairs) == set(shared_names), "the pairs with a replayed incumbent are those with the shared condition"
@@ -1100,8 +1127,11 @@ macro("TwinSharedChildSpread", num(child_spread, 2))
 macro("TwinSharedTwinSpread", num(twin_spread, 2))
 macro("TwinSharedBufferMax", f"{max(x['buffer'] for x in shared_leaves):g}")
 macro("TwinThreeUAbove", sum(float(three[n, "selection", "all", "u"]["ci95_low"]) > 0 for n in three_pairs))
-macro("TwinThreeHCover", sum(float(three[n, "selection", "all", "h"]["ci95_low"]) <= 0 <= float(three[n, "selection", "all", "h"]["ci95_high"])
-                             for n in three_pairs))
+three_h_cover = sum(float(three[n, "selection", "all", "h"]["ci95_low"]) <= 0 <= float(three[n, "selection", "all", "h"]["ci95_high"])
+                    for n in three_pairs)
+assert TWIN_PARTIAL or three_h_cover == len(three_pairs), \
+    "A86: against the incumbent of its round, the interval of every child with the shared condition holds zero"
+macro("TwinThreeHCover", three_h_cover)
 
 # share of the decisions at which the new condition is on, and whether it switches within a case
 conf_switching = sum(int(twin[pair_of[r["h"]], "confirmation", "all"]["cases_switching"]) for r in worse_h)
