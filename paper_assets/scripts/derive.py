@@ -177,6 +177,31 @@ def leaves(p) -> int:
     return leaves(p["then"]) + leaves(p["else"]) if isinstance(p, dict) and "switch" in p else 1
 
 
+def active_leaf(p):
+    """The leaf on the first branch of a program, which the edits of the design agent change."""
+    return active_leaf(p["then"]) if isinstance(p, dict) and "switch" in p else p
+
+
+def with_active_leaf(p, leaf):
+    return {**p, "then": with_active_leaf(p["then"], leaf)} if isinstance(p, dict) and "switch" in p else leaf
+
+
+def flat(leaf: dict, prefix: str = "") -> dict:
+    out = {}
+    for k, v in leaf.items():
+        out.update(flat(v, f"{prefix}{k}.") if isinstance(v, dict) else {prefix + k: v})
+    return out
+
+
+def leaf_edit(parent, twin, operator: str) -> dict:
+    """Fields of the active leaf that an edit changes, as {field: [old, new]}; a missing field is None."""
+    old, new = flat(active_leaf(parent)), flat(active_leaf(twin))
+    whole = operator == "rewrite" or (leaves(twin) == 1 and leaves(parent) > 1)
+    assert twin == (active_leaf(twin) if whole else with_active_leaf(parent, active_leaf(twin))), \
+        "the unconditional child is not the incumbent with an edited active leaf"
+    return {k: [old.get(k), new.get(k)] for k in sorted(set(old) | set(new)) if old.get(k) != new.get(k)}
+
+
 def e_parent(record: dict, h: str) -> str:
     """Hash of the program that the edit behind the conditional child h was applied to."""
     return next(e["parent"] for e in record["edits"] if (e.get("versions") or {}).get("h") == h)
@@ -314,7 +339,8 @@ def mechanism() -> None:
                          promotion_outcome=outcome, selection_h=scores.get(r["h"], ""),
                          selection_u=scores.get(r["matched_u"], ""), selection_incumbent=scores.get(before, ""),
                          operator=operator, incumbent_leaves=leaves(body["else"]), u_leaves=leaves(twin),
-                         u_leaf_only=operator != "rewrite" and leaves(twin) == 1 and leaves(body["else"]) > 1))
+                         u_leaf_only=operator != "rewrite" and leaves(twin) == 1 and leaves(body["else"]) > 1,
+                         edit=json.dumps(leaf_edit(body["else"], twin, operator), ensure_ascii=False)))
     write("eligible-h-vs-u.csv", rows)
 
     # Lineage of the deployed program: the rounds whose conditional children introduced its switches.

@@ -763,6 +763,28 @@ assert regimes["heavy"]["projection"]["starts"] >= regimes["moderate"]["projecti
     and regimes["heavy"]["width"] > regimes["moderate"]["width"] == regimes["light"]["width"], \
     "A26: the deployed program tries more starts and wider relocation neighborhoods as g rises"
 
+
+
+def active(p):
+    """The leaf on the first branch of a program."""
+    return active(p["then"]) if "switch" in p else p
+
+
+def with_active(p, leaf):
+    return {**p, "then": with_active(p["then"], leaf)} if "switch" in p else leaf
+
+
+# The deployed program is switch(c1, U, P) with U its unconditional twin and P the incumbent of its round, and U is P
+# with an edited active leaf. Where c1 > 0 it runs U. Where c1 <= 0 it runs P, which chooses the leaf of U unless the
+# active leaf is reached, that is, unless c2 > 0 (c2 > 0 implies c3 > 0). The two programs therefore prescribe
+# different decisions only for c1 <= 0 < c2, the moderate regime, where the twin runs the heavy-congestion leaf.
+twin_tree = read_json(ABL / "freeze.json")["catalog"][next(
+    r["matched_u"] for r in eligible_h if r["h"] == deployment["solver"])]["evolved"]
+assert tree["then"] == twin_tree == with_active(tree["else"], regimes["heavy"]) and active(tree["else"]) == regimes["moderate"] \
+    and regimes["moderate"] != regimes["heavy"], \
+    "A85: the deployed program and its unconditional twin prescribe different decisions only in moderate congestion, " \
+    "where the twin runs the heavy-congestion leaf"
+
 # ================================================================ replay of conditional children and their twins
 # paper_assets/scripts/twin_replay.py simulated the conditional children of PCE that beat the incumbent but lost to
 # their unconditional twin on the confirmation cases, and these twins, once more: on the confirmation cases of their
@@ -912,6 +934,66 @@ write_table("supp-twins-three", "@{}l" + "rcc" * 2 + "@{}",
             head=[r"& \multicolumn{3}{c}{Child $-$ incumbent} & \multicolumn{3}{c}{Twin $-$ incumbent} \\",
                   r"\cmidrule(lr){2-4}\cmidrule(l){5-7}"])
 macro("TwinThreePairs", len(three_pairs))
+
+# What the edit behind each replayed pair changes in the active leaf of its incumbent (from the round records).
+EDIT_LABEL = {"width": "neighbor width", "projection.starts": "trial starts", "projection.buffer": "buffer",
+              "projection.arrivals": "anticipated arrivals", "margin": "margin", "layout": "layout expression",
+              "dispatch": "dispatch expression", "gate": "gate", "pairs": "pairs"}
+EDIT_ORDER = ["generators", "width", "pairs", "projection.arrivals", "projection.starts", "projection.buffer", "layout",
+              "dispatch", "gate", "margin"]
+
+
+def edit_text(r: dict) -> str:
+    e = json.loads(r["edit"])
+    if any(k.startswith("calendar.") for k in e):
+        assert all(old is None for k, (old, _) in e.items() if k.startswith(("calendar.", "base.")))
+        return "calendar leaf in place of the planning leaf"
+    assert set(e) <= set(EDIT_ORDER) and all(None not in v for v in e.values()), f"unexpected edit: {e}"
+    parts = []
+    for k in EDIT_ORDER:
+        if k not in e:
+            continue
+        old, new = e[k]
+        if k == "generators":
+            more, less = [g for g in new if g not in old], [g for g in old if g not in new]
+            parts += ["generators " + " and ".join(x for x in (
+                "plus " + ", ".join(g.replace("_", " ") for g in more) if more else "",
+                "minus " + ", ".join(g.replace("_", " ") for g in less) if less else "") if x)]
+        else:
+            show = (lambda v: f"{v:g}") if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (old, new)) \
+                else (lambda v: rf"\texttt{{{v}}}")
+            parts.append(rf"{EDIT_LABEL[k]} {show(old)}\,$\to$\,{show(new)}")
+    return ", ".join(parts)
+
+
+edit_table = [[pair_of[r["h"]] + pair_mark(r), OPERATOR[r["operator"]], r["incumbent_leaves"], r["u_leaves"], edit_text(r)]
+              for r in worse_h]
+write_table("supp-twins-edits", "@{}llrr" + r">{\raggedright\arraybackslash}p{84mm}" + "@{}",
+            ["Pair", "Slot", "Incumbent", "Twin", "Change of the active leaf"], edit_table,
+            head=[r"& & \multicolumn{2}{c}{Leaves} & \\", r"\cmidrule(lr){3-4}"])
+small = [r for r in worse_h if r["operator"] != "rewrite"]
+assert all(1 <= len(json.loads(r["edit"])) <= 2 for r in small) and len(small) == len(worse_h) - 1, \
+    "A84: apart from one rewrite, the edit behind each replayed pair changed one or two fields of the active leaf"
+# The pairs with the shared condition are nested: the child of one round is the incumbent of the next, and the first of
+# them was applied to the twin of the deployed program. With one condition at every root, the children therefore
+# run that twin wherever the condition is off.
+chain = sorted(shared[0], key=lambda r: int(r["generation"]))
+deployed_pair = next(r for r in worse_h if r["h"] == deployment["solver"])
+assert chain[0]["incumbent"] == deployed_pair["matched_u"] and all(b["incumbent"] == a["h"] for a, b in zip(chain, chain[1:])) \
+    and len({r["condition"] for r in chain}) == 1, \
+    "A84: the children with the shared condition are nested, each on the previous one and the first on the twin of the " \
+    "deployed program, and write the condition identically"
+# Where the shared condition is off, these children run the twin of the deployed program, whose active leaf is the
+# heavy-congestion leaf, while their own twins run an edited leaf with fewer trial starts and a smaller buffer.
+abl_catalog = read_json(ABL / "freeze.json")["catalog"]
+shared_leaves = [active(abl_catalog[r["matched_u"]]["evolved"])["projection"] for r in chain]
+assert active(abl_catalog[chain[0]["incumbent"]]["evolved"]) == regimes["heavy"] \
+    and len({x["starts"] for x in shared_leaves}) == 1 and shared_leaves[0]["starts"] < regimes["heavy"]["projection"]["starts"] \
+    and max(x["buffer"] for x in shared_leaves) < regimes["heavy"]["projection"]["buffer"], \
+    "A84: the twins of the pairs with the shared condition try fewer starts with a smaller buffer than the " \
+    "heavy-congestion leaf, which their conditional children keep where the condition is off"
+macro("TwinSharedStarts", shared_leaves[0]["starts"])
+macro("TwinSharedBufferMax", f"{max(x['buffer'] for x in shared_leaves):g}")
 macro("TwinThreeUAbove", sum(float(three[n, "selection", "all", "u"]["ci95_low"]) > 0 for n in three_pairs))
 macro("TwinThreeHCover", sum(float(three[n, "selection", "all", "h"]["ci95_low"]) <= 0 <= float(three[n, "selection", "all", "h"]["ci95_high"])
                              for n in three_pairs))
