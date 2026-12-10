@@ -1,8 +1,8 @@
-PyYAML>=6.0
-numpy>=1.26
-scipy>=1.11
-filelock>=3.12
-matplotlib>=3.8
-pytest>=8
-torch>=2.6
-PyMuPDF>=1.25
+# Python 3.13. Exact versions keep instance generation and simulation bit-identical;
+# `python -m pytest -m golden` reports any deviation on another platform.
+numpy==2.5.3
+scipy==1.18.1
+PyYAML==6.0.3
+filelock==4.3.2
+matplotlib==3.11.2
+pytest==9.1.1

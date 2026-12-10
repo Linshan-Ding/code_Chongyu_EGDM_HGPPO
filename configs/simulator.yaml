@@ -1,0 +1,17 @@
+# Simulator switches and default parameters of the rule baselines.
+# The generator distributions are in instance.yaml.
+env:
+  action_constraints:
+    # After a reconfiguration every stage with waiting work keeps one executable cell.
+    enforce_basic_executable_coverage_after_reconfiguration: true
+
+options:
+  event_limit: 20000        # decision epochs per episode before it is declared invalid
+  period_minutes: 10.0      # Periodic-ATC reconfiguration period
+  atc_k: 2.0                # ATC look-ahead parameter
+  travel_penalty: 0.05      # relocation-time penalty of the greedy reconfiguration
+  max_moves: 2              # resource moves per reconfiguration (rules)
+  alns_iterations: 40       # RH-ALNS iterations per decision epoch
+  alns_moves: 4             # RH-ALNS resource moves per reconfiguration
+  milp_seconds: 0.2         # RH-MILP wall-clock limit per decision epoch
+  milp_moves: 3             # RH-MILP resource moves per reconfiguration
