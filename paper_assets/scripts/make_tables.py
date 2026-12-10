@@ -951,6 +951,40 @@ write_table("supp-twins-three", "@{}l" + "rcc" * 2 + "@{}",
                   r"\cmidrule(lr){2-4}\cmidrule(l){5-7}"])
 macro("TwinThreePairs", len(three_pairs))
 
+# Ranges for the text of the supplement: the pairs with the shared condition, the deployed pair and the schedules.
+def twin_val(name: str, panel: str, scope: str, field: str):
+    r = twin.get((name, panel, scope))
+    return float(r[field]) if r is not None and r[field] != "" else None
+
+
+def span_macros(prefix: str, values: list, nd: int, fmt=signed) -> None:
+    """Smallest and largest of the values, or dashes while the replay has not reached them (TWIN_PARTIAL)."""
+    done = all(v is not None for v in values)
+    macro(prefix + "Min", fmt(min(values), nd) if done else "--")
+    macro(prefix + "Max", fmt(max(values), nd) if done else "--")
+
+
+shared_names = [pair_of[r["h"]] for r in sorted(shared[0], key=lambda r: int(r["generation"]))]
+other_names = [n for n in pair_of.values() if n not in shared_names]
+deployed_name = next(pair_of[r["h"]] for r in worse_h if r["h"] == deployment["solver"])
+for z in "SML":
+    span_macros(f"TwinSharedSel{z}", [twin_val(n, "selection", z, "h_minus_u") for n in shared_names], 2)
+    span_macros(f"TwinSharedOn{z}", [twin_val(n, "selection", z, "on_pct") for n in shared_names], 0, num)
+    v = twin_val(deployed_name, "selection", z, "h_minus_u")
+    macro(f"TwinDeployedSel{z}", signed(v, 2) if v is not None else "--")
+span_macros("TwinSharedOnConf", [twin_val(n, "confirmation", "all", "on_pct") for n in shared_names], 0, num)
+span_macros("TwinThreeH", [float(three[n, "selection", "all", "h"]["minus_incumbent"]) for n in three_pairs], 2)
+span_macros("TwinThreeU", [float(three[n, "selection", "all", "u"]["minus_incumbent"]) for n in three_pairs], 2)
+assert set(three_pairs) == set(shared_names), "the pairs with a replayed incumbent are those with the shared condition"
+assert all(float(three[n, "selection", "all", "u"]["minus_incumbent"]) > EPS for n in three_pairs), \
+    "A86: on the selection panel, the twin of every pair with the shared condition has a higher mean than the incumbent of its round"
+gap = lambda n, f: abs(twin_val(n, "selection", "all", f + "_h") - twin_val(n, "selection", "all", f + "_u"))
+macro("TwinMovesGapMax", num(max(gap(n, "moves_per_order") for n in pair_of.values()), 2))
+macro("TwinHRGapMax", num(max(gap(n, "hr_pct") for n in pair_of.values()), 1))
+macro("TwinTardyGapOtherMax", num(max(gap(n, "tardy_pct") for n in other_names), 1))
+span_macros("TwinTardySharedH", [twin_val(n, "selection", "all", "tardy_pct_h") for n in shared_names], 1, num)
+span_macros("TwinTardySharedU", [twin_val(n, "selection", "all", "tardy_pct_u") for n in shared_names], 1, num)
+
 # What the edit behind each replayed pair changes in the active leaf of its incumbent (from the round records).
 EDIT_LABEL = {"width": "neighbor width", "projection.starts": "trial starts", "projection.buffer": "buffer",
               "projection.arrivals": "anticipated arrivals", "margin": "margin", "layout": "layout expression",

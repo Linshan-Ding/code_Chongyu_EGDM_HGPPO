@@ -67,6 +67,7 @@ asserted, because the text follows the result.
 
 - [A80] The replay holds one row for every program and every one of its confirmation, selection and diagnostic cases. It reproduces every recorded confirmation score and every released selection mean, and the replayed means of each pair equal the released selection means and the recorded confirmation difference.
 - [A81] No decision of the replayed deployed program ends in a leaf that the implications between its conditions exclude, and the program decides in heavy congestion more often on the selection cases than on the short confirmation cases of its round.
+- [A86] On the selection panel, the twin of every pair with the shared condition has a higher mean than the incumbent of its round, which was itself replayed (Supplementary Table of child and twin against the incumbent).
 - The shares of decisions by regime that fig-program prints are compared with the macros of the text when the figures are built (`paper_assets/figures/data_program.py`).
 
 ## First study
