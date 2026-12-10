@@ -1,28 +1,134 @@
 {
- "note": "Marks rest on the titles of the studies; partial means that the title implies the attribute without stating it.",
+ "note": "For the cited studies, marks rest on the titles: yes means that the title states the attribute, partial that it implies it. The evidence of a mark is a quote from the title as verified in refs/crossref-records.json. The last row is this paper and rests on its content.",
+ "rotate": true,
  "columns": [
   {
+   "key": "dynamic",
+   "header": "Dynamic\\\\scheduling",
+   "block": "Problem"
+  },
+  {
+   "key": "hrc",
+   "header": "Human--robot\\\\collaboration",
+   "block": "Problem"
+  },
+  {
+   "key": "reconfig",
+   "header": "Reconfigurable\\\\resources",
+   "block": "Problem"
+  },
+  {
    "key": "automated",
-   "header": "Automated\\\\design"
+   "header": "Automated\\\\design",
+   "block": "Method"
   },
   {
    "key": "llm",
-   "header": "LLM\\\\variation"
-  },
-  {
-   "key": "dynamic",
-   "header": "Dynamic\\\\scheduling"
+   "header": "LLM\\\\variation",
+   "block": "Method"
   },
   {
    "key": "efficient",
-   "header": "Costly\\\\evaluation"
+   "header": "Costly\\\\evaluation",
+   "block": "Method"
   },
   {
    "key": "conditional",
-   "header": "Conditional\\\\variation"
+   "header": "Conditional\\\\variation",
+   "block": "Method"
   }
  ],
  "studies": [
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "casalino2021petri",
+   "attributes": {
+    "hrc": {
+     "value": "yes",
+     "evidence": "Human-Robot Collaborative Assembly Operations"
+    }
+   }
+  },
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "wang2024hrcflow",
+   "attributes": {
+    "hrc": {
+     "value": "yes",
+     "evidence": "Flow shop scheduling with human-robot collaboration"
+    }
+   }
+  },
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "buckhorst2022lmas",
+   "attributes": {
+    "reconfig": {
+     "value": "yes",
+     "evidence": "Line-less Mobile Assembly System Simultaneous Scheduling and Location Problem"
+    }
+   }
+  },
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "yang2023reconfig",
+   "attributes": {
+    "dynamic": {
+     "value": "yes",
+     "evidence": "Real-time and concurrent optimization of scheduling and reconfiguration for dynamic reconfigurable flow shop"
+    },
+    "reconfig": {
+     "value": "yes",
+     "evidence": "scheduling and reconfiguration for dynamic reconfigurable flow shop"
+    }
+   }
+  },
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "li2025reconfig",
+   "attributes": {
+    "dynamic": {
+     "value": "yes",
+     "evidence": "dynamic reconfigurable shop scheduling"
+    },
+    "reconfig": {
+     "value": "yes",
+     "evidence": "reconfigurable shop scheduling"
+    }
+   }
+  },
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "zheng2025rmc",
+   "attributes": {
+    "dynamic": {
+     "value": "yes",
+     "evidence": "Dynamic scheduling for flexible job-shop"
+    },
+    "reconfig": {
+     "value": "yes",
+     "evidence": "with reconfigurable manufacturing cells"
+    }
+   }
+  },
+  {
+   "group": "Scheduling of reconfigurable and human--robot collaborative systems",
+   "citekey": "li2027islands",
+   "attributes": {
+    "dynamic": {
+     "value": "yes",
+     "evidence": "dynamic scheduling of human-robot collaborative assembly tasks"
+    },
+    "hrc": {
+     "value": "yes",
+     "evidence": "human-robot collaborative assembly tasks"
+    },
+    "reconfig": {
+     "value": "partial",
+     "evidence": "mobile assembly island systems"
+    }
+   }
+  },
   {
    "group": "Genetic programming and algorithm configuration",
    "citekey": "birattari2002racing",

@@ -285,21 +285,38 @@ assert par["Periodic-ATC"] == {"period_minutes": 20.0, "atc_k": 1.0}
 assert par["Urgent-ATC"] == {"atc_k": 1.0}
 assert par["RH-MILP"] == {"milp_seconds": 0.4, "milp_moves": 1}
 assert par["RH-ALNS"] == {"alns_iterations": 20, "alns_moves": 2}
+# The Method column cites the method that was adapted (EoH, EvoDR) or the technique on which a baseline is built (the
+# ATC index, a graph network for scheduling, ALNS, the HiGHS solver). The methods of this paper carry no reference.
+METHOD_REFS = {"EoH": "liu2024eoh", "EvoDR": "qiu2026evodr", "Graph-Residual": "song2023fjsp",
+               "Urgent-ATC": "vepsalainen1987atc", "Periodic-ATC": "vepsalainen1987atc", "RH-ALNS": "ropke2006alns",
+               "RH-MILP": "huangfu2018highs"}
+OWN_METHODS = ("PCE", "PCE-T", "PCE-U", "PCE-T+LLM")
+FIRST_STUDY = ("PCE-T+LLM", *METHOD_REFS)
+
+
+def method_cell(name: str) -> str:
+    ref = rf"~\cite{{{METHOD_REFS[name]}}}" if name in METHOD_REFS else ""
+    return name + ref + (r"$^\ast$" if name in FIRST_STUDY else "")
+
+
 method_rows = [
     ["PCE", "LLM program evolution",
      f"paired children, incumbent-referenced confirmation, population {evolution.POPULATION_LIMIT['paired-program']}"],
     ["PCE-T", "variant of PCE", "conditional child must also beat its twin"],
     ["PCE-U", "variant of PCE", "unconditional children only"],
-    [r"PCE-T+LLM$^\ast$", "variant of PCE", "PCE-T, outer LLM rewrites the workflow"],
-    [r"EoH$^\ast$", "LLM heuristic evolution", "idea and program pairs, population 3"],
-    [r"EvoDR$^\ast$", "LLM rule evolution", "dispatching expression, population 3"],
-    [r"Graph-Residual$^\ast$", "learned policy", "graph network over relocation plans"],
-    [r"Urgent-ATC$^\ast$", "rule", rf"greedy relocation at every event, $\xi={par['Urgent-ATC']['atc_k']:g}$"],
-    [r"Periodic-ATC$^\ast$", "rule", rf"relocation every {par['Periodic-ATC']['period_minutes']:g} min, $\xi={par['Periodic-ATC']['atc_k']:g}$"],
-    [r"RH-ALNS$^\ast$", "rolling horizon", rf"ALNS, {par['RH-ALNS']['alns_iterations']} iterations, at most {par['RH-ALNS']['alns_moves']} moves"],
-    [r"RH-MILP$^\ast$", "rolling horizon", rf"MILP, {par['RH-MILP']['milp_seconds']:g} s limit, at most {par['RH-MILP']['milp_moves']} move"],
+    ["PCE-T+LLM", "variant of PCE", "PCE-T, outer LLM rewrites the workflow"],
+    ["EoH", "LLM heuristic evolution", "idea and program pairs, population 3"],
+    ["EvoDR", "LLM rule evolution", "dispatching expression, population 3"],
+    ["Graph-Residual", "learned policy", "graph network over relocation plans"],
+    ["Urgent-ATC", "rule", rf"greedy relocation at every event, $\xi={par['Urgent-ATC']['atc_k']:g}$"],
+    ["Periodic-ATC", "rule", rf"relocation every {par['Periodic-ATC']['period_minutes']:g} min, $\xi={par['Periodic-ATC']['atc_k']:g}$"],
+    ["RH-ALNS", "rolling horizon", rf"ALNS, {par['RH-ALNS']['alns_iterations']} iterations, at most {par['RH-ALNS']['alns_moves']} moves"],
+    ["RH-MILP", "rolling horizon", rf"MILP, {par['RH-MILP']['milp_seconds']:g} s limit, at most {par['RH-MILP']['milp_moves']} move"],
 ]
-write_table("methods", r"@{}l>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{3.55cm}@{}",
+assert [r[0] for r in method_rows] == [*OWN_METHODS, *METHOD_REFS], "Table III lists the four own methods, then the seven baselines"
+assert len(METHOD_REFS) == 7 and not set(OWN_METHODS) & set(METHOD_REFS), "the seven baselines carry a reference, the own methods none"
+method_rows = [[method_cell(r[0]), *r[1:]] for r in method_rows]
+write_table("methods", r"@{}l>{\raggedright\arraybackslash}p{1.72cm}>{\raggedright\arraybackslash}p{3.3cm}@{}",
             ["Method", "Family", "Setting"], method_rows)
 
 # ================================================================ deployed programs: test and transfer panels
@@ -367,7 +384,9 @@ quart = {k: quantiles(v, n=4) for k, v in rel.items()}
 assert all(quart[b, s][1] < 0 for b in BASELINES for s in "SML"), \
     "A4: the median per-case difference of PCE is negative against every baseline at every size"
 upper_neg = sorted(b for b in BASELINES if all(quart[b, s][2] < 0 for s in "SML"))
-macro("UpperNegNames", ", ".join(NAME[b] for b in upper_neg))
+upper_neg_names = [NAME[b] for b in upper_neg]
+assert len(upper_neg_names) >= 2
+macro("UpperNegNames", ", ".join(upper_neg_names[:-1]) + " and " + upper_neg_names[-1])
 
 # sizes
 size_rank = {}
@@ -496,6 +515,26 @@ assert all(int(arms[m]["pairs_then_is_u"]) == pairs[m] > 0 for m in pairs), \
 macro("PairsPCE", pairs[PCE])
 macro("PairsPCET", pairs[PCET])
 macro("PairsAll", sum(pairs.values()))
+# The size rule of the program language: outside rewrites, both children of an edit use the edited leaf alone exactly
+# when the incumbent with the edited leaf and the incumbent together exceed the leaf limit.
+leaf_limit = int(arms[PCE]["leaf_limit"])
+assert all(int(arms[m]["pairs_leaf_only_by_rule"]) == pairs[m] - int(arms[m]["pairs_rewrite"]) for m in pairs), \
+    "A83: outside rewrites, the unconditional child is the edited leaf alone exactly when the incumbent has more than " \
+    "half the leaf limit"
+leaf_only = int(arms[PCE]["pairs_leaf_only"])
+assert int(arms[PCET]["pairs_leaf_only"]) == 0 < leaf_only < pairs[PCE] and arms[PCE]["leaf_only_seeds"] in map(str, SEEDS) \
+    and 2 * int(arms[PCE]["leaf_only_min_leaves"]) > leaf_limit, \
+    "A83: the size rule replaced the unconditional child by the edited leaf in some pairs of one run of PCE and in no pair of PCE-T"
+macro("LeafLimit", leaf_limit)
+macro("LeafLimitHalf", {6: "six"}[leaf_limit // 2])
+macro("PairsLeafOnly", leaf_only)
+macro("PairsLeafOnlyRun", SEED_NAMES[int(arms[PCE]["leaf_only_seeds"])])
+macro("PairsLeafOnlyFirst", arms[PCE]["leaf_only_first_round"])
+macro("PairsLeafOnlyLast", arms[PCE]["leaf_only_last_round"])
+macro("PairsLeafOnlyMinLeaves", arms[PCE]["leaf_only_min_leaves"])
+macro("PairsLeafOnlyMaxLeaves", arms[PCE]["leaf_only_max_leaves"])
+assert int(arms[PCE]["leaf_only_rounds"]) == int(arms[PCE]["leaf_only_last_round"]) - int(arms[PCE]["leaf_only_first_round"]) + 1, \
+    "A83: the rounds with such pairs are consecutive, so the supplement can name them as a range"
 
 # ================================================================ conditional children of PCE (mechanism)
 assert mech["method"] == PCE and len(candidates) == mech["confirmed_h"]
@@ -551,6 +590,109 @@ assert len(sel["worse"]) == len(worse) and worse_sel_better * 3 >= 2 * len(worse
 macro("MechStillTied", still_tied)
 macro("MechWorseSelBetter", worse_sel_better)
 macro("MechWorseSelBest", num(-min(sel["worse"]), 2))
+
+# What the released selection means say about the twin comparison of the confirmation cases. A pair enters when its
+# twin difference in confirmation is not zero and the twin was archived, so that both selection means exist.
+tied_off = [x for x in sel["tied"] if abs(x) > EPS]
+assert len(tied_off) == len(tied) - still_tied == 1 and tied_off[0] > EPS, \
+    "A76: one tied conditional child differs from its twin on the selection panel, and its mean is the higher one"
+macro("MechTiedSelOff", num(tied_off[0], 2))
+signed_pairs = [r for r in eligible_h if r["selection_h_minus_u"] != "" and abs(float(r["confirmation_h_minus_u"])) > EPS]
+sign_kept = sum(float(r["confirmation_h_minus_u"]) * float(r["selection_h_minus_u"]) > 0 for r in signed_pairs)
+won_archived = [r for r in signed_pairs if r["group"] == "better"]
+assert len(signed_pairs) == len(worse) + len(won_archived) and len(won_archived) == 1 \
+    and float(won_archived[0]["selection_h_minus_u"]) > EPS and sign_kept * 2 < len(signed_pairs), \
+    "A76: fewer than half of the pairs with a nonzero twin difference in confirmation keep its sign on the selection panel, " \
+    "and the one child that beat its twin in confirmation and whose twin was archived has the higher selection mean"
+macro("MechSignPairs", len(signed_pairs))
+macro("MechSignKept", sign_kept)
+reversed_h = [r for r in eligible_h if r["group"] == "worse" and float(r["selection_h_minus_u"]) < -EPS]
+assert len(reversed_h) == worse_sel_better
+rev_runs = defaultdict(int)
+for r in reversed_h:
+    rev_runs[SEED_NAMES[int(r["design_seed"])]] += 1
+rev_top = max(rev_runs, key=rev_runs.get)
+assert len(rev_runs) == 2 and rev_runs[rev_top] == len(reversed_h) - 1, \
+    "A77: all but one of the conditional children that reverse the twin comparison on the selection panel come from one run"
+macro("MechRevTopRun", rev_top)
+macro("MechRevTopCount", rev_runs[rev_top])
+macro("MechRevOtherRun", next(k for k in rev_runs if k != rev_top))
+macro("MechRevNoneRun", "/".join(sorted(set(SEED_NAMES.values()) - set(rev_runs))))
+
+
+def to_incumbent(r: dict, who: str) -> float:
+    """Selection mean of a child minus that of the incumbent it was compared with."""
+    return float(r[f"selection_{who}"]) - float(r["selection_incumbent"])
+
+
+rev_harm = [r for r in reversed_h if to_incumbent(r, "u") > EPS]       # the unconditional twin is worse than the incumbent
+rev_gain = [r for r in reversed_h if r not in rev_harm]
+assert len(rev_harm) > len(rev_gain) > 0 and all(abs(to_incumbent(r, "h")) < 0.25 for r in rev_harm) \
+    and all(to_incumbent(r, "u") > 0.4 for r in rev_harm), \
+    "A78: in most reversals the unconditional twin has a selection mean more than 0.4 min above that of the incumbent, " \
+    "while the conditional child stays within 0.25 min of the incumbent"
+assert all(to_incumbent(r, "h") < to_incumbent(r, "u") < -EPS for r in rev_gain), \
+    "A78: in the other reversals both children have a lower selection mean than the incumbent"
+macro("MechRevHarm", len(rev_harm))
+macro("MechRevHarmUMin", num(min(to_incumbent(r, "u") for r in rev_harm), 2))
+macro("MechRevHarmUMax", num(max(to_incumbent(r, "u") for r in rev_harm), 2))
+macro("MechRevHarmHMin", signed(min(to_incumbent(r, "h") for r in rev_harm), 2))
+macro("MechRevHarmHMax", signed(max(to_incumbent(r, "h") for r in rev_harm), 2))
+macro("MechRevGain", len(rev_gain))
+macro("MechRevGainMin", num(min(-float(r["selection_h_minus_u"]) for r in rev_gain), 2))
+macro("MechRevGainMax", num(max(-float(r["selection_h_minus_u"]) for r in rev_gain), 2))
+assert any(r["h"] == deployment["solver"] for r in reversed_h), \
+    "A79: the deployed program is one of the conditional children that lost to its twin in confirmation and has the lower selection mean"
+
+
+def linear(expr: str) -> dict:
+    """Coefficients of a condition that is written as a signed sum of state features."""
+    out, sign = defaultdict(int), 1
+    for token in expr.split():
+        if token in ("+", "-"):
+            sign = 1 if token == "+" else -1
+        else:
+            assert token.isidentifier(), f"a condition is a signed sum of features: {expr}"
+            out[token] += sign
+    return {k: v for k, v in out.items() if v}
+
+
+# Several pairs can add one and the same condition, so the pairs are not independent pieces of evidence.
+by_condition = defaultdict(list)
+for r in eligible_h:
+    if r["group"] == "worse":
+        by_condition[frozenset(linear(r["condition"]).items())].append(r)
+shared = [g for g in by_condition.values() if len(g) > 1]
+root_condition = linear(deployment["descriptor"]["evolved"]["switch"])
+assert len(shared) == 1 and len({r["design_seed"] for r in shared[0]}) == 1 and all(r in reversed_h for r in shared[0]) \
+    and linear(shared[0][0]["condition"]) == {k: -v for k, v in root_condition.items()}, \
+    "A82: several of the conditional children that lost to their twin, all from one run, add one and the same condition, " \
+    "the negation of the root condition of the deployed program, and each of them reverses on the selection panel"
+rev_conditions = {frozenset(linear(r["condition"]).items()) for r in reversed_h}
+assert len(rev_conditions) == len(reversed_h) - len(shared[0]) + 1 < len(reversed_h), \
+    "A82: the reversals carry fewer distinct conditions than there are reversals"
+shared_rounds = sorted(int(r["generation"]) for r in shared[0])
+macro("MechWorseConditions", len(by_condition))
+macro("MechRevConditions", len(rev_conditions))
+macro("MechSharedPairs", len(shared_rounds))
+macro("MechSharedRounds", ", ".join(map(str, shared_rounds[:-1])) + f" and {shared_rounds[-1]}")
+macro("MechSharedRun", SEED_NAMES[int(shared[0][0]["design_seed"])])
+# The same condition among all admitted conditional children: it also heads children that beat their twin.
+shared_key = linear(shared[0][0]["condition"])
+
+
+def is_shared(expr: str) -> bool:
+    """Whether a condition is the shared signed sum of features; other forms of condition never are."""
+    return all(t in "+-" or t.isidentifier() for t in expr.split()) and linear(expr) == shared_key
+
+
+shared_all = [r for r in eligible_h if is_shared(r["condition"])]
+shared_other = sorted(int(r["generation"]) for r in shared_all if r not in shared[0])
+assert len({r["design_seed"] for r in shared_all}) == 1 and len(shared_other) == 2 \
+    and all(r["group"] == "better" for r in shared_all if r not in shared[0]), \
+    "A82: the shared condition also heads two admitted children of the same run that beat their twin in confirmation"
+macro("MechSharedAdmitted", len(shared_all))
+macro("MechSharedOtherRounds", " and ".join(map(str, shared_other)))
 for m, key in ((PCET, "PCET"),):
     a = arms[m]
     macro(f"MechBeatInc{key}", a["h_beat_incumbent"])
@@ -636,6 +778,390 @@ for k, label in (("heavy", "Heavy"), ("moderate", "Moderate"), ("light", "Light"
 assert regimes["heavy"]["projection"]["starts"] >= regimes["moderate"]["projection"]["starts"] > regimes["light"]["projection"]["starts"] \
     and regimes["heavy"]["width"] > regimes["moderate"]["width"] == regimes["light"]["width"], \
     "A26: the deployed program tries more starts and wider relocation neighborhoods as g rises"
+
+
+
+def active(p):
+    """The leaf on the first branch of a program."""
+    return active(p["then"]) if "switch" in p else p
+
+
+def with_active(p, leaf):
+    return {**p, "then": with_active(p["then"], leaf)} if "switch" in p else leaf
+
+
+# The deployed program is switch(c1, U, P) with U its unconditional twin and P the incumbent of its round, and U is P
+# with an edited active leaf. Where c1 > 0 it runs U. Where c1 <= 0 it runs P, which chooses the leaf of U unless the
+# active leaf is reached, that is, unless c2 > 0 (c2 > 0 implies c3 > 0). The two programs therefore prescribe
+# different decisions only for c1 <= 0 < c2, the moderate regime, where the twin runs the heavy-congestion leaf.
+twin_tree = read_json(ABL / "freeze.json")["catalog"][next(
+    r["matched_u"] for r in eligible_h if r["h"] == deployment["solver"])]["evolved"]
+assert tree["then"] == twin_tree == with_active(tree["else"], regimes["heavy"]) and active(tree["else"]) == regimes["moderate"] \
+    and regimes["moderate"] != regimes["heavy"], \
+    "A85: the deployed program and its unconditional twin prescribe different decisions only in moderate congestion, " \
+    "where the twin runs the heavy-congestion leaf"
+
+# ================================================================ replay of conditional children and their twins
+# paper_assets/scripts/twin_replay.py simulated the conditional children of PCE that beat the incumbent but lost to
+# their unconditional twin on the confirmation cases, and these twins, once more: on the confirmation cases of their
+# round, on the selection panel and on the diagnostic panel. The analysis was designed after the selection means of
+# these programs were known, so it is exploratory. TWIN_PARTIAL=1 skips the completeness checks while the replay is
+# still running; no table or macro of such a run may be committed.
+TWIN_PARTIAL = os.environ.get("TWIN_PARTIAL") == "1"
+twin_rows = read_csv(DERIVED / "twin-replay.csv")
+twin = {(r["pair"], r["panel"], r["scope"]): r for r in read_csv(DERIVED / "twin-summary.csv")}
+three = {(r["pair"], r["panel"], r["scope"], r["role"]): r for r in read_csv(DERIVED / "twin-threeway.csv")}
+regime = {(r["panel"], r["scope"]): r for r in read_csv(DERIVED / "twin-regimes.csv")}
+worse_h = sorted((r for r in eligible_h if r["group"] == "worse"), key=lambda r: (int(r["design_seed"]), int(r["generation"])))
+assert len(worse_h) == len(worse)
+pair_of = {r["h"]: f"{SEED_NAMES[int(r['design_seed'])]}/{r['generation']}" for r in worse_h}
+n_diag = 36
+twin_cases = PHASES["a"] + PHASES["b"] + paper["selection_cases"] + n_diag
+if not TWIN_PARTIAL:
+    assert len(twin_rows) == 2 * len(worse_h) * twin_cases and len({(r["program"], r["case"]) for r in twin_rows}) == len(twin_rows), \
+        "A80: every program of the replay has one row for each of its confirmation, selection and diagnostic cases"
+    assert all(r["reproduced"] == "1" for r in twin_rows if r["panel"] != "diagnostic"), \
+        "A80: the replay reproduces every recorded confirmation score and every released selection mean"
+    for r in worse_h:
+        t, c = twin[pair_of[r["h"]], "selection", "all"], twin[pair_of[r["h"]], "confirmation", "all"]
+        assert abs(float(t["mean_h"]) - float(r["selection_h"])) <= EPS and abs(float(t["mean_u"]) - float(r["selection_u"])) <= EPS \
+            and abs(float(c["h_minus_u"]) - float(r["confirmation_h_minus_u"])) <= 1e-6 \
+            and int(t["cases"]) == paper["selection_cases"] and int(c["cases"]) == PHASES["a"] + PHASES["b"], \
+            "A80: the replayed means of a pair equal the released selection means and the recorded confirmation difference"
+macro("TwinPrograms", 2 * len(worse_h))
+macro("TwinEpisodes", thousands(len(twin_rows)))
+
+
+def twin_stat(r: dict, panel: str, field: str, scope: str = "all") -> float:
+    return float(twin[pair_of[r["h"]], panel, scope][field])
+
+
+def side(r: dict, panel: str) -> int:
+    """-1 if the 95% interval of the twin difference lies below zero, 1 if it lies above zero, 0 if it holds zero."""
+    lo, hi = twin_stat(r, panel, "ci95_low"), twin_stat(r, panel, "ci95_high")
+    return -1 if hi < 0 else (1 if lo > 0 else 0)
+
+
+def pair_mark(r: dict) -> str:
+    """A dagger for the pairs that added one and the same condition and a star for the deployed program, as in
+    Fig. 5(b), and a double dagger for a pair whose unconditional twin is the edited leaf alone (size rule, A83)."""
+    marks = [m for m, on in ((r"\dagger", r in shared[0]), (r"\ddagger", r["u_leaf_only"] == "True"),
+                             (r"\star", r["h"] == deployment["solver"])) if on]
+    return f"$^{{{''.join(marks)}}}$" if marks else ""
+
+
+def fine(*values: float) -> int:
+    """Decimals of a twin difference and its interval: two, or three when all values are below 0.05 min in size or
+    when a nonzero value would be printed as 0.00, so that an interval that excludes zero is not printed as one
+    that touches it."""
+    return 3 if max(abs(v) for v in values) < 0.05 or any(0 < abs(v) < 0.005 for v in values) else 2
+
+
+# Pairs of the replay in which the size rule made the unconditional twin the edited leaf alone.
+twin_leaf_only = [r for r in worse_h if r["u_leaf_only"] == "True"]
+assert twin_leaf_only and all(r in shared[0] and r in reversed_h for r in twin_leaf_only) \
+    and all(r["u_leaf_only"] == "False" for r in worse_h if r not in shared[0]), \
+    "A83: among the replayed pairs, the unconditional twin is the edited leaf alone only in pairs that added the shared " \
+    "condition, and each of them reverses on the selection panel"
+leaf_only_rounds = [r["generation"] for r in twin_leaf_only]
+assert len(leaf_only_rounds) == 2 and len({r["design_seed"] for r in twin_leaf_only}) == 1
+macro("TwinLeafOnly", len(twin_leaf_only))
+macro("TwinLeafOnlyRounds", " and ".join(leaf_only_rounds))
+macro("TwinLeafOnlyLeaves", " and ".join(r["incumbent_leaves"] for r in twin_leaf_only))
+macro("MechLeafOnlyAdmitted", sum(r["u_leaf_only"] == "True" for r in eligible_h))
+
+
+sel_side = {r["h"]: side(r, "selection") for r in worse_h}
+macro("TwinSelBelow", sum(v < 0 for v in sel_side.values()))
+macro("TwinSelCover", sum(v == 0 for v in sel_side.values()))
+macro("TwinSelAbove", sum(v > 0 for v in sel_side.values()))
+holm = {r["h"]: twin_stat(r, "selection", "holm_p") for r in worse_h}
+macro("TwinHolmSig", sum(v < 0.05 for v in holm.values()))
+macro("TwinHolmMin", pval(min(holm.values())))
+diag_lower = [r for r in worse_h if twin_stat(r, "diagnostic", "h_minus_u") < -EPS]
+macro("TwinDiagLower", len(diag_lower))
+macro("TwinDiagBelow", sum(side(r, "diagnostic") < 0 for r in worse_h))
+macro("TwinDiagAbove", sum(side(r, "diagnostic") > 0 for r in worse_h))
+macro("TwinRevDiagLower", sum(r in diag_lower for r in reversed_h))
+
+# What the text states about the intervals of the twin difference (A87). The manuscript names the pairs below and
+# above zero, so these statements are pinned here and fail if the complete replay says otherwise.
+sel_below = [r for r in worse_h if sel_side[r["h"]] < 0]
+sel_above = [r for r in worse_h if sel_side[r["h"]] > 0]
+rev_cover = [r for r in reversed_h if sel_side[r["h"]] == 0]
+holm_sig = [r for r in worse_h if holm[r["h"]] < 0.05]
+deployed_twin = next(r for r in worse_h if r["h"] == deployment["solver"])
+if not TWIN_PARTIAL:
+    assert sel_below and all(r in shared[0] and r in reversed_h for r in sel_below) and len(sel_below) < len(shared[0]) \
+        and len({r["design_seed"] for r in sel_below}) == 1, \
+        "A87: the pairs whose selection interval lies below zero are some, not all, of the pairs with the shared condition"
+    assert len(sel_below) + len(rev_cover) == len(reversed_h) and deployed_twin in rev_cover, \
+        "A87: the interval of every other reversal holds zero, that of the deployed program among them"
+    assert len(sel_above) == 1 and sel_above[0] not in reversed_h and abs(twin_stat(sel_above[0], "selection", "h_minus_u")) < 0.01, \
+        "A87: one pair lies above zero, by less than 0.01 min"
+    first = min(sel_below, key=lambda r: twin_stat(r, "selection", "h_minus_u"))
+    assert first == sel_below[0] and {r["h"] for r in holm_sig} == {first["h"], sel_above[0]["h"]}, \
+        "A87: after Holm's adjustment, the first pair below zero, which has the largest difference, and the pair above zero stay significant"
+    assert side(deployed_twin, "diagnostic") == 0, \
+        "A87: the diagnostic interval of the deployed program and its twin holds zero"
+macro("TwinRevCover", len(rev_cover))
+macro("TwinSelBelowRun", SEED_NAMES[int(sel_below[0]["design_seed"])] if sel_below else "--")
+macro("TwinSelBelowRounds", " and ".join(r["generation"] for r in sel_below) or "--")
+macro("TwinSelBelowDeltas", " and ".join(signed(twin_stat(r, "selection", "h_minus_u"), 2) for r in sel_below) or "--")
+macro("TwinSelBelowHolmP", pval(holm[sel_below[0]["h"]]) if sel_below else "--")
+macro("TwinSelBelowHolmKept", sum(r in holm_sig for r in sel_below))
+macro("TwinSelAboveRun", SEED_NAMES[int(sel_above[0]["design_seed"])] if sel_above else "--")
+macro("TwinSelAboveRound", sel_above[0]["generation"] if sel_above else "--")
+macro("TwinSelAboveDelta", num(twin_stat(sel_above[0], "selection", "h_minus_u"), 3) if sel_above else "--")
+
+# What the text states about the diagnostic panel (A89). It names the pairs whose interval lies below zero there and
+# bounds the differences of those above zero, so these statements are pinned as well.
+diag_below = [r for r in worse_h if side(r, "diagnostic") < 0]
+diag_above = [r for r in worse_h if side(r, "diagnostic") > 0]
+diag_above_bound = -(-max((abs(twin_stat(r, "diagnostic", "h_minus_u")) for r in diag_above), default=0.0) // 0.01) / 100
+if not TWIN_PARTIAL:
+    assert all(abs(twin_stat(r, p, "h_minus_u")) > EPS for r in worse_h for p in ("selection", "diagnostic")) \
+        and all((twin_stat(r, "selection", "h_minus_u") < 0) == (twin_stat(r, "diagnostic", "h_minus_u") < 0) for r in worse_h), \
+        "A89: on the diagnostic panel, every twin difference has the sign that it has on the selection panel"
+    assert diag_below and all(r in shared[0] for r in diag_below) and len({r["design_seed"] for r in diag_below}) == 1 \
+        and [r for r in sel_below if r in diag_below] == sel_below[:1], \
+        "A89: the pairs whose diagnostic interval lies below zero carry the shared condition, and only the first pair " \
+        "lies below zero on both panels"
+    assert diag_above and all(r not in reversed_h for r in diag_above) and sel_above[0] in diag_above \
+        and all(abs(twin_stat(r, "diagnostic", "h_minus_u")) < diag_above_bound for r in diag_above) and diag_above_bound <= 0.05, \
+        "A89: the pairs whose diagnostic interval lies above zero are not reversals, the pair above zero on the " \
+        "selection panel among them, and they differ by less than 0.05 min"
+macro("TwinDiagBelowRun", SEED_NAMES[int(diag_below[0]["design_seed"])] if diag_below else "--")
+macro("TwinDiagBelowRounds", " and ".join(r["generation"] for r in diag_below) or "--")
+macro("TwinDiagAboveBound", f"{diag_above_bound:.2f}" if diag_above else "--")
+macro("TwinDiagAbovePairs", " and ".join(f"round {r['generation']} of run {SEED_NAMES[int(r['design_seed'])]}"
+                                         for r in diag_above) or "--")
+macro("TwinBothBelowRound", next((r["generation"] for r in sel_below if r in diag_below), "--"))
+PAIR_WORD ={"A/2": "ATwo", "A/11": "AEleven", "A/14": "AFourteen", "A/18": "AEighteen", "A/22": "ATwentyTwo",
+             "A/29": "ATwentyNine", "B/10": "BTen", "B/11": "BEleven", "C/26": "CTwentySix"}
+assert set(PAIR_WORD) == set(pair_of.values())
+twin_table = []
+for r in worse_h:
+    name = pair_of[r["h"]]
+    t, d, c = twin[name, "selection", "all"], twin[name, "diagnostic", "all"], twin[name, "confirmation", "all"]
+    word = PAIR_WORD[name]
+    ts, ds = [float(t[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")], [float(d[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")]
+    macro(f"TwinSel{word}", signed(ts[0], fine(*ts)))
+    macro(f"TwinSelCI{word}", ci(ts[1], ts[2], fine(*ts)))
+    macro(f"TwinDiag{word}", signed(ds[0], fine(*ds)))
+    macro(f"TwinDiagCI{word}", ci(ds[1], ds[2], fine(*ds)))
+    macro(f"TwinOnConf{word}", num(float(c["on_pct"]), 0))
+    macro(f"TwinOnSel{word}", num(float(t["on_pct"]), 0))
+    cond = " ".join(rf"\mathit{{{w.replace('_', r'\_')}}}" if w.isidentifier() else w for w in r["condition"].split())
+    outcome = {"h": "child", "u": "twin", "other": "another child", "unchanged": "none"}[r["promotion_outcome"]]
+    twin_table.append([name + pair_mark(r), f"${cond}$", signed(float(c["h_minus_u"]), fine(float(c["h_minus_u"]))),
+                       signed(ts[0], fine(*ts)), ci(ts[1], ts[2], fine(*ts)),
+                       pval(float(t["holm_p"])), f"{t['wins']}/{t['ties']}/{t['losses']}",
+                       signed(ds[0], fine(*ds)), ci(ds[1], ds[2], fine(*ds)),
+                       num(float(c["on_pct"]), 0), num(float(t["on_pct"]), 0), outcome])
+write_table("supp-twins", "@{}llr" + "rcrc" + "rc" + "rr" + "l@{}",
+            ["Pair", "New condition", r"$\Delta$", r"$\Delta$", r"95\% CI", r"$p_{\mathrm{Holm}}$", "W/T/L",
+             r"$\Delta$", r"95\% CI", "Conf.", "Sel.", "Promoted"], twin_table,
+            head=[r"& & Conf. & \multicolumn{4}{c}{Selection panel} & \multicolumn{2}{c}{Diagnostic panel} & "
+                  r"\multicolumn{2}{c}{On (\%)} & \\",
+                  r"\cmidrule(lr){3-3}\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}"])
+
+
+
+def cell(key: tuple, field: str, nd: int, fmt=num) -> str:
+    """A value of the replay summary, or a dash while the replay has not reached that part (TWIN_PARTIAL)."""
+    r = twin.get(key)
+    return fmt(float(r[field]), nd) if r is not None and r[field] != "" else "--"
+
+
+# by size: twin difference and share of decisions with the new condition on; schedule statistics of both programs
+size_table = []
+for r in worse_h:
+    name = pair_of[r["h"]]
+    key = (name, "selection", "all")
+    size_table.append([name + pair_mark(r), *(cell((name, "selection", z), "h_minus_u", 2, signed) for z in "SML"),
+                       cell((name, "confirmation", "all"), "on_pct", 0), *(cell((name, "selection", z), "on_pct", 0) for z in "SML"),
+                       cell(key, "moves_per_order_h", 2), cell(key, "moves_per_order_u", 2),
+                       cell(key, "hr_pct_h", 1), cell(key, "hr_pct_u", 1), cell(key, "tardy_pct_h", 1), cell(key, "tardy_pct_u", 1)])
+write_table("supp-twins-size", "@{}l" + "rrr" + "rrrr" + "rr" * 3 + "@{}",
+            ["Pair", "S", "M", "L", "Conf.", "S", "M", "L", "Child", "Twin", "Child", "Twin", "Child", "Twin"], size_table,
+            head=[r"& \multicolumn{3}{c}{Selection $\Delta$ by size} & \multicolumn{4}{c}{On (\%)} & "
+                  r"\multicolumn{2}{c}{Moves per order} & \multicolumn{2}{c}{Mode HR (\%)} & \multicolumn{2}{c}{Tardy orders (\%)} \\",
+                  r"\cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(l){13-14}"])
+
+# the pairs whose incumbent is itself a replayed program: child and twin against the incumbent they were compared with
+three_pairs = sorted({k[0] for k in three if k[1:3] == ("selection", "all")}, key=lambda n: (n[0], int(n[2:])))
+assert set(three_pairs) <= set(pair_of.values()) and {k[3] for k in three} == {"h", "u"}
+three_table = []
+for name in three_pairs:
+    h, u = three[name, "selection", "all", "h"], three[name, "selection", "all", "u"]
+    three_table.append([name + pair_mark(next(r for r in worse_h if pair_of[r["h"]] == name)),
+                        signed(float(h["minus_incumbent"]), 2), ci(float(h["ci95_low"]), float(h["ci95_high"]), 2),
+                        f"{h['wins']}/{h['ties']}/{h['losses']}",
+                        signed(float(u["minus_incumbent"]), 2), ci(float(u["ci95_low"]), float(u["ci95_high"]), 2),
+                        f"{u['wins']}/{u['ties']}/{u['losses']}"])
+write_table("supp-twins-three", "@{}l" + "rcc" * 2 + "@{}",
+            ["Pair", r"$\Delta$", r"95\% CI", "W/T/L", r"$\Delta$", r"95\% CI", "W/T/L"], three_table,
+            head=[r"& \multicolumn{3}{c}{Child $-$ incumbent} & \multicolumn{3}{c}{Twin $-$ incumbent} \\",
+                  r"\cmidrule(lr){2-4}\cmidrule(l){5-7}"])
+macro("TwinThreePairs", len(three_pairs))
+
+# Ranges for the text of the supplement: the pairs with the shared condition, the deployed pair and the schedules.
+def twin_val(name: str, panel: str, scope: str, field: str):
+    r = twin.get((name, panel, scope))
+    return float(r[field]) if r is not None and r[field] != "" else None
+
+
+def span_macros(prefix: str, values: list, nd: int, fmt=signed) -> None:
+    """Smallest and largest of the values, or dashes while the replay has not reached them (TWIN_PARTIAL)."""
+    done = all(v is not None for v in values)
+    macro(prefix + "Min", fmt(min(values), nd) if done else "--")
+    macro(prefix + "Max", fmt(max(values), nd) if done else "--")
+
+
+shared_names = [pair_of[r["h"]] for r in sorted(shared[0], key=lambda r: int(r["generation"]))]
+other_names = [n for n in pair_of.values() if n not in shared_names]
+deployed_name = next(pair_of[r["h"]] for r in worse_h if r["h"] == deployment["solver"])
+for z in "SML":
+    span_macros(f"TwinSharedSel{z}", [twin_val(n, "selection", z, "h_minus_u") for n in shared_names], 2)
+    span_macros(f"TwinSharedOn{z}", [twin_val(n, "selection", z, "on_pct") for n in shared_names], 0, num)
+    v = twin_val(deployed_name, "selection", z, "h_minus_u")
+    macro(f"TwinDeployedSel{z}", signed(v, 2) if v is not None else "--")
+span_macros("TwinSharedOnConf", [twin_val(n, "confirmation", "all", "on_pct") for n in shared_names], 0, num)
+
+
+def share_range(values: list) -> str:
+    """A range of shares in percent for running text, or one value when the rounded ends agree."""
+    lo, hi = num(min(values), 0), num(max(values), 0)
+    return rf"{lo}\%" if lo == hi else rf"{lo}\% to {hi}\%"
+
+
+# The shared condition was on far less often on the full-size cases than on the confirmation cases of its rounds.
+shared_on_conf = [twin_val(n, "confirmation", "all", "on_pct") for n in shared_names]
+shared_on_sel = [twin_val(n, "selection", "all", "on_pct") for n in shared_names]
+assert min(shared_on_conf) - max(shared_on_sel) > 15, \
+    "A88: for every pair with the shared condition, the share of decisions with the condition on is more than 15 " \
+    "points lower on the selection panel than the lowest share on the confirmation cases"
+macro("TwinSharedOnConfRange", share_range(shared_on_conf))
+macro("TwinSharedOnSelRange", share_range(shared_on_sel))
+for z in "SML":
+    by_size = [twin_val(n, "selection", z, "on_pct") for n in shared_names]
+    macro(f"TwinSharedOn{z}Range", share_range(by_size) if all(v is not None for v in by_size) else "--")
+span_macros("TwinThreeH", [float(three[n, "selection", "all", "h"]["minus_incumbent"]) for n in three_pairs], 2)
+span_macros("TwinThreeU", [float(three[n, "selection", "all", "u"]["minus_incumbent"]) for n in three_pairs], 2)
+assert set(three_pairs) == set(shared_names), "the pairs with a replayed incumbent are those with the shared condition"
+assert all(float(three[n, "selection", "all", "u"]["minus_incumbent"]) > EPS for n in three_pairs), \
+    "A86: on the selection panel, the twin of every pair with the shared condition has a higher mean than the incumbent of its round"
+gap = lambda n, f: abs(twin_val(n, "selection", "all", f + "_h") - twin_val(n, "selection", "all", f + "_u"))
+macro("TwinMovesGapMax", num(max(gap(n, "moves_per_order") for n in pair_of.values()), 2))
+macro("TwinHRGapMax", num(max(gap(n, "hr_pct") for n in pair_of.values()), 1))
+macro("TwinTardyGapOtherMax", num(max(gap(n, "tardy_pct") for n in other_names), 1))
+span_macros("TwinTardySharedH", [twin_val(n, "selection", "all", "tardy_pct_h") for n in shared_names], 1, num)
+span_macros("TwinTardySharedU", [twin_val(n, "selection", "all", "tardy_pct_u") for n in shared_names], 1, num)
+
+# What the edit behind each replayed pair changes in the active leaf of its incumbent (from the round records).
+EDIT_LABEL = {"width": "neighbor width", "projection.starts": "trial starts", "projection.buffer": "buffer",
+              "projection.arrivals": "anticipated arrivals", "margin": "margin", "layout": "layout expression",
+              "dispatch": "dispatch expression", "gate": "gate", "pairs": "pairs"}
+EDIT_ORDER = ["generators", "width", "pairs", "projection.arrivals", "projection.starts", "projection.buffer", "layout",
+              "dispatch", "gate", "margin"]
+
+
+def edit_text(r: dict) -> str:
+    e = json.loads(r["edit"])
+    if any(k.startswith("calendar.") for k in e):
+        assert all(old is None for k, (old, _) in e.items() if k.startswith(("calendar.", "base.")))
+        return "calendar leaf in place of the planning leaf"
+    assert set(e) <= set(EDIT_ORDER) and all(None not in v for v in e.values()), f"unexpected edit: {e}"
+    parts = []
+    for k in EDIT_ORDER:
+        if k not in e:
+            continue
+        old, new = e[k]
+        if k == "generators":
+            more, less = [g for g in new if g not in old], [g for g in old if g not in new]
+            parts += ["generators " + " and ".join(x for x in (
+                "plus " + ", ".join(g.replace("_", " ") for g in more) if more else "",
+                "minus " + ", ".join(g.replace("_", " ") for g in less) if less else "") if x)]
+        else:
+            show = (lambda v: f"{v:g}") if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (old, new)) \
+                else (lambda v: rf"\texttt{{{v}}}")
+            parts.append(rf"{EDIT_LABEL[k]} {show(old)}\,$\to$\,{show(new)}")
+    return ", ".join(parts)
+
+
+edit_table = [[pair_of[r["h"]] + pair_mark(r), OPERATOR[r["operator"]], r["incumbent_leaves"], r["u_leaves"], edit_text(r)]
+              for r in worse_h]
+write_table("supp-twins-edits", "@{}llrr" + r">{\raggedright\arraybackslash}p{84mm}" + "@{}",
+            ["Pair", "Slot", "Incumbent", "Twin", "Change of the active leaf"], edit_table,
+            head=[r"& & \multicolumn{2}{c}{Leaves} & \\", r"\cmidrule(lr){3-4}"])
+small = [r for r in worse_h if r["operator"] != "rewrite"]
+assert all(1 <= len(json.loads(r["edit"])) <= 2 for r in small) and len(small) == len(worse_h) - 1, \
+    "A84: apart from one rewrite, the edit behind each replayed pair changed one or two fields of the active leaf"
+# The pairs with the shared condition are nested: the child of one round is the incumbent of the next, and the first of
+# them was applied to the twin of the deployed program. With one condition at every root, the children therefore
+# run that twin wherever the condition is off.
+chain = sorted(shared[0], key=lambda r: int(r["generation"]))
+deployed_pair = next(r for r in worse_h if r["h"] == deployment["solver"])
+assert chain[0]["incumbent"] == deployed_pair["matched_u"] and all(b["incumbent"] == a["h"] for a, b in zip(chain, chain[1:])) \
+    and len({r["condition"] for r in chain}) == 1, \
+    "A84: the children with the shared condition are nested, each on the previous one and the first on the twin of the " \
+    "deployed program, and write the condition identically"
+# Where the shared condition is off, these children run the twin of the deployed program, whose active leaf is the
+# heavy-congestion leaf, while their own twins run an edited leaf with fewer trial starts and a smaller buffer.
+abl_catalog = read_json(ABL / "freeze.json")["catalog"]
+shared_leaves = [active(abl_catalog[r["matched_u"]]["evolved"])["projection"] for r in chain]
+assert active(abl_catalog[chain[0]["incumbent"]]["evolved"]) == regimes["heavy"] \
+    and len({x["starts"] for x in shared_leaves}) == 1 and shared_leaves[0]["starts"] < regimes["heavy"]["projection"]["starts"] \
+    and max(x["buffer"] for x in shared_leaves) < regimes["heavy"]["projection"]["buffer"], \
+    "A84: the twins of the pairs with the shared condition try fewer starts with a smaller buffer than the " \
+    "heavy-congestion leaf, which their conditional children keep where the condition is off"
+macro("TwinSharedStarts", shared_leaves[0]["starts"])
+# The nested children are close to each other on the selection panel; the pairs differ through their twins.
+child_means, twin_means = [float(r["selection_h"]) for r in chain], [float(r["selection_u"]) for r in chain]
+child_spread, twin_spread = max(child_means) - min(child_means), max(twin_means) - min(twin_means)
+assert child_spread < 0.5 < twin_spread and max(child_means) < min(twin_means), \
+    "A84: the selection means of the children with the shared condition lie within half a minute of each other and " \
+    "below those of their twins, which spread more widely"
+macro("TwinSharedChildSpread", num(child_spread, 2))
+macro("TwinSharedTwinSpread", num(twin_spread, 2))
+macro("TwinSharedBufferMax", f"{max(x['buffer'] for x in shared_leaves):g}")
+macro("TwinThreeUAbove", sum(float(three[n, "selection", "all", "u"]["ci95_low"]) > 0 for n in three_pairs))
+three_h_cover = sum(float(three[n, "selection", "all", "h"]["ci95_low"]) <= 0 <= float(three[n, "selection", "all", "h"]["ci95_high"])
+                    for n in three_pairs)
+assert TWIN_PARTIAL or three_h_cover == len(three_pairs), \
+    "A86: against the incumbent of its round, the interval of every child with the shared condition holds zero"
+macro("TwinThreeHCover", three_h_cover)
+
+# share of the decisions at which the new condition is on, and whether it switches within a case
+conf_switching = sum(int(twin[pair_of[r["h"]], "confirmation", "all"]["cases_switching"]) for r in worse_h)
+macro("TwinConfCases", len(worse_h) * (PHASES["a"] + PHASES["b"]))
+macro("TwinConfSwitching", conf_switching)
+sel_switching = sum(int(twin[pair_of[r["h"]], "selection", "all"]["cases_switching"]) for r in worse_h)
+macro("TwinSelCases", thousands(sum(int(twin[pair_of[r["h"]], "selection", "all"]["cases"]) for r in worse_h)))
+macro("TwinSelSwitching", thousands(sel_switching))
+shift = [abs(twin_stat(r, "selection", "on_pct") - twin_stat(r, "confirmation", "on_pct")) for r in worse_h]
+macro("TwinOnShiftMax", num(max(shift), 0))
+macro("TwinOnShiftOverTen", sum(x > 10 for x in shift))
+
+# The deployed program by regime: shares of its decisions on the confirmation cases of its round and on the panels.
+# One decimal, so that the three shares of a panel add up to 100; fig-program prints the selection shares with the
+# same rounding (figures/data_program.py compares its numbers with these macros).
+dep_pair = pair_of[deployment["solver"]]
+for panel, key in (("confirmation", "Conf"), ("selection", "Sel"), ("diagnostic", "Diag")):
+    g = regime[panel, "all"]
+    for name in ("heavy", "moderate", "light"):
+        macro(f"Regime{name.capitalize()}{key}", num(float(g[f"{name}_pct"]), 1))
+for scope, key in (("size=S", "S"), ("size=M", "M"), ("size=L", "L"), ("load=0.65", "Low"), ("load=0.95", "High")):
+    if ("selection", scope) in regime:
+        macro(f"RegimeHeavySel{key}", num(float(regime["selection", scope]["heavy_pct"]), 1))
+        macro(f"RegimeLightSel{key}", num(float(regime["selection", scope]["light_pct"]), 1))
+macro("RegimeDecisions", thousands(sum(int(regime[panel, "all"]["decisions"]) for panel in ("confirmation", "selection", "diagnostic"))))
+macro("RegimeIdleDecisions", sum(int(regime[panel, "all"]["idle_decisions"]) for panel in ("confirmation", "selection", "diagnostic")))
+assert all(int(g["unreachable_decisions"]) == 0 for g in regime.values()), \
+    "A81: no decision of the replayed deployed program ends in a leaf that the implications between its conditions exclude"
+assert float(regime["selection", "all"]["heavy_pct"]) > float(regime["confirmation", "all"]["heavy_pct"]), \
+    "A81: the deployed program decides in heavy congestion more often on the selection cases than on the short confirmation cases of its round"
 
 # ================================================================ search curves
 cv = defaultdict(list)
@@ -1075,6 +1601,153 @@ macro("FactorLoadRatio", num(fm[PCE, "load", "0.95"] / fm[PCE, "load", "0.65"], 
 macro("FactorRelocRatio", num(100 * (fm[PCE, "relocation", "2.0"] - fm[PCE, "relocation", "0.5"]) / fm[PCE, "relocation", "0.5"], 0))
 macro("FactorUrgentRelocRatio", num(100 * (fm["Urgent-ATC", "relocation", "2.0"] - fm["Urgent-ATC", "relocation", "0.5"]) / fm["Urgent-ATC", "relocation", "0.5"], 0))
 
+# ================================================================ schedule behavior (post hoc re-simulation)
+# paper_assets/scripts/schedule_stats.py ran the deployed programs once more on the test panel and recorded what their
+# schedules do. A method is reported only if every one of its cases reproduces the published mean tardiness. The
+# fixed-layout rule is a reference without published values, not a compared method. SCHEDULE_PARTIAL=1 skips the
+# completeness checks while the re-simulation is still running; no table or macro of such a run may be committed.
+PARTIAL = os.environ.get("SCHEDULE_PARTIAL") == "1"
+SCHED = {"PCE": PCE, "EoH": "eoh", "EvoDR": "evodr", "Urgent-ATC": "Urgent-ATC", "Periodic-ATC": "Periodic-ATC", "RH-ALNS": "RH-ALNS"}
+REFERENCE = "Fixed-ATC"
+SUFFIX = {"PCE": "PCE", "EoH": "EoH", "EvoDR": "EvoDR", "Urgent-ATC": "Urgent", "Periodic-ATC": "Periodic", "RH-ALNS": "ALNS",
+          REFERENCE: "Fixed"}
+sched_case = defaultdict(list)
+for r in read_csv(DERIVED / "schedule-stats.csv"):
+    sched_case[r["method"], r["case"]].append(r)
+if PARTIAL:                                                      # keep only the cases whose online runs are all on file
+    sched_case = defaultdict(list, {k: g for k, g in sched_case.items() if len(g) == (len(ONLINE_SEEDS) if k[0] == "RH-ALNS" else 1)})
+n_test = sum(n for _, n in PANELS["blind"].values())
+for name in SUFFIX:
+    groups = [g for (m, _), g in sched_case.items() if m == name]
+    runs = len(ONLINE_SEEDS) if name == "RH-ALNS" else 1
+    if not PARTIAL:
+        assert len(groups) == n_test and all(len(g) == runs for g in groups), \
+            f"{name} is re-simulated on all {n_test} test cases with {runs} online run(s) per case"
+    if name == REFERENCE:
+        assert all(r["published"] == "" for g in groups for r in g), "the fixed-layout reference has no published values"
+        continue
+    assert all(r["reproduced"] == "1" and abs(avg(float(x["mean_tardiness"]) for x in g) - float(r["published"])) <= EPS
+               for g in groups for r in g), \
+        f"A70: the re-simulation reproduces the published mean tardiness of every test case of {name}"
+    if not PARTIAL:
+        assert abs(avg(avg(float(r["mean_tardiness"]) for r in g) for g in groups) - mean[SCHED[name]]) < 1e-6, \
+            f"A70: the re-simulated test mean of {name} equals the released one"
+
+SCHED_STAT = {
+    "tardiness": lambda r: float(r["mean_tardiness"]),
+    "moves": lambda r: int(r["moves"]) / int(r["orders"]),
+    "transit": lambda r: 100 * float(r["transit_minutes"]) / (int(r["resources"]) * float(r["makespan"])),
+    "busy": lambda r: 100 * float(r["busy_minutes"]) / (int(r["resources"]) * float(r["makespan"])),
+    "H": lambda r: 100 * int(r["ops_H"]) / int(r["operations"]),
+    "R": lambda r: 100 * int(r["ops_R"]) / int(r["operations"]),
+    "HR": lambda r: 100 * int(r["ops_HR"]) / int(r["operations"]),
+    "tardy": lambda r: 100 * int(r["tardy_orders"]) / int(r["orders"]),
+}
+
+
+def sched(name: str, stat: str, **where: str) -> float:
+    """Mean over the test cases (equal weights) of a per-case statistic, itself a mean over the online runs of the case."""
+    groups = [g for (m, _), g in sched_case.items() if m == name and all(g[0][k] == v for k, v in where.items())]
+    return avg(avg(SCHED_STAT[stat](r) for r in g) for g in groups)
+
+
+def cross_share(name: str) -> float:
+    rows_ = [r for (m, _), g in sched_case.items() if m == name for r in g]
+    return 100 * sum(int(r["moves_cross_stage"]) for r in rows_) / sum(int(r["moves"]) for r in rows_)
+
+
+for name in SUFFIX:
+    assert all(int(r["unconfigured"]) == 0 and int(r["ops_H"]) + int(r["ops_R"]) + int(r["ops_HR"]) == int(r["operations"])
+               for (m, _), g in sched_case.items() if m == name for r in g), "every operation has a mode and no resource is unconfigured"
+if not PARTIAL:
+    for name, code in SCHED.items():                             # the re-simulated factor means are those of Table VI
+        for factor, level in (("relocation", "0.5"), ("relocation", "2.0"), ("load", "0.65"), ("load", "0.95")):
+            assert abs(sched(name, "tardiness", **{factor: level}) - fm[code, factor, level]) < 1e-6, (name, factor, level)
+rows = []
+for name in SUFFIX:
+    rows.append([name + (r"$^\dagger$" if name == REFERENCE else ""),
+                 num(sched(name, "moves", relocation="0.5"), 2), num(sched(name, "moves", relocation="2.0"), 2),
+                 num(sched(name, "transit"), 1), num(sched(name, "H"), 1), num(sched(name, "R"), 1), num(sched(name, "HR"), 1),
+                 num(sched(name, "tardy"), 1), num(sched(name, "tardiness"), 1)])
+write_table("schedule", "@{}l" + "r" * 8 + "@{}",
+            ["Method", r"$\eta=0.5$", r"$\eta=2.0$", r"\shortstack{Transit\\(\%)}", "H", "R", "HR", r"\shortstack{Tardy\\(\%)}",
+             r"\shortstack{$\bar{T}$\\(min)}"], rows, groups={len(SCHED): r"\midrule"},
+            head=[r" & \multicolumn{2}{c}{Moves per order} & & \multicolumn{3}{c}{Operations (\%)} & & \\",
+                  r"\cmidrule(lr){2-3} \cmidrule(lr){5-7}"])
+macro("SchMethods", {6: "six"}[len(SCHED)])
+macro("SchEpisodes", thousands(sum(len(g) for g in sched_case.values())))
+for name, suffix in SUFFIX.items():
+    macro(f"SchMoves{suffix}", num(sched(name, "moves"), 2))
+    macro(f"SchMovesFast{suffix}", num(sched(name, "moves", relocation="0.5"), 2))
+    macro(f"SchMovesSlow{suffix}", num(sched(name, "moves", relocation="2.0"), 2))
+    macro(f"SchTransit{suffix}", num(sched(name, "transit"), 1))
+    macro(f"SchHR{suffix}", num(sched(name, "HR"), 1))
+    macro(f"SchTardy{suffix}", num(sched(name, "tardy"), 1))
+    macro(f"SchBusy{suffix}", num(sched(name, "busy"), 1))
+    if name != REFERENCE:
+        macro(f"SchCross{suffix}", num(cross_share(name), 0))
+fixed = {key: sched(REFERENCE, "tardiness", **where) for key, where in
+         (("all", {}), ("fast", {"relocation": "0.5"}), ("slow", {"relocation": "2.0"}), ("low", {"load": "0.65"}), ("high", {"load": "0.95"}))}
+macro("FixedMean", num(fixed["all"]))
+fixed_gain = {n: 100 * (fixed["all"] - sched(n, "tardiness")) / fixed["all"] for n in ("Urgent-ATC", "PCE")}
+macro("FixedVsUrgent", num(fixed_gain["Urgent-ATC"], 0))
+macro("FixedVsPCE", num(fixed_gain["PCE"], 0))
+macro("FixedVsUrgentFast", num(100 * (fixed["fast"] - sched("Urgent-ATC", "tardiness", relocation="0.5")) / fixed["fast"], 0))
+macro("FixedVsUrgentSlow", num(100 * (fixed["slow"] - sched("Urgent-ATC", "tardiness", relocation="2.0")) / fixed["slow"], 0))
+macro("FixedVsPCEFast", num(100 * (fixed["fast"] - sched("PCE", "tardiness", relocation="0.5")) / fixed["fast"], 0))
+macro("FixedVsPCESlow", num(100 * (fixed["slow"] - sched("PCE", "tardiness", relocation="2.0")) / fixed["slow"], 0))
+macro("SchMovesDropPCE", num(100 * (1 - sched("PCE", "moves", relocation="2.0") / sched("PCE", "moves", relocation="0.5")), 0))
+macro("SchMovesDropUrgent", num(100 * (1 - sched("Urgent-ATC", "moves", relocation="2.0") / sched("Urgent-ATC", "moves", relocation="0.5")), 0))
+macro("SchHRGainPCE", num(sched("PCE", "HR") - sched(REFERENCE, "HR"), 1))
+macro("SchMovesLowPCE", num(sched("PCE", "moves", load="0.65"), 2))
+macro("SchMovesHighPCE", num(sched("PCE", "moves", load="0.95"), 2))
+macro("SchHRLowPCE", num(sched("PCE", "HR", load="0.65"), 1))
+macro("SchHRHighPCE", num(sched("PCE", "HR", load="0.95"), 1))
+
+# qualitative claims of Section V-C and V-H on the re-simulated schedules
+sched_order = sorted(SCHED, key=lambda n: sched(n, "tardiness"))  # the six re-simulated methods by test mean
+low4, high2 = sched_order[:4], sched_order[4:]
+assert sched_order[:2] == ["PCE", "EoH"] and set(high2) == {"Periodic-ATC", "RH-ALNS"}, \
+    "A71: PCE and EoH have the lowest test means of the re-simulated methods, Periodic-ATC and RH-ALNS the highest"
+assert max(sched(n, "moves") for n in low4) < min(sched(n, "moves") for n in high2), \
+    "A71: the four re-simulated programs with the lowest tardiness make fewer moves per order than Periodic-ATC and RH-ALNS"
+assert sched("RH-ALNS", "transit") > sched("PCE", "transit"), "A71: the resources of RH-ALNS spend more time in transit than those of PCE"
+assert all(sched(n, "moves", relocation="2.0") < sched(n, "moves", relocation="0.5") for n in low4) \
+    and all(sched(n, "moves", relocation="2.0") > sched(n, "moves", relocation="0.5") for n in high2), \
+    "A72: the four programs with the lowest tardiness move less at the slow relocation, Periodic-ATC and RH-ALNS move more"
+assert abs(sched("PCE", "moves", load="0.95") - sched("PCE", "moves", load="0.65")) \
+    < abs(sched("PCE", "moves", relocation="2.0") - sched("PCE", "moves", relocation="0.5")), \
+    "A72: the load ratio changes the moves per order of PCE less than the relocation multiplier does"
+hr_order = sorted(SUFFIX, key=lambda n: -sched(n, "HR"))
+assert set(hr_order[:2]) == {"PCE", "EoH"} and hr_order[-1] == REFERENCE, \
+    "A73: PCE and EoH run the highest shares of operations in mode HR and the fixed-layout reference the lowest"
+assert min(sched(n, "HR") for n in high2) > max(sched(n, "HR") for n in ("EvoDR", "Urgent-ATC")) \
+    and min(sched(n, "tardiness") for n in high2) > max(sched(n, "tardiness") for n in ("EvoDR", "Urgent-ATC")), \
+    "A73: Periodic-ATC and RH-ALNS reach higher shares of mode HR than EvoDR and Urgent-ATC at a higher tardiness"
+assert all(int(r["moves"]) == 0 for (m, _), g in sched_case.items() if m == REFERENCE for r in g), "A74: the fixed-layout reference never relocates"
+assert fixed["all"] > max(sched(n, "tardiness") for n in SCHED), "A74: the fixed-layout reference has the highest mean tardiness"
+assert 100 / 3 < fixed_gain["Urgent-ATC"] < fixed_gain["PCE"], \
+    "A74: greedy relocation lowers the mean tardiness of the fixed layout by more than a third, and PCE lowers it further"
+assert min(SUFFIX, key=lambda n: sched(n, "tardy")) == "PCE" and sched("PCE", "tardy") > 80, \
+    "A75: PCE has the lowest share of tardy orders, and this share exceeds 80%"
+assert sched(REFERENCE, "busy") < min(sched(n, "busy") for n in SCHED), \
+    "A74: the resources of the fixed-layout reference are busy for a smaller share of their time than under every relocating program"
+within = {n: 100 - cross_share(n) for n in SCHED}                # share of the moves that stay within a stage, in percent
+assert min(within["PCE"], within["EoH"]) > 2 * max(v for n, v in within.items() if n not in ("PCE", "EoH")), \
+    "A73: PCE and EoH make a larger share of their moves within a stage than the other re-simulated programs"
+macro("SchBusyMin", num(min(sched(n, "busy") for n in SCHED), 1))
+macro("SchBusyMax", num(max(sched(n, "busy") for n in SCHED), 1))
+macro("SchWithinPCE", num(within["PCE"], 0))
+macro("SchWithinEoH", num(within["EoH"], 0))
+macro("SchWithinOtherMax", num(max(v for n, v in within.items() if n not in ("PCE", "EoH")), 0))
+urgent_gain = {k: 1 - sched("Urgent-ATC", "tardiness", relocation=lv) / fixed[k] for k, lv in (("fast", "0.5"), ("slow", "2.0"))}
+assert urgent_gain["fast"] > urgent_gain["slow"] > 0, \
+    "A74: the gain of greedy relocation over the fixed layout is positive at both relocation multipliers and larger at the fast one"
+macro("SchMovesMin", num(min(sched(n, "moves") for n in low4), 2))
+macro("SchMovesMax", num(max(sched(n, "moves") for n in low4), 2))
+macro("SchTardyLowPCE", num(sched("PCE", "tardy", load="0.65"), 1))
+macro("SchTardyHighPCE", num(sched("PCE", "tardy", load="0.95"), 1))
+
 sd = defaultdict(dict)
 for r in seed_rows:
     sd[r["study"], r["panel"], r["method"]][int(r["design_seed"])] = float(r["mean_tardiness"])
@@ -1108,10 +1781,13 @@ assert max(t_family) > min(t_eoh), "A64: on the transfer panel, the runs of the 
 macro("FamilyRunMax", num(max(family_runs), 2))
 macro("FamilyRunMin", num(min(family_runs), 2))
 macro("RivalRunMin", num(min(rival_runs), 2))
+# the sentence of Section V-B speaks of the fifteen runs of this family, so the range of the standard deviation is taken over it
+family_sd = {k: run_sd[k] for k in family}
+assert min(family_sd, key=family_sd.get) == ("formal-v4", LLM), "PCE-T+LLM has the smallest standard deviation between its runs"
+sd_max = max(family_sd, key=family_sd.get)
 macro("RunSDLLM", num(run_sd["formal-v4", LLM], 2))
-macro("RunSDMin", num(min(v for k, v in run_sd.items() if k != ("formal-v4", LLM)), 2))
-macro("RunSDMax", num(max(run_sd.values()), 2))
-macro("RunSDMaxName", NAME[max(run_sd, key=run_sd.get)[1]])
+macro("RunSDMax", num(family_sd[sd_max], 2))
+macro("RunSDMaxName", ("the first-study " if sd_max == ("formal-v4", PCET) else "") + NAME[sd_max[1]])
 macro("TFamilyRunMin", num(min(t_family), 2))
 macro("TFamilyRunMax", num(max(t_family), 2))
 macro("TEoHRunMin", num(min(t_eoh), 2))

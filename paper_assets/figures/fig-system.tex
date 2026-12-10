@@ -1,0 +1,140 @@
+% Fig. 1 of the manuscript: the RHCA scheduling problem. Two columns, 181 mm.
+% (a) system: ordered stages, one to three parallel cells per stage, one worker and one robot per cell at most, relocation
+%     of idle resources into idle cells (configs/env.yaml, data/generator.py);
+% (b) execution modes and processing times (data/schema.py: p_H = b/e_w, p_R = b/e_r, p_HR = gamma * min(p_H, p_R));
+% (c) decision at an event: state -> program -> composite action (environment/state.py: CompositeAction), hard mask,
+%     next event (configs/env.yaml: ORDER_ARRIVAL, OPERATION_FINISH, RELOCATION_FINISH).
+% The layout in (a) is an illustration with the counts of size S (4 stages, 7 cells, 5 workers, 4 robots); it is not a
+% generated instance.
+\documentclass[border=1pt]{standalone}
+\input{scifig-preamble}
+\usepackage{fontawesome5}
+\pdfmapfile{+fontawesome5.map}
+\colorlet{movecolor}{oipurple!75!black}
+\tikzset{
+  ptitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt},
+  cell/.style={draw, rounded corners=1.2pt, minimum width=12mm, minimum height=7.4mm, inner sep=0pt, line width=0.5pt},
+  cellH/.style={cell, fill=oiblue!14},
+  cellR/.style={cell, fill=oiorange!20},
+  cellHR/.style={cell, fill=oigreen!20},
+  cellE/.style={cell, fill=white},
+  stage/.style={draw=oigray, dashed, rounded corners=2pt, line width=0.45pt, inner sep=0pt},
+  stagetab/.style={font=\scriptsize, anchor=south, inner sep=1pt},
+  flow/.style={-{Stealth[length=1.7mm]}, line width=0.8pt},
+  move/.style={-{Stealth[length=1.7mm]}, line width=0.7pt, movecolor, dash pattern=on 2pt off 1.2pt},
+  sep/.style={line width=0.4pt, oigray!60, dash pattern=on 1.5pt off 1.5pt},
+  lab/.style={font=\scriptsize, inner sep=0.8pt},
+  card/.style={draw, rounded corners=1.6pt, line width=0.55pt, inner sep=1.4pt, font=\scriptsize, align=center},
+  chip/.style={draw=oigray, rounded corners=1.2pt, line width=0.4pt, inner sep=1.2pt, font=\scriptsize, align=center,
+               fill=oigray!8},
+  bar/.style={line width=0.4pt, draw=black}}
+% resource icons, centred on the given point
+\newcommand{\worker}[1]{\node[font=\footnotesize, text=oiblue, inner sep=0pt] at (#1) {\faUser};}
+\newcommand{\robot}[1]{\node[font=\footnotesize, text=oivermilion, inner sep=0pt] at (#1) {\faRobot};}
+\newcommand{\freeslot}[1]{\draw[line width=0.35pt, oigray, dash pattern=on 0.8pt off 0.8pt] (#1) circle (1.7mm);}
+% a cell with its two slots: \acell{name}{x}{y}{style}{worker slot}{robot slot}; a slot is w, r or -
+\newcommand{\acell}[6]{%
+  \node[#4] (#1) at (#2,#3) {};
+  \coordinate (#1-w) at ($(#1.center)+(-2.9mm,0)$);
+  \coordinate (#1-r) at ($(#1.center)+(2.9mm,0)$);
+  \if#5w\worker{#1-w}\else\freeslot{#1-w}\fi
+  \if#6r\robot{#1-r}\else\freeslot{#1-r}\fi}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  % ============================ (a) system ============================
+  \node[ptitle] at (0,0) {(a) Reconfigurable human--robot collaborative assembly system};
+  % stages: 2, 1, 3 and 1 parallel cells
+  \acell{c1}{19.4mm}{-17.6mm}{cellHR}{w}{r}
+  \acell{c2}{19.4mm}{-27.2mm}{cellH}{w}{-}
+  \acell{c3}{36.2mm}{-24.6mm}{cellR}{-}{r}
+  \acell{c4}{53mm}{-12.8mm}{cellHR}{w}{r}
+  \acell{c5}{53mm}{-22.4mm}{cellH}{w}{-}
+  \acell{c6}{53mm}{-32mm}{cellR}{-}{r}
+  \acell{c7}{69.8mm}{-22.4mm}{cellH}{w}{-}
+  \foreach \k/\x in {1/19.4mm,2/36.2mm,3/53mm,4/69.8mm} {
+    \node[stage, minimum width=14mm, minimum height=29.4mm] (st\k) at (\x,-22.4mm) {};
+    \node[stagetab] at (st\k.north) {Stage \k};
+  }
+  % waiting orders at the congested stage
+  \foreach \dx in {-3.6mm,0mm,3.6mm} {\pic[scale=0.5] at ($(36.2mm,-12.6mm)+(\dx,0)$) {job};}
+  \node[lab, anchor=north] at (36.2mm,-14.2mm) {queue};
+  % order flow
+  \pic[scale=0.8] at (3.2mm,-20.6mm) {job};
+  \pic[scale=0.8] at (5.2mm,-24.2mm) {job};
+  \node[lab, anchor=north, align=center] at (4.3mm,-27.2mm) {orders\\[-1pt]arrive};
+  \draw[flow] (8.4mm,-22.4mm) -- (st1.west);
+  \draw[flow] (st1.east) -- (st2.west);
+  \draw[flow] (st2.east) -- (st3.west);
+  \draw[flow] (st3.east) -- (st4.west);
+  \draw[flow] (st4.east) -- ++(3.2mm,0);
+  \node[font=\footnotesize, text=oigreen!80!black, inner sep=0pt] at (84.2mm,-22.2mm) {\faFlagCheckered};
+  \node[lab, anchor=north, align=center] at (84.4mm,-24.8mm) {completed\\[-1pt]orders};
+  % relocations of idle resources into free places: one forms a collaborative pair, one crosses to the next stage
+  \draw[move] (c2-w) .. controls +(3mm,-9mm) and +(-8mm,-9.5mm) .. node[lbl, text=movecolor, pos=0.42] {$\tau_{qmm'}$} (c3-w);
+  \draw[move] (c6-r) .. controls +(6mm,-5.2mm) and +(-1mm,-9mm) .. (c7-r);
+  % legend
+  \begin{scope}[yshift=-43.4mm]
+    \worker{1.6mm,0} \node[lab, anchor=west] at (3mm,0) {worker};
+    \robot{14.4mm,0} \node[lab, anchor=west] at (16.2mm,0) {robot};
+    \freeslot{26.6mm,0} \node[lab, anchor=west] at (28.5mm,0) {free place};
+    \node[cellH, minimum width=3.4mm, minimum height=2.8mm] at (44.2mm,0) {};
+    \node[cellR, minimum width=3.4mm, minimum height=2.8mm] at (48.2mm,0) {};
+    \node[cellHR, minimum width=3.4mm, minimum height=2.8mm] at (52.2mm,0) {};
+    \node[lab, anchor=west] at (54.1mm,0) {modes H, R, HR};
+    \draw[move] (73.4mm,0) -- (78.6mm,0);
+    \node[lab, anchor=west] at (79mm,0) {relocation};
+  \end{scope}
+  % ============================ (b) execution modes ============================
+  \draw[sep] (92.6mm,-1mm) -- (92.6mm,-45mm);
+  \begin{scope}[xshift=95.2mm]
+    \node[ptitle] at (0,0) {(b) Execution modes};
+    \foreach \row/\style/\w/\r/\len/\mode/\fill/\formula in {
+        0/cellH/w/-/15.2mm/H/oiblue!45/{$b/\phi^{\mathrm{H}}$},
+        1/cellR/-/r/12.4mm/R/oiorange!60/{$b/\phi^{\mathrm{R}}$},
+        2/cellHR/w/r/9.3mm/HR/oigreen!55/{$\gamma\min\{b/\phi^{\mathrm{H}},\,b/\phi^{\mathrm{R}}\}$}} {
+      \begin{scope}[yshift={-11.6mm-\row*11.1mm}]
+        \acell{m\row}{6.2mm}{0mm}{\style}{\w}{\r}
+        \node[lab, anchor=south west, inner sep=0pt] at (0.2mm,4.7mm) {mode \mode};
+        \draw[bar, fill=\fill] (15mm,-2.6mm) rectangle ++(\len,3mm);
+        \node[lab, anchor=south west, inner sep=0pt] at (15mm,1.5mm) {\formula};
+      \end{scope}
+    }
+    \draw[line width=0.4pt, -{Stealth[length=1.5mm]}] (15mm,-38.8mm) -- (32.6mm,-38.8mm);
+    \draw[line width=0.4pt] (15mm,-38mm) -- (15mm,-39.6mm);
+    \node[lab, anchor=north west, inner sep=0pt] at (15mm,-40.4mm) {processing time};
+    \node[lab, anchor=north west, inner sep=0pt, align=left] at (0.2mm,-39.4mm) {$\gamma<1$};
+  \end{scope}
+  % ============================ (c) decision at an event ============================
+  \draw[sep] (131.7mm,-1mm) -- (131.7mm,-45mm);
+  \begin{scope}[xshift=134.2mm]
+    \node[ptitle] at (0,0) {(c) Decision at an event};
+    % events
+    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev1) at (7.3mm,-9.4mm) {order\\[-1pt]arrival};
+    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev2) at (23.3mm,-9.4mm) {operation\\[-1pt]completion};
+    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev3) at (39.3mm,-9.4mm) {relocation\\[-1pt]completion};
+    % state, program, action
+    \node[card, fill=oisky!18, minimum width=13mm, minimum height=9mm] (state) at (7.3mm,-23.4mm) {state\\[-0.5pt]$s_t$};
+    \node[card, fill=oiorange!25, minimum width=13mm, minimum height=9mm, line width=0.8pt] (prog) at (23.3mm,-23.4mm)
+      {program\\[-0.5pt]$P$};
+    \node[card, fill=oigreen!15, minimum width=14.2mm, minimum height=9mm] (act) at (39.3mm,-23.4mm)
+      {action\\[-0.5pt]$\alpha_t=(L,\Sigma)$};
+    \draw[flow] (ev1.south) -- (state.north);
+    \draw[line width=0.8pt] (ev2.south) -- ++(0,-2.6mm) coordinate (join) -| ([xshift=2.4mm]state.north);
+    \draw[line width=0.8pt] (ev3.south) |- (join);
+    \draw[flow] (join -| {$(state.north)+(2.4mm,0)$}) -- ([xshift=2.4mm]state.north);
+    \draw[flow] (state.east) -- (prog.west);
+    \draw[flow] (prog.east) -- (act.west);
+    % the two parts of the composite action
+    \node[chip, fill=white, minimum width=23mm, minimum height=4.2mm, anchor=east] (pl) at (46.4mm,-32.4mm)
+      {relocation plan $L$};
+    \node[chip, fill=white, minimum width=23mm, minimum height=4.2mm, anchor=east] (ps) at (46.4mm,-37.4mm)
+      {operation starts $\Sigma$};
+    \draw[line width=0.5pt] (act.south) -- (act.south |- pl.north);
+    % next event
+    \draw[flow, rounded corners=2pt] (ps.south -| act.south) -- ++(0,-3.4mm) -| (state.south);
+    \node[lab, anchor=center, fill=white, inner sep=1pt] at (23.3mm,-42.9mm) {simulate to the next event};
+    \node[lab, anchor=north west, inner sep=0pt, align=left] at (9.6mm,-30.4mm) {hard mask\\[-0.5pt]$\alpha_t\in\mathcal{A}(s_t)$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

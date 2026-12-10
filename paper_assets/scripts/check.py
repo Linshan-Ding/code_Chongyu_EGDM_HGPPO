@@ -880,6 +880,9 @@ if not ZH and ya.exists():
         if ack and not re.sub(r"\\paperaiuse(?:\{\})?|\s", "", ack.group(1)):
             uncited = uncited[:ack.start()] + uncited[ack.end():]
             notes.append("anonymity: the reviewer copy keeps an acknowledgment with the AI-use disclosure only")
+        if ycfg.get("review_copy_prints_ai_use", True) is False:
+            notes.append("anonymity: the reviewer copy carries no AI-use statement by the authors' decision "
+                         "(review_copy_prints_ai_use); IEEE asks for it in the acknowledgments of a submitted article")
         # The authors may decide to print the repository address in the reviewer copy although it names them:
         # submission.yaml then sets review_copy_prints_repository, and only this one address is let through.
         repo_url = (ycfg.get("repository") or "").strip()

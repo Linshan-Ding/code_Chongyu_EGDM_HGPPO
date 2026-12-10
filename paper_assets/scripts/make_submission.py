@@ -285,7 +285,9 @@ switches = [                                          # \global: the file is rea
     f"\\gdef\\paperaiuse{{{esc(d.get('ai_use', '') or '')}}}",   # not an identity: printed in both branches
 ]
 if anon:                                              # identities and funding stay out of the review sources
-    blind = [switches[0], "\\gdef\\papercredit{}", "\\gdef\\paperfunding{}", "\\gdef\\paperrepo{}", switches[4],
+    # review_copy_prints_ai_use: false is the authors' decision to leave the statement out of the review copy
+    aiuse = switches[4] if cfg.get("review_copy_prints_ai_use", True) else "\\gdef\\paperaiuse{}"
+    blind = [switches[0], "\\gdef\\papercredit{}", "\\gdef\\paperfunding{}", "\\gdef\\paperrepo{}", aiuse,
              "\\author{}"]
     fm.write_text("% generated from submission.yaml by make_submission.py -- do not edit\n"
                   "% anonymous submission: author block intentionally empty (see submission/Title_Page.pdf)\n"
