@@ -13,6 +13,7 @@ import math
 from typing import Iterable
 
 from rhca.baselines.base import DecisionPolicy, RuleBaselineConfig
+from rhca.sim.entities import CellActivity, OperationStatus
 from rhca.sim.masks import InvalidActionError, validate_composite_action
 from rhca.sim.state import CompositeAction, ResourceAssignment, ScheduleAssignment
 
@@ -63,8 +64,8 @@ def _schedule_options(
         raise RuntimeError("environment has not been reset")
     used_ops = {x.operation_id for x in prefix}
     used_cells = {x.cell_id for x in prefix}
-    ready = [op for op in state.operations if op.operation_id not in used_ops and op.status.value == "READY"]
-    idle_cells = [c for c in state.cells if c.cell_id not in used_cells and c.activity.value == "IDLE"]
+    ready = [op for op in state.operations if op.operation_id not in used_ops and op.status is OperationStatus.READY]
+    idle_cells = [c for c in state.cells if c.cell_id not in used_cells and c.activity is CellActivity.IDLE]
     options = []
     for op in ready:
         for cell in idle_cells:

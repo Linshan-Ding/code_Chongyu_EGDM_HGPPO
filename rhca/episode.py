@@ -26,6 +26,7 @@ from rhca.config import options as default_options
 from rhca.config import project
 from rhca.problem.generator import InstanceGenerator
 from rhca.problem.io import load_instance_csv
+from rhca.sim.entities import OperationStatus
 from rhca.sim.env import AssemblyEnv
 from rhca.sim.state import CompositeAction, ResourceAssignment, ScheduleAssignment
 from rhca.util import file_hash, json_digest, packed_read, packed_write, write_json
@@ -108,7 +109,7 @@ def terminal(state, count):
     routes, bookings = defaultdict(list), defaultdict(list)
     for op in state.operations:
         if (
-            op.status.value != "DONE"
+            op.status is not OperationStatus.DONE
             or op.completion_time <= op.start_time
             or state.cells[op.assigned_cell].stage != op.stage
         ):
@@ -134,16 +135,21 @@ def terminal(state, count):
 
 
 def simulate(spec, desc, *, observer=None):
-    """Run one episode and return (row, order results, encoded actions).
+    """Run one episode and return (row, order results, encoded actions, log).
 
-    ``observer(env, policy, action)`` is called before every step; the search
-    uses it to record state features without touching the policy.
+    For a program, ``log`` has one entry per decision event:
+    [time, tardiness accrued until the next event, *observable features].
+    The accrued values add up to the total tardiness of the episode, so they
+    attribute the objective to the states in which it was incurred. For a rule
+    baseline ``log`` is None. ``observer(env, policy, action)`` is called
+    before every step.
     """
     case, fingerprint = instance(spec)
     limit = default_options()["event_limit"]
     env = AssemblyEnv(project())
     env.reset(case)
     policy = solver(desc, env)
+    log = [] if "program" in desc else None
     times, actions = [], []
     trace = hashlib.sha256()
     total = 0.0
@@ -151,12 +157,15 @@ def simulate(spec, desc, *, observer=None):
         start = perf_counter()
         action = policy.act(env)
         times.append(1000 * (perf_counter() - start))
-        trace.update(repr((env._last_state.time, action)).encode())
+        now = env._last_state.time
+        trace.update(repr((now, action)).encode())
         actions.append(code(action))
         if observer is not None:
             observer(env, policy, action)
         state, _, done, info = env.step(action)
         total += info["reward_twt"]
+        if log is not None:
+            log.append([now, -info["reward_twt"], *policy.values])
         if done:
             break
     else:
@@ -182,7 +191,9 @@ def simulate(spec, desc, *, observer=None):
         trace=trace.hexdigest(),
         data_hash=fingerprint,
     )
-    return row, orders, actions
+    if log is not None:
+        row.update(usage=policy.usage, reached=policy.reached, taken=policy.taken)
+    return row, orders, actions, log
 
 
 def witness_path(root, key, case_id):
@@ -209,7 +220,7 @@ def run_episode(root, spec, desc, *, allow_invalid=False):
                 raise ValueError("Episode identity changed")
             return row
         try:
-            row, orders, actions = simulate(spec, desc)
+            row, orders, actions, log = simulate(spec, desc)
         except (ValueError, RuntimeError, ArithmeticError, AssertionError) as e:
             if not allow_invalid or "program" not in desc:
                 raise
@@ -222,8 +233,13 @@ def run_episode(root, spec, desc, *, allow_invalid=False):
             packed_write(path, dict(row=row))
             return row
         row = dict(identity=identity, **row)
-        packed_write(path, dict(row=row, orders=orders, actions=actions))
+        packed_write(path, dict(row=row, orders=orders, actions=actions, log=log))
         return row
+
+
+def episode_log(root, spec, desc):
+    """The stored event log of a program episode (see ``simulate``)."""
+    return packed_read(witness_path(root, json_digest(desc), spec["instance_id"]))["log"]
 
 
 def replay(root, spec, desc):

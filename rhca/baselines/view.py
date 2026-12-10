@@ -16,6 +16,7 @@ class EventView:
     def __init__(self, env):
         self.env = env
         self._ratios = self._candidates = None
+        self._moved_layouts = [None, {}]  # current layout and validated moves of this event
 
     def __getattr__(self, key):
         return getattr(self.env, key)

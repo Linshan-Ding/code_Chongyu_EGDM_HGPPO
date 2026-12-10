@@ -1,6 +1,7 @@
 """Shared fixtures: recorded v1 reference results and small instance specifications."""
 
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -9,9 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SIZES = {"S": (4, 7, 5, 4, 35, 3), "M": (6, 12, 8, 7, 80, 5), "L": (8, 18, 12, 10, 160, 8)}
 
 
+@lru_cache(maxsize=1)
+def _golden():
+    return json.loads((ROOT / "tests/golden/v1_golden.json").read_text(encoding="utf8"))
+
+
 @pytest.fixture(scope="session")
 def golden():
-    return json.loads((ROOT / "tests/golden/v1_golden.json").read_text(encoding="utf8"))
+    return _golden()
+
+
+def v1_spec(index):
+    """Specification of a recorded first-study case (overloaded, deep backlog)."""
+    return _golden()["instances"][index]["spec"]
 
 
 def v2_descriptor(old):

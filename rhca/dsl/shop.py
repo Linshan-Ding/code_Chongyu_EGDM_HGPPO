@@ -9,8 +9,11 @@ used.
 from functools import cache
 import math
 
+from rhca.sim.entities import OperationStatus
 from rhca.sim.masks import InvalidActionError, validate_composite_action
 from rhca.sim.state import CompositeAction, ResourceAssignment
+
+READY, BLOCKED, DONE = OperationStatus.READY, OperationStatus.BLOCKED, OperationStatus.DONE
 
 
 def joint_action(moves=(), starts=()):
@@ -39,6 +42,22 @@ class PlantModel:
         self.duration = duration
         self.minimum = {(p, s): equipment.minimum_processing_time(p, s)
                         for p, route in enumerate(equipment.product_routes) for s in route}
+        self.cell_stage = tuple(equipment.cell_stage)
+        self._products = range(len(equipment.product_routes))
+        self._rows = {}
+
+    def duration_row(self, stage, worker, robot):
+        """Processing times of all products in a cell staffing, with log(1/time); None if unusable."""
+        key = (stage, worker, robot)
+        try:
+            return self._rows[key]
+        except KeyError:
+            times = [self.duration(p, stage, worker, robot) for p in self._products]
+            row = None
+            if any(t is not None for t in times):
+                row = (times, [None if t is None else math.log(1 / t) for t in times])
+            self._rows[key] = row
+            return row
 
     @staticmethod
     def current_layout(state):
@@ -59,6 +78,26 @@ class PlantModel:
 
     @staticmethod
     def moved_layout(env, base, moves):
+        """Layout after legal resource moves, or None if the simulator rejects them.
+
+        An event view caches the result per move tuple: within one event the
+        simulator state and the current layout do not change. Layouts are
+        read-only for all callers.
+        """
+        cache = getattr(env, "_moved_layouts", None)
+        if cache is not None:
+            if cache[0] is None:
+                cache[0] = base
+            if cache[0] is base or cache[0] == base:
+                try:
+                    return cache[1][moves]
+                except KeyError:
+                    layout = cache[1][moves] = PlantModel._moved_layout(env, base, moves)
+                    return layout
+        return PlantModel._moved_layout(env, base, moves)
+
+    @staticmethod
+    def _moved_layout(env, base, moves):
         try:
             plan = validate_composite_action(env.sim, joint_action(moves))
         except InvalidActionError:
@@ -110,10 +149,10 @@ class ShopModel(PlantModel):
         # Work in progress is charged through cell availability in clearance_cost.
         first = {}
         for op in state.operations:
-            if op.status.value != "DONE":
+            if op.status is not DONE:
                 first[op.order_id] = min(first.get(op.order_id, op.route_position), op.route_position)
         for op in state.operations:
-            if op.status.value in ("READY", "BLOCKED"):
+            if op.status is READY or op.status is BLOCKED:
                 upstream = op.route_position - first[op.order_id]
                 load[op.stage] += self.base[op.product_type][op.stage] / (1 + upstream)
         return load
@@ -186,7 +225,7 @@ class ShopModel(PlantModel):
         orders = {order.order_id: order for order in state.orders}
         pending = {}
         for op in state.operations:
-            if op.status.value in ("READY", "BLOCKED"):
+            if op.status is READY or op.status is BLOCKED:
                 pending.setdefault(op.order_id, []).append(op)
         load = [0.] * len(self.cells)
         for order_id, ops in pending.items():

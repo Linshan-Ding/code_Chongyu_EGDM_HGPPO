@@ -27,7 +27,7 @@ def _episodes(golden, *, rules, sizes):
 def _check(golden, **selection):
     count = 0
     for spec, desc, expected in _episodes(golden, **selection):
-        row, _, _ = simulate(spec, desc)
+        row = simulate(spec, desc)[0]
         got = (row["z"], row["events"], row["trace"], row["data_hash"])
         want = tuple(expected[k] for k in ("z", "events", "trace", "data_hash"))
         assert got == want, (desc, spec["instance_id"])
@@ -54,3 +54,13 @@ def test_rule_baselines_match_v1_on_small_cases(golden):
 @pytest.mark.slow
 def test_rule_baselines_match_v1_on_medium_and_large_cases(golden):
     assert _check(golden, rules=True, sizes="ML") == 32
+
+
+def test_programs_match_v1_on_small_cases(golden):
+    """The nine champion programs of the first study on six small cases."""
+    assert _check(golden, rules=False, sizes="S") == 54
+
+
+@pytest.mark.slow
+def test_programs_match_v1_on_medium_and_large_cases(golden):
+    assert _check(golden, rules=False, sizes="ML") == 39
