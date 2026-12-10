@@ -1044,6 +1044,14 @@ assert active(abl_catalog[chain[0]["incumbent"]]["evolved"]) == regimes["heavy"]
     "A84: the twins of the pairs with the shared condition try fewer starts with a smaller buffer than the " \
     "heavy-congestion leaf, which their conditional children keep where the condition is off"
 macro("TwinSharedStarts", shared_leaves[0]["starts"])
+# The nested children are close to each other on the selection panel; the pairs differ through their twins.
+child_means, twin_means = [float(r["selection_h"]) for r in chain], [float(r["selection_u"]) for r in chain]
+child_spread, twin_spread = max(child_means) - min(child_means), max(twin_means) - min(twin_means)
+assert child_spread < 0.5 < twin_spread and max(child_means) < min(twin_means), \
+    "A84: the selection means of the children with the shared condition lie within half a minute of each other and " \
+    "below those of their twins, which spread more widely"
+macro("TwinSharedChildSpread", num(child_spread, 2))
+macro("TwinSharedTwinSpread", num(twin_spread, 2))
 macro("TwinSharedBufferMax", f"{max(x['buffer'] for x in shared_leaves):g}")
 macro("TwinThreeUAbove", sum(float(three[n, "selection", "all", "u"]["ci95_low"]) > 0 for n in three_pairs))
 macro("TwinThreeHCover", sum(float(three[n, "selection", "all", "h"]["ci95_low"]) <= 0 <= float(three[n, "selection", "all", "h"]["ci95_high"])
