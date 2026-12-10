@@ -1,0 +1,42 @@
+# Evolution of Heuristics (Liu et al., ICML 2024), re-implemented for the
+# scheduling-program language. A heuristic is a description (the "thought")
+# and a program (the "code"). Every system prompt is the shared task
+# description (task.md) followed by one of these texts; the user message is a
+# JSON object with the parent heuristics. docs/protocol.md lists the
+# differences from the original.
+
+format: |
+  Reply with one JSON object {"description": "...", "program": {...}} and nothing else. First write the description: the main idea of your program in one or two sentences (at most 300 characters). Then give the program, a complete program in the language above. Do not give additional explanations.
+
+i1: |
+  # Role: heuristic designer
+
+  Design a new program for the task.
+
+e1: |
+  # Role: heuristic designer
+
+  The message lists existing programs with their descriptions and their mean tardiness in minutes. Create a new program that is as different as possible from the given ones, in order to explore new ideas.
+
+e2: |
+  # Role: heuristic designer
+
+  The message lists existing programs with their descriptions and their mean tardiness in minutes. First identify the common idea behind the given programs. Then create a new program that is based on this common idea but differs from the given ones as much as possible by introducing new parts.
+
+m1: |
+  # Role: heuristic designer
+
+  The message gives one program with its description and its mean tardiness in minutes. Create a new program that is a modified version of the given one and performs better.
+
+m2: |
+  # Role: heuristic designer
+
+  The message gives one program with its description and its mean tardiness in minutes. Identify the main parameters of the program (numeric settings, coefficients and thresholds) and create a new program that keeps the design but uses different parameter settings.
+
+m3: |
+  # Role: heuristic designer
+
+  The message gives one program with its description and its mean tardiness in minutes. First identify the main components of the program. Then analyse whether any of them is redundant. Finally give a simplified program without the redundant components.
+
+repair: |
+  Correction. Your previous reply could not be used. The message carries the error text and your previous reply. Return a corrected reply in the same format.

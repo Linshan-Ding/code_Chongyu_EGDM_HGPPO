@@ -65,3 +65,46 @@ def make_spec(
         seed=seed,
         parameters=parameters,
     )
+
+
+# -- small design runs for the search layer ---------------------------------
+
+PCE_SETTINGS = dict(
+    edits=3, population=6, conditional=True, unconditional=True, sequential=True, coverage=True,
+    resolved=True, agents="dual", designer="random",
+    screening=dict(cases=4, keep=3), refinement=dict(cases=4, keep=2), promotion_alpha=0.2,
+    fixed=dict(short_cases=8, finalists=2, validation_blocks=1),
+    simplify_every=2, history_rounds=4, rounds=3,
+    caps=dict(diagnosis=4096, design=4096, repair=4096),
+)
+
+
+def tiny_cases(panel, orders, replicates=1):
+    """Twelve small S-size configurations (three scenarios, two loads, two relocation levels)."""
+    from itertools import product
+
+    from rhca.study.benchmark import case_spec
+
+    return [
+        case_spec(panel, "S", scenario, load, relocation, index, due_factor=[1.5, 1.9],
+                  orders=orders, namespace="rhca-tests")
+        for scenario, load, relocation, index in product(
+            ("D1", "D3", "D4"), (0.9, 1.2), (0.5, 2.0), range(replicates))
+    ]
+
+
+def tiny_panels():
+    return {"development": tiny_cases("development", 8, 2), "validation": tiny_cases("validation", 10)}
+
+
+def make_run(root, name, algorithm_settings, *, seed=3, client=None, calls=0, tokens=10**6,
+             orders=60000, cases=None):
+    """A design-run context on the small cases, with the episode cache under ``root``."""
+    from rhca.search.common import Run
+    from rhca.search.evaluation import Evaluator
+
+    budget = dict(calls=calls if client is not None else 0,
+                  output_tokens=tokens if client is not None else 0, simulated_orders=orders)
+    evaluator = Evaluator(root / "episodes", orders)
+    return Run(root / "design" / name, name, algorithm_settings, seed, budget, client, evaluator,
+               cases or tiny_panels())

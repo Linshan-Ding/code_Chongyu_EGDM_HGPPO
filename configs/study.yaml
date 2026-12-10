@@ -18,3 +18,126 @@ llm:
   idle_seconds: 240           # longest silence inside a streamed response
   attempts: 3                 # physical attempts of one logical request in one run
   retry_seconds: [5, 20]      # pause before the second and the third attempt
+
+# ---------------------------------------------------------------------------
+# Design budgets. Every method that uses a language model has the same three
+# limits per design run. The numbers are provisional until the preflight and
+# the pilot stage have been run on the study machine; they are fixed by the
+# protocol lock.
+budget:
+  calls: 80                   # logical language-model requests
+  output_tokens: 1600000      # charged completion tokens, reasoning included
+  simulated_orders: 400000    # orders of all episodes a run needs (machine independent)
+
+# Number of design runs per method, by stage and role of the method.
+runs:
+  pilot: {primary: 3, ablation: 3, baseline: 3, supplementary: 0}
+  confirmatory: {primary: 10, ablation: 10, baseline: 10, supplementary: 5}
+
+# ---------------------------------------------------------------------------
+# Methods. `base` inherits the entry of another method; `settings` are merged
+# key by key. `budget_factor` multiplies limits of the common budget.
+methods:
+  pce:
+    algorithm: pce
+    role: primary
+    label: PCE
+    settings:
+      edits: 6                 # edits (slots) per round; each gives up to two children
+      population: 6            # incumbent and validated programs kept as crossover donors
+      conditional: true        # K1: build the conditional child H
+      unconditional: true      #     build the unconditional child U
+      sequential: true         # K2: staged paired comparison with a sign-flip test
+      coverage: true           # K2: H is simulated where its condition switches
+      resolved: true           # K3: regime-resolved evidence
+      agents: dual             # diagnosis agent and design agent
+      designer: llm
+      screening: {cases: 12, keep: 4}     # short cases per child, children kept
+      refinement: {cases: 12, keep: 2}    # further short cases, finalists
+      promotion_alpha: 0.10               # level of the one-sided sign-flip test
+      fixed: {short_cases: 24, finalists: 2, validation_blocks: 1}   # used when sequential is false
+      simplify_every: 5        # rounds between simplification attempts (0: never)
+      history_rounds: 4        # rounds of edit history shown to the agents
+      caps: {diagnosis: 32768, design: 32768, repair: 32768}   # output-token limit per request
+
+  # Equal-budget ablations of the three components.
+  pce-u-only: {base: pce, role: ablation, label: PCE without K1 (U only), settings: {conditional: false}}
+  pce-fixed: {base: pce, role: ablation, label: PCE with fixed evaluation, settings: {sequential: false}}
+  pce-random-cases: {base: pce, role: ablation, label: PCE without coverage, settings: {coverage: false}}
+  pce-score-only: {base: pce, role: ablation, label: PCE with score-only evidence, settings: {resolved: false}}
+
+  # Supplementary analyses.
+  pce-h-only: {base: pce, role: supplementary, label: PCE (H only), settings: {unconditional: false}}
+  pce-single-agent: {base: pce, role: supplementary, label: PCE (single agent), settings: {agents: single}}
+  pce-population-1: {base: pce, role: supplementary, label: PCE (population 1), settings: {population: 1}}
+  pce-population-3: {base: pce, role: supplementary, label: PCE (population 3), settings: {population: 3}}
+  pce-high-effort: {base: pce, role: supplementary, label: PCE (high effort), llm: {reasoning_effort: high}}
+
+  # Comparison methods. Population sizes are scaled to the call budget; the
+  # differences from the original papers are listed in docs/protocol.md.
+  eoh:
+    algorithm: eoh
+    role: baseline
+    label: EoH
+    settings:
+      population: 4            # N; each of E1, E2, M1, M2, M3 is used N times per generation
+      parents: 2               # p, parents of E1 and E2
+      fitness_blocks: 3        # balanced blocks of the validation cases used as fitness set
+      caps: {program: 32768}
+  reevo:
+    algorithm: reevo
+    role: baseline
+    label: ReEvo
+    settings:
+      population: 4
+      initial_population: 8
+      mutation_rate: 0.5
+      fitness_blocks: 3
+      caps: {program: 32768, reflection: 16384}
+  evodr:
+    algorithm: evodr
+    role: baseline
+    label: EvoDR
+    settings:
+      population: 4
+      tournament: 2
+      fitness_blocks: 3
+      caps: {program: 32768, analysis: 16384}
+  sampling:
+    algorithm: sampling
+    role: baseline
+    label: LLM sampling
+    settings:
+      batch: 8                 # independent requests issued together
+      fitness_blocks: 3
+      caps: {program: 32768}
+  gphh:
+    algorithm: gphh
+    role: baseline
+    label: GPHH
+    uses_llm: false
+    settings:
+      population: 40
+      elites: 2
+      tournament: 4
+      crossover: 0.80          # remaining probability: reproduction
+      mutation: 0.15
+      initial_depth: [1, 4]    # ramped half-and-half
+      mutation_depth: 3
+      crossover_types: {dispatch: 0.3, layout: 0.3, gate: 0.1, condition: 0.1, parameters: 0.1, structure: 0.1}
+      mutation_types: {expression: 0.5, parameters: 0.2, split: 0.2, collapse: 0.1}
+      batch: 12                # short development cases per generation (one balanced block)
+      finalists: 5             # best programs of the last generation evaluated on the fitness set
+      fitness_blocks: 3
+  gphh-10x:
+    base: gphh
+    role: supplementary
+    label: GPHH (10x simulation)
+    budget_factor: {simulated_orders: 10}
+    settings: {population: 200, elites: 5, tournament: 7, finalists: 10}
+  random-edits:
+    base: pce
+    role: baseline
+    label: Random edits
+    uses_llm: false
+    settings: {designer: random}
