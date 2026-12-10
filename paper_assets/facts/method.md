@@ -12,6 +12,11 @@ The program language, the edit generation and the evaluation stages are those of
 - PCE-T = `fixed-pooled`: H must also beat U on the pooled A+B cases, and in promotion H must also beat U
   (`confirmation.py:114,156-158`, require_matched = True).
 - PCE-U = `pce-u-only`: only U is compiled (`evolution.py:500,525`, u_only=True).
+- Size rule of a pair (`agent/design/framework_edits.py`, `compile_pair`): U is the incumbent with the edited leaf,
+  or the edited leaf alone for a rewrite. A program holds at most 12 leaves and H holds the leaves of U and of the
+  incumbent, so when the incumbent with the edited leaf and the incumbent together exceed 12 leaves (an incumbent of
+  more than six leaves), U itself becomes the edited leaf alone and H = {switch: condition, then: edited leaf, else:
+  incumbent}. An incumbent of 12 leaves is not edited. PCE-U returns U before this rule and never applies it.
 - Discovery (`confirmation.py:39-50`): every valid candidate is compared with the incumbent on 4 discovery cases;
   an edit is ranked by the minimum over its versions of the mean paired difference; the best `confirmation_count`
   = 1 edit is forwarded (default allocation breadth: 4 slots, 1 confirmed edit).

@@ -515,6 +515,26 @@ assert all(int(arms[m]["pairs_then_is_u"]) == pairs[m] > 0 for m in pairs), \
 macro("PairsPCE", pairs[PCE])
 macro("PairsPCET", pairs[PCET])
 macro("PairsAll", sum(pairs.values()))
+# The size rule of the program language: outside rewrites, both children of an edit use the edited leaf alone exactly
+# when the incumbent with the edited leaf and the incumbent together exceed the leaf limit.
+leaf_limit = int(arms[PCE]["leaf_limit"])
+assert all(int(arms[m]["pairs_leaf_only_by_rule"]) == pairs[m] - int(arms[m]["pairs_rewrite"]) for m in pairs), \
+    "A83: outside rewrites, the unconditional child is the edited leaf alone exactly when the incumbent has more than " \
+    "half the leaf limit"
+leaf_only = int(arms[PCE]["pairs_leaf_only"])
+assert int(arms[PCET]["pairs_leaf_only"]) == 0 < leaf_only < pairs[PCE] and arms[PCE]["leaf_only_seeds"] in map(str, SEEDS) \
+    and 2 * int(arms[PCE]["leaf_only_min_leaves"]) > leaf_limit, \
+    "A83: the size rule replaced the unconditional child by the edited leaf in some pairs of one run of PCE and in no pair of PCE-T"
+macro("LeafLimit", leaf_limit)
+macro("LeafLimitHalf", {6: "six"}[leaf_limit // 2])
+macro("PairsLeafOnly", leaf_only)
+macro("PairsLeafOnlyRun", SEED_NAMES[int(arms[PCE]["leaf_only_seeds"])])
+macro("PairsLeafOnlyFirst", arms[PCE]["leaf_only_first_round"])
+macro("PairsLeafOnlyLast", arms[PCE]["leaf_only_last_round"])
+macro("PairsLeafOnlyMinLeaves", arms[PCE]["leaf_only_min_leaves"])
+macro("PairsLeafOnlyMaxLeaves", arms[PCE]["leaf_only_max_leaves"])
+assert int(arms[PCE]["leaf_only_rounds"]) == int(arms[PCE]["leaf_only_last_round"]) - int(arms[PCE]["leaf_only_first_round"]) + 1, \
+    "A83: the rounds with such pairs are consecutive, so the supplement can name them as a range"
 
 # ================================================================ conditional children of PCE (mechanism)
 assert mech["method"] == PCE and len(candidates) == mech["confirmed_h"]
@@ -785,8 +805,32 @@ def side(r: dict, panel: str) -> int:
 
 
 def pair_mark(r: dict) -> str:
-    """The marks of Fig. 5(b): a dagger for the pairs that added one and the same condition, a star for the deployed program."""
-    return (r"$^\dagger$" if r in shared[0] else "") + (r"$^\star$" if r["h"] == deployment["solver"] else "")
+    """A dagger for the pairs that added one and the same condition and a star for the deployed program, as in
+    Fig. 5(b), and a double dagger for a pair whose unconditional twin is the edited leaf alone (size rule, A83)."""
+    marks = [m for m, on in ((r"\dagger", r in shared[0]), (r"\ddagger", r["u_leaf_only"] == "True"),
+                             (r"\star", r["h"] == deployment["solver"])) if on]
+    return f"$^{{{''.join(marks)}}}$" if marks else ""
+
+
+def fine(*values: float) -> int:
+    """Decimals of a twin difference and its interval: two, or three when all values are below 0.05 min in size or
+    when a nonzero value would be printed as 0.00, so that an interval that excludes zero is not printed as one
+    that touches it."""
+    return 3 if max(abs(v) for v in values) < 0.05 or any(0 < abs(v) < 0.005 for v in values) else 2
+
+
+# Pairs of the replay in which the size rule made the unconditional twin the edited leaf alone.
+twin_leaf_only = [r for r in worse_h if r["u_leaf_only"] == "True"]
+assert twin_leaf_only and all(r in shared[0] and r in reversed_h for r in twin_leaf_only) \
+    and all(r["u_leaf_only"] == "False" for r in worse_h if r not in shared[0]), \
+    "A83: among the replayed pairs, the unconditional twin is the edited leaf alone only in pairs that added the shared " \
+    "condition, and each of them reverses on the selection panel"
+leaf_only_rounds = [r["generation"] for r in twin_leaf_only]
+assert len(leaf_only_rounds) == 2 and len({r["design_seed"] for r in twin_leaf_only}) == 1
+macro("TwinLeafOnly", len(twin_leaf_only))
+macro("TwinLeafOnlyRounds", " and ".join(leaf_only_rounds))
+macro("TwinLeafOnlyLeaves", " and ".join(r["incumbent_leaves"] for r in twin_leaf_only))
+macro("MechLeafOnlyAdmitted", sum(r["u_leaf_only"] == "True" for r in eligible_h))
 
 
 sel_side = {r["h"]: side(r, "selection") for r in worse_h}
@@ -816,10 +860,11 @@ for r in worse_h:
     macro(f"TwinOnSel{word}", num(float(t["on_pct"]), 0))
     cond = " ".join(rf"\mathit{{{w.replace('_', r'\_')}}}" if w.isidentifier() else w for w in r["condition"].split())
     outcome = {"h": "child", "u": "twin", "other": "another child", "unchanged": "none"}[r["promotion_outcome"]]
-    twin_table.append([name + pair_mark(r), f"${cond}$", signed(float(c["h_minus_u"]), 2),
-                       signed(float(t["h_minus_u"]), 2), ci(float(t["ci95_low"]), float(t["ci95_high"]), 2),
+    ts, ds = [float(t[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")], [float(d[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")]
+    twin_table.append([name + pair_mark(r), f"${cond}$", signed(float(c["h_minus_u"]), fine(float(c["h_minus_u"]))),
+                       signed(ts[0], fine(*ts)), ci(ts[1], ts[2], fine(*ts)),
                        pval(float(t["holm_p"])), f"{t['wins']}/{t['ties']}/{t['losses']}",
-                       signed(float(d["h_minus_u"]), 2), ci(float(d["ci95_low"]), float(d["ci95_high"]), 2),
+                       signed(ds[0], fine(*ds)), ci(ds[1], ds[2], fine(*ds)),
                        num(float(c["on_pct"]), 0), num(float(t["on_pct"]), 0), outcome])
 write_table("supp-twins", "@{}llr" + "rcrc" + "rc" + "rr" + "l@{}",
             ["Pair", "New condition", r"$\Delta$", r"$\Delta$", r"95\% CI", r"$p_{\mathrm{Holm}}$", "W/T/L",
@@ -857,7 +902,8 @@ assert set(three_pairs) <= set(pair_of.values()) and {k[3] for k in three} == {"
 three_table = []
 for name in three_pairs:
     h, u = three[name, "selection", "all", "h"], three[name, "selection", "all", "u"]
-    three_table.append([name + r"$^\dagger$" * any(pair_of[r["h"]] == name for r in shared[0]), signed(float(h["minus_incumbent"]), 2), ci(float(h["ci95_low"]), float(h["ci95_high"]), 2),
+    three_table.append([name + pair_mark(next(r for r in worse_h if pair_of[r["h"]] == name)),
+                        signed(float(h["minus_incumbent"]), 2), ci(float(h["ci95_low"]), float(h["ci95_high"]), 2),
                         f"{h['wins']}/{h['ties']}/{h['losses']}",
                         signed(float(u["minus_incumbent"]), 2), ci(float(u["ci95_low"]), float(u["ci95_high"]), 2),
                         f"{u['wins']}/{u['ties']}/{u['losses']}"])

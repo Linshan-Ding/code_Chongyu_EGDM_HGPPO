@@ -49,6 +49,10 @@ OUT = REPO / "paper_assets" / "derived"
 PCE = "pce-incumbent-only"
 ARMS = ("fixed-pooled", PCE, "pce-u-only")
 SEEDS = (101, 211, 307)
+# Size rule of compile_pair in agent/design/framework_edits.py: a program holds at most this many leaves, and a
+# pair whose two programs would together exceed it keeps only the edited leaf. The round records are checked
+# against this value in mechanism().
+LEAF_LIMIT = 12
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -173,6 +177,11 @@ def leaves(p) -> int:
     return leaves(p["then"]) + leaves(p["else"]) if isinstance(p, dict) and "switch" in p else 1
 
 
+def e_parent(record: dict, h: str) -> str:
+    """Hash of the program that the edit behind the conditional child h was applied to."""
+    return next(e["parent"] for e in record["edits"] if (e.get("versions") or {}).get("h") == h)
+
+
 def rounds() -> dict:
     found = {}
     with tarfile.open(RECORDS, "r:gz") as tar:
@@ -192,6 +201,7 @@ def mechanism() -> None:
     for arm in ARMS:
         c = Counter()
         origin = {}
+        leaf_only = []                                  # (design seed, round, leaves of the incumbent)
         for seed in SEEDS:
             for g in range(1, 31):
                 d = records[arm, seed, g]
@@ -206,8 +216,21 @@ def mechanism() -> None:
                         # The size rule of compile_pair may keep only the edited leaf as the first branch of H;
                         # count how often the first branch is the whole unconditional child U.
                         body = d["candidates"][pair["h"]]["evolved"]
+                        child = d["candidates"][pair["u"]]["evolved"]
                         c["pairs_compiled"] += 1
-                        c["pairs_then_is_u"] += body["then"] == d["candidates"][pair["u"]]["evolved"]
+                        c["pairs_then_is_u"] += body["then"] == child
+                        # The same rule replaces the unconditional child itself: when the incumbent with the edited
+                        # leaf and the incumbent together exceed LEAF_LIMIT leaves, both children use the edited leaf
+                        # alone. A rewrite uses the edited leaf alone by definition and is counted apart.
+                        big = 2 * leaves(body["else"]) > LEAF_LIMIT
+                        only = leaves(child) == 1 and leaves(body["else"]) > 1
+                        if e.get("operator") == "rewrite":
+                            c["pairs_rewrite"] += 1
+                        else:
+                            c["pairs_leaf_only"] += only
+                            c["pairs_leaf_only_by_rule"] += only == big
+                            if only:
+                                leaf_only.append((seed, g, leaves(body["else"])))
                 conf = d["confirmation"]
                 eligible = set(conf["eligible"])
                 c["rounds"] += 1
@@ -253,7 +276,15 @@ def mechanism() -> None:
             c[f"frozen_{s}_version"] = v
             c[f"frozen_{s}_round"] = g
             c[f"frozen_{s}_selection"] = scores[k]
-        arms.append(dict(arm=arm, **c))
+        row = dict(arm=arm, **c, leaf_limit=LEAF_LIMIT)
+        if leaf_only:
+            row.update(leaf_only_seeds="+".join(map(str, sorted({s for s, _, _ in leaf_only}))),
+                       leaf_only_first_round=min(g for _, g, _ in leaf_only),
+                       leaf_only_last_round=max(g for _, g, _ in leaf_only),
+                       leaf_only_rounds=len({(s, g) for s, g, _ in leaf_only}),
+                       leaf_only_min_leaves=min(n for _, _, n in leaf_only),
+                       leaf_only_max_leaves=max(n for _, _, n in leaf_only))
+        arms.append(row)
     write("mechanism-arms.csv", arms)
     write("promoted-h.csv", promoted)
 
@@ -271,6 +302,9 @@ def mechanism() -> None:
         pr = d["promotion"]
         before = pr["previous_incumbent"]
         outcome = "unchanged" if not pr["changed"] else {r["h"]: "h", r["matched_u"]: "u"}.get(pr["winner"], "other")
+        body, twin = d["candidates"][r["h"]]["evolved"], d["candidates"][r["matched_u"]]["evolved"]
+        operator = next(e.get("operator") for e in d["edits"] if (e.get("versions") or {}).get("h") == r["h"])
+        assert body["then"] == twin and e_parent(d, r["h"]) == before, "pair does not match its round record"
         rows.append(dict(design_seed=int(r["design_seed"]), generation=int(r["generation"]), group=group,
                          confirmation_h_minus_i=float(r["pooled_h_minus_i_minutes"]), confirmation_h_minus_u=du,
                          promotion_winner=r["promotion_winner"] == r["h"],
@@ -278,7 +312,9 @@ def mechanism() -> None:
                          h=r["h"], matched_u=r["matched_u"],
                          condition=d["candidates"][r["h"]]["evolved"]["switch"], incumbent=before,
                          promotion_outcome=outcome, selection_h=scores.get(r["h"], ""),
-                         selection_u=scores.get(r["matched_u"], ""), selection_incumbent=scores.get(before, "")))
+                         selection_u=scores.get(r["matched_u"], ""), selection_incumbent=scores.get(before, ""),
+                         operator=operator, incumbent_leaves=leaves(body["else"]), u_leaves=leaves(twin),
+                         u_leaf_only=operator != "rewrite" and leaves(twin) == 1 and leaves(body["else"]) > 1))
     write("eligible-h-vs-u.csv", rows)
 
     # Lineage of the deployed program: the rounds whose conditional children introduced its switches.
