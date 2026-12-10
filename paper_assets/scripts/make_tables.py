@@ -891,14 +891,15 @@ for r in worse_h:
     name = pair_of[r["h"]]
     t, d, c = twin[name, "selection", "all"], twin[name, "diagnostic", "all"], twin[name, "confirmation", "all"]
     word = PAIR_WORD[name]
-    macro(f"TwinSel{word}", signed(float(t["h_minus_u"]), 2))
-    macro(f"TwinSelCI{word}", ci(float(t["ci95_low"]), float(t["ci95_high"]), 2))
-    macro(f"TwinDiag{word}", signed(float(d["h_minus_u"]), 2))
+    ts, ds = [float(t[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")], [float(d[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")]
+    macro(f"TwinSel{word}", signed(ts[0], fine(*ts)))
+    macro(f"TwinSelCI{word}", ci(ts[1], ts[2], fine(*ts)))
+    macro(f"TwinDiag{word}", signed(ds[0], fine(*ds)))
+    macro(f"TwinDiagCI{word}", ci(ds[1], ds[2], fine(*ds)))
     macro(f"TwinOnConf{word}", num(float(c["on_pct"]), 0))
     macro(f"TwinOnSel{word}", num(float(t["on_pct"]), 0))
     cond = " ".join(rf"\mathit{{{w.replace('_', r'\_')}}}" if w.isidentifier() else w for w in r["condition"].split())
     outcome = {"h": "child", "u": "twin", "other": "another child", "unchanged": "none"}[r["promotion_outcome"]]
-    ts, ds = [float(t[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")], [float(d[k]) for k in ("h_minus_u", "ci95_low", "ci95_high")]
     twin_table.append([name + pair_mark(r), f"${cond}$", signed(float(c["h_minus_u"]), fine(float(c["h_minus_u"]))),
                        signed(ts[0], fine(*ts)), ci(ts[1], ts[2], fine(*ts)),
                        pval(float(t["holm_p"])), f"{t['wins']}/{t['ties']}/{t['losses']}",
