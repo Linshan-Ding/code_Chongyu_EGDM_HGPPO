@@ -883,6 +883,36 @@ macro("TwinDiagLower", len(diag_lower))
 macro("TwinDiagBelow", sum(side(r, "diagnostic") < 0 for r in worse_h))
 macro("TwinDiagAbove", sum(side(r, "diagnostic") > 0 for r in worse_h))
 macro("TwinRevDiagLower", sum(r in diag_lower for r in reversed_h))
+
+# What the text states about the intervals of the twin difference (A87). The manuscript names the pairs below and
+# above zero, so these statements are pinned here and fail if the complete replay says otherwise.
+sel_below = [r for r in worse_h if sel_side[r["h"]] < 0]
+sel_above = [r for r in worse_h if sel_side[r["h"]] > 0]
+rev_cover = [r for r in reversed_h if sel_side[r["h"]] == 0]
+holm_sig = [r for r in worse_h if holm[r["h"]] < 0.05]
+deployed_twin = next(r for r in worse_h if r["h"] == deployment["solver"])
+if not TWIN_PARTIAL:
+    assert sel_below and all(r in shared[0] and r in reversed_h for r in sel_below) and len(sel_below) < len(shared[0]) \
+        and len({r["design_seed"] for r in sel_below}) == 1, \
+        "A87: the pairs whose selection interval lies below zero are some, not all, of the pairs with the shared condition"
+    assert len(sel_below) + len(rev_cover) == len(reversed_h) and deployed_twin in rev_cover, \
+        "A87: the interval of every other reversal holds zero, that of the deployed program among them"
+    assert len(sel_above) == 1 and sel_above[0] not in reversed_h and abs(twin_stat(sel_above[0], "selection", "h_minus_u")) < 0.01, \
+        "A87: one pair lies above zero, by less than 0.01 min"
+    first = min(sel_below, key=lambda r: twin_stat(r, "selection", "h_minus_u"))
+    assert first == sel_below[0] and {r["h"] for r in holm_sig} == {first["h"], sel_above[0]["h"]}, \
+        "A87: after Holm's adjustment, the first pair below zero, which has the largest difference, and the pair above zero stay significant"
+    assert side(deployed_twin, "diagnostic") == 0, \
+        "A87: the diagnostic interval of the deployed program and its twin holds zero"
+macro("TwinRevCover", len(rev_cover))
+macro("TwinSelBelowRun", SEED_NAMES[int(sel_below[0]["design_seed"])] if sel_below else "--")
+macro("TwinSelBelowRounds", " and ".join(r["generation"] for r in sel_below) or "--")
+macro("TwinSelBelowDeltas", " and ".join(signed(twin_stat(r, "selection", "h_minus_u"), 2) for r in sel_below) or "--")
+macro("TwinSelBelowHolmP", pval(holm[sel_below[0]["h"]]) if sel_below else "--")
+macro("TwinSelBelowHolmKept", sum(r in holm_sig for r in sel_below))
+macro("TwinSelAboveRun", SEED_NAMES[int(sel_above[0]["design_seed"])] if sel_above else "--")
+macro("TwinSelAboveRound", sel_above[0]["generation"] if sel_above else "--")
+macro("TwinSelAboveDelta", num(twin_stat(sel_above[0], "selection", "h_minus_u"), 3) if sel_above else "--")
 PAIR_WORD = {"A/2": "ATwo", "A/11": "AEleven", "A/14": "AFourteen", "A/18": "AEighteen", "A/22": "ATwentyTwo",
              "A/29": "ATwentyNine", "B/10": "BTen", "B/11": "BEleven", "C/26": "CTwentySix"}
 assert set(PAIR_WORD) == set(pair_of.values())
@@ -974,6 +1004,22 @@ for z in "SML":
     v = twin_val(deployed_name, "selection", z, "h_minus_u")
     macro(f"TwinDeployedSel{z}", signed(v, 2) if v is not None else "--")
 span_macros("TwinSharedOnConf", [twin_val(n, "confirmation", "all", "on_pct") for n in shared_names], 0, num)
+
+
+def share_range(values: list) -> str:
+    """A range of shares in percent for running text, or one value when the rounded ends agree."""
+    lo, hi = num(min(values), 0), num(max(values), 0)
+    return rf"{lo}\%" if lo == hi else rf"{lo}\% to {hi}\%"
+
+
+# The shared condition was on far less often on the full-size cases than on the confirmation cases of its rounds.
+shared_on_conf = [twin_val(n, "confirmation", "all", "on_pct") for n in shared_names]
+shared_on_sel = [twin_val(n, "selection", "all", "on_pct") for n in shared_names]
+assert min(shared_on_conf) - max(shared_on_sel) > 15, \
+    "A88: for every pair with the shared condition, the share of decisions with the condition on is more than 15 " \
+    "points lower on the selection panel than the lowest share on the confirmation cases"
+macro("TwinSharedOnConfRange", share_range(shared_on_conf))
+macro("TwinSharedOnSelRange", share_range(shared_on_sel))
 span_macros("TwinThreeH", [float(three[n, "selection", "all", "h"]["minus_incumbent"]) for n in three_pairs], 2)
 span_macros("TwinThreeU", [float(three[n, "selection", "all", "u"]["minus_incumbent"]) for n in three_pairs], 2)
 assert set(three_pairs) == set(shared_names), "the pairs with a replayed incumbent are those with the shared condition"
