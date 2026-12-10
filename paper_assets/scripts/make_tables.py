@@ -677,6 +677,22 @@ macro("MechRevConditions", len(rev_conditions))
 macro("MechSharedPairs", len(shared_rounds))
 macro("MechSharedRounds", ", ".join(map(str, shared_rounds[:-1])) + f" and {shared_rounds[-1]}")
 macro("MechSharedRun", SEED_NAMES[int(shared[0][0]["design_seed"])])
+# The same condition among all admitted conditional children: it also heads children that beat their twin.
+shared_key = linear(shared[0][0]["condition"])
+
+
+def is_shared(expr: str) -> bool:
+    """Whether a condition is the shared signed sum of features; other forms of condition never are."""
+    return all(t in "+-" or t.isidentifier() for t in expr.split()) and linear(expr) == shared_key
+
+
+shared_all = [r for r in eligible_h if is_shared(r["condition"])]
+shared_other = sorted(int(r["generation"]) for r in shared_all if r not in shared[0])
+assert len({r["design_seed"] for r in shared_all}) == 1 and len(shared_other) == 2 \
+    and all(r["group"] == "better" for r in shared_all if r not in shared[0]), \
+    "A82: the shared condition also heads two admitted children of the same run that beat their twin in confirmation"
+macro("MechSharedAdmitted", len(shared_all))
+macro("MechSharedOtherRounds", " and ".join(map(str, shared_other)))
 for m, key in ((PCET, "PCET"),):
     a = arms[m]
     macro(f"MechBeatInc{key}", a["h_beat_incumbent"])
