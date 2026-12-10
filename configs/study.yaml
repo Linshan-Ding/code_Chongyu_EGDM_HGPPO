@@ -1,0 +1,20 @@
+# Study settings of the second study. The protocol lock (`python -m rhca.cli lock`)
+# hashes this file together with the source code, the prompts and the benchmark.
+
+llm:
+  # Any OpenAI-compatible chat-completions endpoint can be configured here.
+  endpoint: https://api.deepseek.com/chat/completions
+  models_endpoint: https://api.deepseek.com/models
+  model: deepseek-flash
+  catalog_name: 'DeepSeek-V4\.1-Flash(?:-\d{4,8})?'             # name in the provider catalog
+  returned_model: 'deepseek-(?:flash|v4\.1-flash)(?:-\d{4,8})?'  # identifier in a response
+  thinking: enabled
+  reasoning_effort: max
+  json_output: true
+  # The key is read from the file named by this environment variable and from
+  # nowhere else. It is never written to a record.
+  key_file_variable: DEEPSEEK_KEY_FILE
+  timeout_seconds: 900        # whole request
+  idle_seconds: 240           # longest silence inside a streamed response
+  attempts: 3                 # physical attempts of one logical request in one run
+  retry_seconds: [5, 20]      # pause before the second and the third attempt
