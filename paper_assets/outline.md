@@ -51,9 +51,9 @@ problem name: dynamic scheduling of reconfigurable human--robot collaborative as
 The acknowledgment of the signed version carries the funding and the one-sentence AI-use statement from
 submission.yaml; no CRediT section, as in the first version. By the authors' edit of 2026-12-07 on Overleaf the review
 copy carries no acknowledgment and no AI-use statement (submission.yaml, review_copy_prints_ai_use). The data and code
-statement (macros/availability.tex, written by make_submission.py) closes the Introduction and Section S6 of the
-supplement; by the authors' decision of 2026-12-07 the review copy prints the repository address, which names the
-first author.
+statement (macros/availability.tex, written by make_submission.py) closes the abstract, where the authors placed it on
+Overleaf on 2026-12-07, and opens Section S6 of the supplement; the Introduction no longer repeats it. By the authors'
+decision of 2026-12-07 the review copy prints the repository address, which names the first author.
 
 ## Supplementary material (separate PDF, sections S1 to S6)
 - S1 Instance generator and events (the constraint model is in Section III-B of the manuscript)
