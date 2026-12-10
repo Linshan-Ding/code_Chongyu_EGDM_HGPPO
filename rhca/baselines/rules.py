@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Iterable
 
 from rhca.baselines.base import DecisionPolicy, RuleBaselineConfig
 from rhca.sim.entities import CellActivity, OperationStatus

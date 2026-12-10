@@ -25,9 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
-from pathlib import Path
 from time import perf_counter
-from typing import Iterable
 
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
@@ -38,12 +36,11 @@ from rhca.baselines.rules import (
     _candidate_resource_moves,
     _dispatch,
     _schedule_options,
-    _stage_values,
     _trial_plan,
     _visible_order_map,
 )
 from rhca.problem.schema import AssemblyInstance
-from rhca.sim.state import CompositeAction, ResourceAssignment, ScheduleAssignment
+from rhca.sim.state import CompositeAction, ResourceAssignment
 
 
 @dataclass(frozen=True, slots=True)

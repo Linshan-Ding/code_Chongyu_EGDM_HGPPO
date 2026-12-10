@@ -12,7 +12,6 @@ max(0, completion - due) in minutes, with equal order weights.
 
 import hashlib
 import math
-import uuid
 from collections import defaultdict
 from copy import deepcopy
 from dataclasses import asdict, replace
@@ -29,7 +28,7 @@ from rhca.problem.io import load_instance_csv
 from rhca.sim.entities import OperationStatus
 from rhca.sim.env import AssemblyEnv
 from rhca.sim.state import CompositeAction, ResourceAssignment, ScheduleAssignment
-from rhca.util import file_hash, json_digest, packed_read, packed_write, write_json
+from rhca.util import file_hash, json_digest, packed_read, packed_write
 
 import json
 

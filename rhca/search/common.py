@@ -189,10 +189,24 @@ class Run:
         if not self.trajectory or self.trajectory[-1]["program"] != pid:
             self.trajectory.append({**self.usage(), "program": pid})
 
+    def _validation(self, pid):
+        """Mean tardiness on the validation cases, if the run has all of these episodes."""
+        cases = self.cases.get("validation", [])
+        if not cases or any(self.evaluator.known(pid, spec) is None for spec in cases):
+            return None
+        return self.evaluator.mean(pid, cases)
+
     def finish(self, pid, **extra):
-        """Write the final record of the run and return it."""
+        """Write the final record of the run and return it.
+
+        The trajectory lists every program that was the output of the run at
+        some point, with the spending at which it became the output and its
+        mean tardiness on the validation cases where the run knows it.
+        """
         program = self.evaluator.program(pid)
         self.note(pid)
+        trajectory = [{**step, "validation_mean_tardiness": self._validation(step["program"])}
+                      for step in self.trajectory]
         tokens = {
             key: sum(c[key] for c in self.charges)
             for key in ("completion_tokens", "reasoning_tokens", "content_tokens", "prompt_tokens",
@@ -208,9 +222,12 @@ class Run:
             "calls": self.calls,
             "tokens": tokens,
             "truncated_calls": sum(c["finish_reason"] != "stop" for c in self.charges),
+            "charges": self.charges,
             "ledger": self.evaluator.ledger(),
             "budget": self.budget,
-            "trajectory": self.trajectory,
+            "trajectory": trajectory,
+            "programs": {step["program"]: self.evaluator.program(step["program"])
+                         for step in self.trajectory},
             **extra,
         })
 

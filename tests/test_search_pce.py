@@ -10,7 +10,7 @@ from rhca.llm import StubClient
 from rhca.search import pce
 from rhca.search.pce import PCE, Child
 from rhca.search.stubs import responders
-from tests.conftest import PCE_SETTINGS, make_run, tiny_cases, tiny_panels
+from tests.conftest import PCE_SETTINGS, make_run, tiny_panels
 
 
 def records(run):

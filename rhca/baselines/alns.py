@@ -14,9 +14,7 @@ import random
 
 from rhca.baselines.base import DecisionPolicy, RuleBaselineConfig
 from rhca.baselines.optimization import ensure_progress_action
-from rhca.baselines.rules import (
-    _candidate_resource_moves, _dispatch, _schedule_options, _trial_plan, _visible_order_map
-)
+from rhca.baselines.rules import _candidate_resource_moves, _dispatch, _trial_plan, _visible_order_map
 from rhca.sim.state import CompositeAction
 
 

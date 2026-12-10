@@ -18,7 +18,6 @@ The module also holds the paired statistics of the sequential comparison.
 """
 
 from collections import OrderedDict
-from pathlib import Path
 
 import numpy as np
 
