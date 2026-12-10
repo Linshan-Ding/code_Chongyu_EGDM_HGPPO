@@ -12,12 +12,12 @@ import hashlib
 import math
 import random
 
-from agent.baselines.base import DecisionPolicy, RuleBaselineConfig
-from agent.baselines.optimization import ensure_progress_action
-from agent.baselines.rules import (
+from rhca.baselines.base import DecisionPolicy, RuleBaselineConfig
+from rhca.baselines.optimization import ensure_progress_action
+from rhca.baselines.rules import (
     _candidate_resource_moves, _dispatch, _schedule_options, _trial_plan, _visible_order_map
 )
-from environment.state import CompositeAction
+from rhca.sim.state import CompositeAction
 
 
 @dataclass(frozen=True, slots=True)

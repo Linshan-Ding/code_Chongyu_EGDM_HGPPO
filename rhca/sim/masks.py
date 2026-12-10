@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from environment.entities import CellActivity, ExecutionMode, OperationStatus, ResourceActivity
-from environment.state import (
+from rhca.sim.entities import CellActivity, ExecutionMode, OperationStatus, ResourceActivity
+from rhca.sim.state import (
     ActionCandidates,
     CompositeAction,
     ResourceCandidateSet,

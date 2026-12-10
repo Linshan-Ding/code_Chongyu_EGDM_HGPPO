@@ -33,8 +33,8 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
-from agent.baselines.base import DecisionPolicy, RuleBaselineConfig
-from agent.baselines.rules import (
+from rhca.baselines.base import DecisionPolicy, RuleBaselineConfig
+from rhca.baselines.rules import (
     _candidate_resource_moves,
     _dispatch,
     _schedule_options,
@@ -42,8 +42,8 @@ from agent.baselines.rules import (
     _trial_plan,
     _visible_order_map,
 )
-from data.schema import AssemblyInstance
-from environment.state import CompositeAction, ResourceAssignment, ScheduleAssignment
+from rhca.problem.schema import AssemblyInstance
+from rhca.sim.state import CompositeAction, ResourceAssignment, ScheduleAssignment
 
 
 @dataclass(frozen=True, slots=True)

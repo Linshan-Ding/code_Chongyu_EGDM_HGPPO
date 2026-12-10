@@ -1,14 +1,16 @@
-"""Event-driven resource allocation and dispatch for total weighted tardiness.
+"""Shop model shared by the scheduling programs and the Urgent-ATC rule.
 
-The policy uses the equipment catalog, arrived orders, machine availability and
-the simulator's shared feasibility masks. Construct it once per instance, then
-call act(env) at each decision event.
+It holds the static processing times of an instance, projects cell availability
+after legal resource moves, estimates stage workloads from released orders and
+proposes resource moves that shorten the expected stage-clearance times. Only
+the equipment catalogue, released orders and the current resource state are
+used.
 """
 from functools import cache
 import math
 
-from environment.masks import InvalidActionError, validate_composite_action
-from environment.state import CompositeAction, ResourceAssignment, ScheduleAssignment
+from rhca.sim.masks import InvalidActionError, validate_composite_action
+from rhca.sim.state import CompositeAction, ResourceAssignment
 
 
 def joint_action(moves=(), starts=()):
@@ -75,15 +77,18 @@ class PlantModel:
         return workers, robots, available
 
 
-class FlowClearancePolicy(PlantModel):
-    """Balance expected stage-clearance times and dispatch by weighted modified due dates."""
+class ShopModel(PlantModel):
+    """Workload estimates, stage-clearance times and clearance-reducing resource moves."""
 
     def __init__(self, equipment):
         super().__init__(equipment)
         self.routes = equipment.product_routes
         self.base = equipment.base_process_time
+        # Mean minimum route work over the product types: the time unit of all
+        # normalised program features.
         self.horizon = sum(self.minimum[p, s] for p, route in enumerate(self.routes) for s in route) / len(self.routes)
         self.cell_count = equipment.num_cells
+        self.travel = (equipment.worker_relocation_time, equipment.robot_relocation_time)
 
     def workload(self, state, *, arrival_horizons=1.0):
         # Estimate one route-length horizon of demand from the released-order history.
@@ -176,33 +181,20 @@ class FlowClearancePolicy(PlantModel):
             moves, layout, cost = moves + (best_move,), best_layout, best_cost
         return moves, layout
 
-    def dispatch(self, state, moves, layout):
-        workers, robots, available = layout
+    def urgent_work(self, state):
+        """Stage workload of pending operations, weighted by the due-date pressure of their orders."""
         orders = {order.order_id: order for order in state.orders}
-        options = []
+        pending = {}
         for op in state.operations:
-            if op.status.value != "READY":
-                continue
-            order = orders[op.order_id]
-            tail = sum(self.minimum[op.product_type, s] for s in self.routes[op.product_type][op.route_position + 1:])
-            for cell in self.cells[op.stage]:
-                if available[cell] > state.time:
-                    continue
-                p = self.duration(op.product_type, op.stage, workers[cell], robots[cell])
-                if p is not None:
-                    modified_due = max(p + tail, order.due_date - state.time)
-                    options.append((modified_due / order.weight, p, order.due_date, op.operation_id, cell))
-        used, occupied, starts = set(), set(), []
-        for _, _, _, operation, cell in sorted(options):
-            if operation not in used and cell not in occupied:
-                starts.append(ScheduleAssignment(operation, cell))
-                used.add(operation)
-                occupied.add(cell)
-        return joint_action(moves, starts)
-
-    def act(self, env):
-        state = env._last_state
-        if not state.orders:
-            return CompositeAction.keep()
-        moves, layout = self.resource_action(env, self.current_layout(state))
-        return self.dispatch(state, moves, layout)
+            if op.status.value in ("READY", "BLOCKED"):
+                pending.setdefault(op.order_id, []).append(op)
+        load = [0.] * len(self.cells)
+        for order_id, ops in pending.items():
+            order = orders[order_id]
+            first = min(op.route_position for op in ops)
+            remaining = sum(self.minimum[op.product_type, op.stage] for op in ops)
+            slack = order.due_date - state.time - remaining
+            pressure = order.weight * (1. + max(0., min(2., 1. - slack / self.horizon)))
+            for op in ops:
+                load[op.stage] += pressure * self.base[op.product_type][op.stage] / (1 + op.route_position - first) ** 2
+        return load

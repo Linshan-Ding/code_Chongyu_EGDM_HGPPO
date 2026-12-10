@@ -1,26 +1,42 @@
-"""Instance generator for EGDM-HGPPO.
+"""Instance generator of the human-robot assembly scheduling problem.
 
-Training uses this module online. Fixed validation/test datasets call the same
-generator and then materialize each instance through ``data.io``.
+The distributions come from ``configs/instance.yaml``. Two definitions of the
+load ratio are available:
 
-Paper-specified distributions come from ``configs/instance.yaml``. Quantities
-that the paper leaves qualitative (e.g. the exact D3 switch location) are kept
-under ``instance.implementation_choices`` instead of being hidden in code.
+``work_content``
+    The definition of the first study: the arrival rate is the ratio times
+    ``min(cells, workers + robots)`` divided by the mean minimum route work.
+    It treats all cells as interchangeable servers, so the bottleneck stage is
+    overloaded at nominal ratios below one. It is kept so that registered v1
+    instances are reproduced bit for bit.
+
+``bottleneck``
+    The ratio is the long-run utilisation of the busiest stage when every cell
+    is staffed by one resource of unit efficiency: mean arrival rate times the
+    largest value over stages of (expected nominal work per order at the stage
+    divided by the number of cells of the stage). The product mix and the
+    arrival-rate multipliers of the scenario are averaged over the order
+    sequence, so scenarios with the same ratio carry the same average load.
+
+The due date of an order is its release time plus a factor times a route work
+content. ``due_basis="minimum"`` (first study) uses the minimum over all
+execution modes; ``"nominal"`` uses the base processing times, that is one
+resource of unit efficiency per stage. ``due_factor`` overrides the configured
+range of the factor.
 """
 
 from __future__ import annotations
 
-import argparse
-import json
 from math import ceil
-from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
-from configs.config import ProjectConfig, load_config
-from data.schema import AssemblyInstance, OrderData
+from rhca.config import project
+from rhca.problem.schema import AssemblyInstance, OrderData
+
+LOAD_DEFINITIONS = ("work_content", "bottleneck")
+DUE_BASES = ("minimum", "nominal")
 
 
 def _inclusive_int(rng: np.random.Generator, bounds: list[int]) -> int:
@@ -36,50 +52,6 @@ def _choice_float(rng: np.random.Generator, values: list[float]) -> float:
     return float(values[int(rng.integers(0, len(values)))])
 
 
-def load_parameter_table(path: str | Path) -> dict[str, dict[str, Any]]:
-    """Load and validate a Scheme-2 structural scale parameter table.
-
-    The canonical paper symbols are ``S, M, J, H, R, V``: stages, cells,
-    orders, workers, robots and product types.  Historical tables may use
-    ``A`` for stages; it is accepted only as a read-time compatibility alias
-    and is normalized to ``S`` in the returned mapping.
-    """
-    payload = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    rows = payload.get("instances", payload)
-    if not isinstance(rows, dict) or not rows:
-        raise ValueError("instance parameter table must contain a non-empty 'instances' mapping")
-    required = {"S", "M", "R", "J", "H", "V", "scale"}
-    out: dict[str, dict[str, Any]] = {}
-    for case_id, raw in rows.items():
-        if not isinstance(raw, dict):
-            raise ValueError(f"parameter-table case {case_id!r} must be a mapping")
-        item = dict(raw)
-        # ``A`` was used by an earlier implementation as an informal alias
-        # for stage count.  Never expose it as the canonical schema.
-        if "S" not in item and "A" in item:
-            item["S"] = item["A"]
-        if "S" in item and "A" in item and int(item["S"]) != int(item["A"]):
-            raise ValueError(f"parameter-table case {case_id!r} has conflicting S/A stage counts")
-        missing = required.difference(item)
-        if missing:
-            raise ValueError(f"parameter-table case {case_id!r} missing {sorted(missing)}")
-        item["parameter_case_id"] = str(case_id)
-        item["M"] = int(item["M"])
-        item["S"] = int(item["S"])
-        item["R"] = int(item["R"])
-        item["J"] = int(item["J"])
-        item["H"] = int(item["H"])
-        item["V"] = int(item["V"])
-        item["scale"] = str(item["scale"])
-        item.pop("A", None)
-        if item["M"] <= 0 or item["S"] <= 0 or item["R"] <= 0 or item["J"] <= 0 or item["H"] <= 0 or item["V"] <= 0:
-            raise ValueError(f"parameter-table case {case_id!r} dimensions must be positive")
-        if item["scale"] not in {"S", "M", "L", "XL"}:
-            raise ValueError(f"parameter-table case {case_id!r} has invalid scale")
-        out[str(case_id)] = item
-    return out
-
-
 def _dominant_probabilities(n: int, dominant: int, share: float) -> np.ndarray:
     if n == 1:
         return np.array([1.0], dtype=float)
@@ -92,8 +64,8 @@ def _dominant_probabilities(n: int, dominant: int, share: float) -> np.ndarray:
 
 
 class InstanceGenerator:
-    def __init__(self, cfg: ProjectConfig):
-        self.cfg = cfg
+    def __init__(self, cfg=None):
+        self.cfg = project() if cfg is None else cfg
 
     def sample(
         self,
@@ -108,9 +80,20 @@ class InstanceGenerator:
         relocation_multiplier: float = 1.0,
         instance_id: str | None = None,
         instance_parameters: dict[str, Any] | None = None,
+        load_definition: str = "work_content",
+        due_basis: str = "minimum",
+        due_factor: list[float] | tuple[float, float] | None = None,
     ) -> AssemblyInstance:
         if scale not in {"S", "M", "L", "XL"}:
             raise ValueError(f"unknown scale {scale!r}")
+        if load_definition not in LOAD_DEFINITIONS:
+            raise ValueError(f"unknown load definition {load_definition!r}")
+        if due_basis not in DUE_BASES:
+            raise ValueError(f"unknown due-date basis {due_basis!r}")
+        if due_factor is not None and not (
+            len(due_factor) == 2 and 0.0 < float(due_factor[0]) <= float(due_factor[1])
+        ):
+            raise ValueError("due_factor must be an increasing pair of positive numbers")
         if scenario not in {"D1", "D2", "D3", "D4", "D5"}:
             raise ValueError(f"unknown scenario {scenario!r}")
 
@@ -301,13 +284,28 @@ class InstanceGenerator:
         if base_arrival_rate <= 0:
             raise RuntimeError("arrival-rate calibration produced a non-positive rate")
 
+        calibration = None
+        if load_definition == "bottleneck":
+            cells_per_stage = np.bincount(np.asarray(cell_stage), minlength=num_stages)
+            on_route = np.zeros((num_products, num_stages), dtype=float)
+            for v, route in enumerate(product_routes):
+                on_route[v, route] = 1.0
+            calibration = dict(
+                load_ratio=load_ratio,
+                nominal_work=base_process * on_route,
+                cells_per_stage=cells_per_stage,
+            )
+
         release_times, product_types, urgent_mask, scenario_meta = self._sample_dynamic_orders(
             rng=rng,
             num_orders=num_orders,
             num_products=num_products,
             scenario=scenario,
             base_arrival_rate=base_arrival_rate,
+            calibration=calibration,
         )
+        if calibration is not None:
+            base_arrival_rate = float(scenario_meta["base_arrival_rate"])
 
         weight_values = np.asarray(inst_cfg.order_weight.values, dtype=int)
         weight_probs = np.asarray(inst_cfg.order_weight.probabilities, dtype=float)
@@ -315,11 +313,25 @@ class InstanceGenerator:
         if scenario == "D5":
             weights[urgent_mask] = 4
 
-        due_range = getattr(inst_cfg.due_date_factor, due_tightness)
+        due_range = (
+            getattr(inst_cfg.due_date_factor, due_tightness)
+            if due_factor is None
+            else [float(due_factor[0]), float(due_factor[1])]
+        )
         kappas = _uniform(rng, due_range, size=num_orders)
+        # The allowance multiplies either the minimum route work (best resources
+        # and collaboration everywhere) or the nominal route work (one resource
+        # of unit efficiency at every stage).
+        route_work = (
+            min_work
+            if due_basis == "minimum"
+            else np.array(
+                [float(sum(base_process[v, s] for s in route)) for v, route in enumerate(product_routes)]
+            )
+        )
         due_dates = np.array(
             [
-                release_times[j] + kappas[j] * min_work[int(product_types[j])]
+                release_times[j] + kappas[j] * route_work[int(product_types[j])]
                 for j in range(num_orders)
             ],
             dtype=float,
@@ -358,7 +370,11 @@ class InstanceGenerator:
                     "load-balance initial configuration with random perturbation",
                 ],
                 "implementation_choices": {
-                    "arrival_rate_calibration": str(choices.arrival_rate_calibration),
+                    "arrival_rate_calibration": (
+                        str(choices.arrival_rate_calibration)
+                        if load_definition == "work_content"
+                        else "bottleneck_stage_utilisation"
+                    ),
                     "same_stage_cells_are_adjacent": bool(choices.same_stage_cells_are_adjacent),
                     "initial_configuration_perturbation_rate": float(
                         choices.initial_configuration_perturbation_rate
@@ -392,6 +408,11 @@ class InstanceGenerator:
             "route_stage_coverage": list(inst_cfg.route_stage_coverage),
             "min_multi_cell_stage_ratio": float(inst_cfg.min_multi_cell_stage_ratio),
         }
+        if due_basis != "minimum" or due_factor is not None:
+            generation_meta["due_date"] = {
+                "basis": due_basis,
+                "factor_range": [float(due_range[0]), float(due_range[1])],
+            }
 
         instance = AssemblyInstance(
             instance_id=instance_id,
@@ -587,6 +608,7 @@ class InstanceGenerator:
         num_products: int,
         scenario: str,
         base_arrival_rate: float,
+        calibration: dict[str, Any] | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, Any]]:
         c = self.cfg.instance.implementation_choices
         dominant_share = float(c.dominant_product_share)
@@ -640,7 +662,8 @@ class InstanceGenerator:
             "dominant_product_share": dominant_share,
         }
 
-        for j in range(num_orders):
+        def order_profile(j: int) -> tuple[float, np.ndarray]:
+            """Arrival-rate multiplier and product mix of the j-th order."""
             frac = 0.0 if num_orders <= 1 else j / (num_orders - 1)
             rate_multiplier = 1.0
             if scenario == "D2" and d2_start <= frac <= d2_end:
@@ -654,11 +677,6 @@ class InstanceGenerator:
                     rate_multiplier = d4_rates[2]
             elif scenario == "D5" and urgent[j]:
                 rate_multiplier = urgent_rate_multiplier
-
-            if j > 0:
-                release[j] = release[j - 1] + float(
-                    rng.exponential(1.0 / (base_arrival_rate * rate_multiplier))
-                )
 
             if scenario in {"D1", "D2"}:
                 probs = np.full(num_products, 1.0 / num_products)
@@ -680,6 +698,34 @@ class InstanceGenerator:
                     probs = _dominant_probabilities(num_products, dominant, dominant_share)
                 else:
                     probs = np.full(num_products, 1.0 / num_products)
+            return rate_multiplier, probs
+
+        if calibration is not None:
+            # Long-run utilisation of the busiest stage at unit efficiency:
+            #   rho = mean arrival rate * max_s (expected nominal work at s / cells at s).
+            # The mean arrival rate over the horizon is base_rate / mean_j(1 / multiplier_j)
+            # (the first order arrives at time zero and has no gap).
+            profiles = [order_profile(j) for j in range(num_orders)]
+            mean_mix = np.mean([probs for _, probs in profiles], axis=0)
+            gaps = [1.0 / m for m, _ in profiles[1:]] or [1.0]
+            stage_work = mean_mix @ calibration["nominal_work"]
+            bottleneck = float(np.max(stage_work / calibration["cells_per_stage"]))
+            base_arrival_rate = (
+                float(calibration["load_ratio"]) * float(np.mean(gaps)) / bottleneck
+            )
+            if base_arrival_rate <= 0:
+                raise RuntimeError("arrival-rate calibration produced a non-positive rate")
+            scenario_meta["load_definition"] = "bottleneck"
+            scenario_meta["base_arrival_rate"] = base_arrival_rate
+            scenario_meta["bottleneck_work_per_cell_minutes"] = bottleneck
+            scenario_meta["mean_inverse_rate_multiplier"] = float(np.mean(gaps))
+
+        for j in range(num_orders):
+            rate_multiplier, probs = order_profile(j)
+            if j > 0:
+                release[j] = release[j - 1] + float(
+                    rng.exponential(1.0 / (base_arrival_rate * rate_multiplier))
+                )
             products[j] = int(rng.choice(num_products, p=probs))
 
         return release, products, urgent, scenario_meta
@@ -792,97 +838,3 @@ class InstanceGenerator:
                 assignments[idx] = new_cell
 
         return worker_cell, robot_cell
-
-
-def _summary(instance: AssemblyInstance) -> dict[str, Any]:
-    cells_per_stage = [instance.cell_stage.count(s) for s in range(instance.num_stages)]
-    return {
-        "instance_id": instance.instance_id,
-        "scale": instance.scale,
-        "scenario": instance.scenario,
-        "stages": instance.num_stages,
-        "cells": instance.num_cells,
-        "cells_per_stage": cells_per_stage,
-        "orders": instance.num_orders,
-        "workers": instance.num_workers,
-        "robots": instance.num_robots,
-        "product_types": instance.num_products,
-        "target_load_ratio": instance.target_load_ratio,
-        "due_tightness": instance.due_tightness,
-        "first_three_orders": [order.__dict__ if hasattr(order, '__dict__') else {
-            "order_id": order.order_id,
-            "product_type": order.product_type,
-            "release_time": order.release_time,
-            "due_date": order.due_date,
-            "weight": order.weight,
-        } for order in instance.orders[:3]],
-    }
-
-
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Generate one EGDM-HGPPO assembly instance.")
-    parser.add_argument(
-        "--config",
-        nargs="+",
-        default=[
-            "configs/instance.yaml",
-            "configs/env.yaml",
-            "configs/algo.yaml",
-            "configs/curriculum.yaml",
-        ],
-    )
-    parser.add_argument("--scale", choices=["S", "M", "L", "XL"], default="S")
-    parser.add_argument("--scenario", choices=["D1", "D2", "D3", "D4", "D5"], default="D1")
-    parser.add_argument("--seed", type=int, default=123)
-    parser.add_argument("--load-ratio", type=float, default=None)
-    parser.add_argument("--due-tightness", choices=["tight", "medium", "loose"], default=None)
-    return parser
-
-
-def main() -> None:
-    args = build_parser().parse_args()
-    cfg = load_config(args.config)
-    instance = InstanceGenerator(cfg).sample(
-        scale=args.scale,
-        scenario=args.scenario,
-        seed=args.seed,
-        load_ratio=args.load_ratio,
-        due_tightness=args.due_tightness,
-    )
-    print(json.dumps(_summary(instance), ensure_ascii=False, indent=2))
-    print("Instance validation: PASSED")
-
-
-if __name__ == "__main__":
-    main()
-
-
-def perturb_arrivals(instance, seed: int, fraction: float = 0.5):
-    """Training-time arrival jitter of a registered case (the stored file is never changed).
-
-    Every release time moves by a seeded uniform offset within ``fraction`` of the
-    mean inter-arrival gap; the order's due date shifts by the same offset, so due
-    tightness, routes, resources and weights are untouched. Orders are re-sorted and
-    re-indexed as the schema requires. The anchor baseline must be recomputed on the
-    perturbed case; replicates sharing ``seed`` share the same arrival stream.
-    """
-    import copy
-    from data.schema import OrderData
-    rng = np.random.default_rng(int(seed) % (2**32))
-    orders = sorted(instance.orders, key=lambda o: (o.release_time, o.order_id))
-    releases = np.asarray([o.release_time for o in orders], dtype=float)
-    gap = float(np.mean(np.diff(releases))) if len(releases) > 1 else 1.0
-    offsets = rng.uniform(-fraction * gap, fraction * gap, size=len(orders))
-    moved = []
-    for order, delta in zip(orders, offsets.tolist()):
-        release = max(0.0, order.release_time + delta)
-        shift = release - order.release_time
-        moved.append(OrderData(order_id=order.order_id, product_type=order.product_type, release_time=release,
-                               due_date=order.due_date + shift, weight=order.weight))
-    moved.sort(key=lambda o: (o.release_time, o.order_id))
-    renumbered = [OrderData(order_id=i, product_type=o.product_type, release_time=o.release_time,
-                            due_date=o.due_date, weight=o.weight) for i, o in enumerate(moved)]
-    perturbed = copy.deepcopy(instance)
-    perturbed.orders = renumbered
-    perturbed.generation_meta = dict(perturbed.generation_meta or {}, arrival_perturbation=dict(seed=int(seed), fraction=fraction))
-    return perturbed

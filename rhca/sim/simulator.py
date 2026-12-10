@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from data.schema import AssemblyInstance
-from environment.entities import (
+from rhca.problem.schema import AssemblyInstance
+from rhca.sim.entities import (
     CellActivity,
     CellRuntime,
     OperationRuntime,
@@ -19,10 +19,10 @@ from environment.entities import (
     RobotRuntime,
     WorkerRuntime,
 )
-from environment.events import Event, EventQueue, EventType
-from environment.masks import ValidatedAction
-from environment.reward import final_twt, interval_twt_reward
-from environment.state import (
+from rhca.sim.events import Event, EventQueue, EventType
+from rhca.sim.masks import ValidatedAction
+from rhca.sim.reward import final_twt, interval_twt_reward
+from rhca.sim.state import (
     CellView,
     DecisionState,
     OperationView,

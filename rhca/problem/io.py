@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from data.schema import AssemblyInstance, OrderData
+from rhca.problem.schema import AssemblyInstance, OrderData
 
 
 FIELDNAMES = [

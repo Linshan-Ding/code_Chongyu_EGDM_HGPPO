@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from environment.entities import (
+from rhca.sim.entities import (
     CellActivity,
     ExecutionMode,
     OperationStatus,
     ResourceActivity,
 )
-from environment.events import EventType
+from rhca.sim.events import EventType
 
 
 @dataclass(frozen=True, slots=True)
