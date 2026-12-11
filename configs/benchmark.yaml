@@ -1,0 +1,74 @@
+# Benchmark of the second study.
+#
+# This file is the hand-written design. The values chosen by the calibration
+# (load levels, due-date factor, reference rule, length of short cases) are
+# written to configs/calibration.json by `python -m rhca.cli calibrate`, which
+# uses rule baselines only; docs/calibration.md is its report.
+
+sizes:   # stages, cells, workers, robots, product types, orders of a full case
+  S: {stages: 4, cells: 7, workers: 5, robots: 4, products: 3, orders: 35}
+  M: {stages: 6, cells: 12, workers: 8, robots: 7, products: 5, orders: 80}
+  L: {stages: 8, cells: 18, workers: 12, robots: 10, products: 8, orders: 160}
+
+scenarios: [D1, D3, D4]            # steady, product-mix shift, dual shock
+relocation: [0.5, 2.0]             # multiplier of the relocation times
+skills: {worker: 0.75, robot: 0.65}
+
+load_definition: bottleneck        # see rhca/problem/generator.py
+due_basis: minimum                 # allowance = factor * minimum route work
+
+calibration:
+  # Candidates. A design is a pair of load levels and a due-date factor range.
+  loads: [0.8, 0.9, 1.0, 1.1, 1.2]
+  minimum_load_gap: 0.2
+  due_factors: [[1.5, 1.9], [1.7, 2.1], [1.9, 2.3], [2.1, 2.5]]
+  cases_per_cell: 3                # per size x scenario x relocation x load x due factor
+  rules:
+    - {rule: Fixed-ATC, parameters: {atc_k: 1.0}}
+    - {rule: Fixed-ATC, parameters: {atc_k: 2.0}}
+    - {rule: Periodic-ATC, parameters: {atc_k: 1.0, period_minutes: 20.0}}
+    - {rule: Periodic-ATC, parameters: {atc_k: 2.0, period_minutes: 20.0}}
+    - {rule: Urgent-ATC, parameters: {atc_k: 0.5}}
+    - {rule: Urgent-ATC, parameters: {atc_k: 1.0}}
+    - {rule: Urgent-ATC, parameters: {atc_k: 2.0}}
+    - {rule: Urgent-ATC, parameters: {atc_k: 4.0}}
+  # Targets, fixed before any method other than the rule baselines was run.
+  targets:
+    level_tardy_share: [0.25, 0.60]          # mean over the cases of a load level
+    configuration_tardy_share: [0.05, 0.85]  # mean over the cases of a configuration
+    preferred_tardy_share: [0.30, 0.50]      # low and high level; ties the choice down
+  stability:
+    # No persistent overload: on steady cases with several times the orders,
+    # late orders do not wait longer than early ones by more than the factor.
+    scenario: D1
+    order_multiplier: 4
+    cases: 2                                 # per size and relocation multiplier
+    maximum_growth: 1.25                     # mean flow ratio, last quarter / second quarter
+  short_cases:
+    # Smallest share of the orders whose state distribution under the reference
+    # rule stays close to that of full cases (largest weighted
+    # Kolmogorov-Smirnov distance over the state features).
+    order_shares: [0.25, 0.4, 0.5, 0.6, 0.75]
+    cases: 2                                 # per configuration
+    maximum_distance: 0.15
+
+panels:
+  development: {cases: 4, short: true}       # design-time screening, rotated
+  validation: {cases: 1}                     # design-time promotion
+  tuning: {cases: 1}                         # parameters of the rule baselines
+  pilot: {cases: 2}                          # development-stage decisions only
+  confirmatory: {cases: 3}                   # generated after the protocol lock
+  generalisation:
+    scenarios: [D2, D5]                      # unseen scenarios, one case per configuration
+    tight_due_factor_shift: -0.4             # main scenarios with a tighter factor range
+
+tiny:
+  # Small cases with a clairvoyant lower bound from the offline MILP
+  # (rhca/study/exact.py). They check the simulator against an independent
+  # model and show how far the online methods are from the bound.
+  shapes:
+    T1: {stages: 2, cells: 3, workers: 2, robots: 2, products: 2, orders: 6}
+    T2: {stages: 3, cells: 5, workers: 3, robots: 3, products: 2, orders: 6}
+  scenario: D1
+  cases: 3                                   # per shape, load level and relocation multiplier
+  time_limit_seconds: 300                    # per case; a bound is valid whatever the limit

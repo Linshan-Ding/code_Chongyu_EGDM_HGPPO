@@ -1,0 +1,247 @@
+"""Sealed language-model requests: one directory per logical request.
+
+    request.json       what was asked (written once; a changed request is an error)
+    attempt-000k.json  one record per physical attempt
+    response.json      the answer and its receipt (written once)
+
+A design run reads an existing response instead of asking again, so a run can
+be resumed and replayed from its records. Three clients fill a response:
+
+  LiveClient    the configured provider (rhca/llm/transport.py)
+  StubClient    deterministic offline responders, for tests and the smoke run
+  ReplayClient  never asks; a missing response is an error
+
+Token accounting: an attempt whose outcome is unknown is charged at its full
+``max_tokens``, so recorded spending is an upper bound of the provider's count.
+"""
+
+import hashlib
+import json
+import random
+import re
+from datetime import datetime, timezone
+from time import sleep
+
+from rhca.llm.transport import LLMError, chat, usage_counts
+from rhca.util import immutable, json_digest, read_json, write_json
+
+
+class CallFailed(RuntimeError):
+    """No response could be obtained now; the run can be resumed later."""
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _strict_object(pairs):
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("repeated JSON field")
+    return value
+
+
+def _nonfinite(text):
+    raise ValueError(f"nonfinite JSON constant {text}")
+
+
+DECODER = json.JSONDecoder(object_pairs_hook=_strict_object, parse_constant=_nonfinite)
+
+
+def parse_reply(answer, finish_reason="stop", list_field="edits"):
+    """Decode an answer into (object, problem).
+
+    A reply that was cut off at the output limit keeps the complete items of
+    its ``list_field`` array; ``problem`` then says that the limit was reached.
+    """
+    try:
+        value = DECODER.decode(answer)
+    except (ValueError, RecursionError):
+        value = None
+    if isinstance(value, dict):
+        return value, None if finish_reason == "stop" else "output limit reached"
+    pattern = r'\s*\{\s*"' + re.escape(list_field) + r'"\s*:\s*\[\s*'
+    if finish_reason == "length" and (match := re.match(pattern, answer)):
+        items, rest = [], answer[match.end():].lstrip()
+        while rest.startswith("{"):
+            try:
+                item, end = DECODER.raw_decode(rest)
+            except (ValueError, RecursionError):
+                break
+            rest = rest[end:].lstrip()
+            if rest and rest[0] not in ",]":
+                break
+            items.append(item)
+            if not rest.startswith(","):
+                break
+            rest = rest[1:].lstrip()
+        return {list_field: items}, "output limit reached"
+    return {}, f"expected a JSON object (finish reason {finish_reason!r})"
+
+
+def _attempts(directory):
+    return [read_json(path) for path in sorted(directory.glob("attempt-*.json"))]
+
+
+class LiveClient:
+    """Asks the configured provider, with a bounded number of physical attempts."""
+
+    source = "provider"
+
+    def __init__(self, provider, *, opener=None, pause=sleep):
+        self.provider = provider
+        self.opener = opener
+        self.pause = pause
+
+    def identity(self):
+        return {"source": self.source, **self.provider.public()}
+
+    def complete(self, directory, request):
+        p = self.provider
+        previous = len(_attempts(directory))
+        for local in range(p.attempts):
+            if local:
+                self.pause(p.retry_seconds[min(local, len(p.retry_seconds)) - 1])
+            number = previous + local + 1
+            path = directory / f"attempt-{number:04d}.json"
+            record = {
+                "request_hash": request["request_hash"],
+                "attempt": number,
+                "max_tokens": request["max_tokens"],
+                "at": _now(),
+                "status": "dispatched",
+            }
+            immutable(path, record)
+            try:
+                answer, receipt = chat(p, request["messages"], request["max_tokens"], opener=self.opener)
+                usage_counts(receipt, request["max_tokens"])
+            except (LLMError, ValueError) as exc:
+                sent = getattr(exc, "sent", True)
+                transient = getattr(exc, "transient", False)
+                write_json(path, {
+                    **record,
+                    "status": "unknown" if sent else "rejected",
+                    "error": f"{type(exc).__name__}: {exc}"[:300],
+                    "reported_at": _now(),
+                })
+                if not transient or local + 1 == p.attempts:
+                    raise CallFailed(f"{request['role']}: {exc}") from exc
+                continue
+            response = immutable(directory / "response.json", {
+                "request_hash": request["request_hash"],
+                "source": self.source,
+                "answer": answer,
+                "receipt": receipt,
+                "attempt": number,
+                "received_at": _now(),
+            })
+            write_json(path, {**record, "status": "received", "request_id": receipt.get("request_id")})
+            return response
+        raise AssertionError("unreachable")
+
+
+class StubClient:
+    """Offline responders: ``responders[role](packet, rng) -> JSON-serialisable answer``.
+
+    The random generator is seeded by the request content, so a stub run is
+    reproducible. Stub responses carry no receipt and are never accepted where
+    provider responses are required.
+    """
+
+    source = "offline-stub"
+
+    def __init__(self, responders, *, label="default"):
+        self.responders = responders
+        self.label = label
+
+    def identity(self):
+        return {"source": self.source, "stub": self.label}
+
+    def complete(self, directory, request):
+        seed = int.from_bytes(hashlib.sha256(request["request_hash"].encode()).digest()[:8], "big")
+        packet = json.loads(request["messages"][-1]["content"])
+        answer = self.responders[request["role"]](packet, random.Random(seed))
+        text = json.dumps(answer, ensure_ascii=False)
+        return immutable(directory / "response.json", {
+            "request_hash": request["request_hash"],
+            "source": self.source,
+            "answer": text,
+            "receipt": None,
+            "attempt": 0,
+            # A stub has no token counts; characters / 4 keeps the budget logic exercised.
+            "stub_tokens": min(request["max_tokens"], max(1, len(text) // 4)),
+        })
+
+
+class ReplayClient:
+    """Reads sealed responses only."""
+
+    def __init__(self, identity):
+        self._identity = identity
+        self.source = identity["source"]
+
+    def identity(self):
+        return self._identity
+
+    def complete(self, directory, request):
+        raise CallFailed(f"{request['role']}: no sealed response to replay in {directory}")
+
+
+def spent(directory):
+    """Output tokens that may have been generated by failed attempts (upper bound)."""
+    return sum(a["max_tokens"] for a in _attempts(directory) if a["status"] in ("unknown", "dispatched"))
+
+
+def sealed_call(directory, client, role, system, packet, max_tokens, *, context=None):
+    """One logical request. Returns (answer text, finish reason, charge).
+
+    ``context`` (run, round, ...) is sealed with the request so that a response
+    can never be reused for another place of the study.
+    """
+    payload = {
+        "context": context or {},
+        "client": client.identity(),
+        "role": role,
+        "max_tokens": int(max_tokens),
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(packet, separators=(",", ":"), allow_nan=False,
+                                                   ensure_ascii=False)},
+        ],
+    }
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / "request.json"
+    if path.exists():
+        # A resumed call keeps the limit it was first issued with.
+        payload["max_tokens"] = read_json(path)["max_tokens"]
+    request = immutable(path, {**payload, "request_hash": json_digest(payload)})
+    response_path = directory / "response.json"
+    response = read_json(response_path) if response_path.exists() else client.complete(directory, request)
+    if response.get("request_hash") != request["request_hash"] or response.get("source") != client.source:
+        raise ValueError(f"sealed response does not belong to its request: {directory}")
+    if not isinstance(response.get("answer"), str):
+        raise ValueError(f"sealed response has no answer: {directory}")
+    failed = sum(a["max_tokens"] for a in _attempts(directory)
+                 if a["status"] == "unknown" or
+                 (a["status"] == "dispatched" and a["attempt"] != response.get("attempt")))
+    if response["receipt"] is None:
+        tokens = response["stub_tokens"]
+        counts = {"completion_tokens": tokens, "reasoning_tokens": 0, "content_tokens": tokens,
+                  "prompt_tokens": 0, "cached_prompt_tokens": 0}
+        finish, seconds = "stop", 0.0
+    else:
+        counts = usage_counts(response["receipt"], request["max_tokens"])
+        finish, seconds = response["receipt"]["finish_reason"], response["receipt"]["seconds"]
+    charge = {
+        "role": role,
+        "request_hash": request["request_hash"],
+        "source": response["source"],
+        "max_tokens": request["max_tokens"],
+        **counts,
+        "unknown_output_tokens": failed,
+        "output_tokens_charged": counts["completion_tokens"] + failed,
+        "attempts": len(_attempts(directory)),
+        "finish_reason": finish,
+        "seconds": seconds,
+    }
+    return response["answer"], finish, charge

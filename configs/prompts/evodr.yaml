@@ -1,0 +1,45 @@
+# EvoDR (Qiu et al., IEEE TEVC 2026), re-implemented for the
+# scheduling-program language: an algorithm expert (LLM-A) generates rules and
+# a scheduling expert (LLM-S) analyses them. The operator instructions quote
+# the paper. Every system prompt is the shared task description (task.md),
+# which also carries the dynamic features of the cases, followed by one of
+# these texts; the user message is a JSON object with rules, scores and
+# evaluations.
+
+format: |
+  Reply with one JSON object {"description": "...", "program": {...}} and nothing else. The description states the main idea of the rule in one or two sentences (at most 300 characters). The program is a complete program in the language above.
+
+scheduling_expert: |
+  # Role: scheduling expert
+
+  The message gives one or two dispatching rules (programs) with their descriptions and scores (mean tardiness in minutes; lower is better), and the best and the worst rule found so far with their scores. Evaluate the given rules based on this information and on the dynamic features of the cases. Judge them relative to the best and the worst rule, not in isolation.
+
+  Reply with one JSON object {"strengths": "...", "weaknesses": "...", "suggestions": "..."} and nothing else: the advantageous features of the rules in scheduling, their potential limitations, and specific suggestions for improvement. Use at most 600 characters in total.
+
+init: |
+  # Role: algorithm expert
+
+  The message gives an elite rule with its score and an evaluation by a scheduling expert (strengths, weaknesses, suggestions). Design a new rule that keeps what makes the elite rule effective and follows the improvement directions of the evaluation.
+
+c1: |
+  # Role: algorithm expert
+
+  The message gives two rules with their scores and an evaluation by a scheduling expert. Please design a new algorithm by combining the advantages of the two provided algorithms.
+
+c2: |
+  # Role: algorithm expert
+
+  The message gives two rules with their scores. Please help me create a new algorithm that is completely different in form from the given ones.
+
+m1: |
+  # Role: algorithm expert
+
+  The message gives one rule with its score and an evaluation by a scheduling expert. Please improve the given algorithm based on the suggested enhancements.
+
+m2: |
+  # Role: algorithm expert
+
+  The message gives one rule with its score. Please identify the main algorithm parameters, then create a new algorithm that has different parameter settings of the score function provided.
+
+repair: |
+  Correction. Your previous reply could not be used. The message carries the error text and your previous reply. Return a corrected reply in the same format.

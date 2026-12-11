@@ -10,12 +10,7 @@ htmlcov/
 /.hpc/
 .venv/
 venv/
-# Experiments are generated artifacts; preserve all rows on disk while running.
-result/*
-!result/.gitkeep
-outputs/formal-v4/smoke/
-/outputs/formal-v4/formal/正式实验证据.zip
-/outputs/formal-v4/formal/deployment/graph/**/*.pt
-.cleanup-work/
+# Experiment runs are written under runs/ and are published separately.
+/runs/
 *.tmp
 *.temp

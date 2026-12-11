@@ -1,0 +1,4697 @@
+{
+  "design_sha256": "6c96ee3c733be22b7e07be7b18561ed0e05243084d50d4b5b8ca7fb663d9385e",
+  "objective": "case-mean-unweighted-tardiness-minutes-2",
+  "meets_targets": true,
+  "stable": true,
+  "chosen": {
+    "loads": [
+      0.9,
+      1.2
+    ],
+    "due_factor": [
+      1.5,
+      1.9
+    ],
+    "reference_rule": {
+      "rule": "Urgent-ATC",
+      "parameters": {
+        "atc_k": 4.0
+      }
+    },
+    "short_orders": {
+      "S": 14,
+      "M": 32,
+      "L": 40
+    }
+  },
+  "chosen_design": {
+    "loads": [
+      0.9,
+      1.2
+    ],
+    "due_factor": [
+      1.5,
+      1.9
+    ],
+    "reference_rule": {
+      "rule": "Urgent-ATC",
+      "parameters": {
+        "atc_k": 4.0
+      }
+    },
+    "rule_mean_tardiness": {
+      "Fixed-ATC (atc_k=1)": 67.79080527097338,
+      "Fixed-ATC (atc_k=2)": 66.83293218846235,
+      "Periodic-ATC (atc_k=1, period_minutes=20)": 27.71496244358438,
+      "Periodic-ATC (atc_k=2, period_minutes=20)": 27.7438718932546,
+      "Urgent-ATC (atc_k=0.5)": 14.86203357138204,
+      "Urgent-ATC (atc_k=1)": 13.049361421185237,
+      "Urgent-ATC (atc_k=2)": 11.93747126566708,
+      "Urgent-ATC (atc_k=4)": 11.456519873909267
+    },
+    "level_tardy_share": {
+      "0.9": 0.29300595238095234,
+      "1.2": 0.536359126984127
+    },
+    "configuration_tardy_share_range": [
+      0.08750000000000001,
+      0.7166666666666668
+    ],
+    "busiest_stage_utilisation": {
+      "0.9": 0.5770133578316077,
+      "1.2": 0.7678104613965337
+    },
+    "mean_tardiness": {
+      "0.9": 4.755041288643673,
+      "1.2": 18.15799845917486
+    },
+    "violations": [],
+    "distance": 0.04335317460317467
+  },
+  "designs": [
+    {
+      "loads": [
+        0.9,
+        1.1
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 57.03124687502105,
+        "Fixed-ATC (atc_k=2)": 56.28789470479223,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 24.77316119171977,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 23.805748871232026,
+        "Urgent-ATC (atc_k=0.5)": 14.071330026536293,
+        "Urgent-ATC (atc_k=1)": 12.6151958395383,
+        "Urgent-ATC (atc_k=2)": 12.368313425540306,
+        "Urgent-ATC (atc_k=4)": 12.071239118512304
+      },
+      "level_tardy_share": {
+        "0.9": 0.29300595238095234,
+        "1.1": 0.49537037037037035
+      },
+      "configuration_tardy_share_range": [
+        0.08750000000000001,
+        0.7904761904761904
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5770133578316077,
+        "1.1": 0.7266680717747531
+      },
+      "mean_tardiness": {
+        "0.9": 4.755041288643673,
+        "1.1": 19.38743694838094
+      },
+      "violations": [],
+      "distance": 0.0116236772486773
+    },
+    {
+      "loads": [
+        0.9,
+        1.2
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 67.79080527097338,
+        "Fixed-ATC (atc_k=2)": 66.83293218846235,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 27.71496244358438,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 27.7438718932546,
+        "Urgent-ATC (atc_k=0.5)": 14.86203357138204,
+        "Urgent-ATC (atc_k=1)": 13.049361421185237,
+        "Urgent-ATC (atc_k=2)": 11.93747126566708,
+        "Urgent-ATC (atc_k=4)": 11.456519873909267
+      },
+      "level_tardy_share": {
+        "0.9": 0.29300595238095234,
+        "1.2": 0.536359126984127
+      },
+      "configuration_tardy_share_range": [
+        0.08750000000000001,
+        0.7166666666666668
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5770133578316077,
+        "1.2": 0.7678104613965337
+      },
+      "mean_tardiness": {
+        "0.9": 4.755041288643673,
+        "1.2": 18.15799845917486
+      },
+      "violations": [],
+      "distance": 0.04335317460317467
+    },
+    {
+      "loads": [
+        1.0,
+        1.2
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 77.74794477261256,
+        "Fixed-ATC (atc_k=2)": 76.84716028135266,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 32.55704192030989,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 31.750920410706552,
+        "Urgent-ATC (atc_k=0.5)": 16.538917999413723,
+        "Urgent-ATC (atc_k=1)": 14.624464789488286,
+        "Urgent-ATC (atc_k=2)": 13.376558632008162,
+        "Urgent-ATC (atc_k=4)": 12.957890866121318
+      },
+      "level_tardy_share": {
+        "1": 0.3534391534391535,
+        "1.2": 0.536359126984127
+      },
+      "configuration_tardy_share_range": [
+        0.11874999999999998,
+        0.7166666666666668
+      ],
+      "busiest_stage_utilisation": {
+        "1": 0.6549595971426141,
+        "1.2": 0.7678104613965337
+      },
+      "mean_tardiness": {
+        "1": 7.757783273067772,
+        "1.2": 18.15799845917486
+      },
+      "violations": [],
+      "distance": 0.08979828042328053
+    },
+    {
+      "loads": [
+        0.8,
+        1.1
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 48.85033523973716,
+        "Fixed-ATC (atc_k=2)": 48.16318390579977,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 23.181817297595355,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 22.655815277271905,
+        "Urgent-ATC (atc_k=0.5)": 13.409277383706817,
+        "Urgent-ATC (atc_k=1)": 12.151113747861576,
+        "Urgent-ATC (atc_k=2)": 11.683092083962084,
+        "Urgent-ATC (atc_k=4)": 11.418679875036242
+      },
+      "level_tardy_share": {
+        "0.8": 0.240162037037037,
+        "1.1": 0.49537037037037035
+      },
+      "configuration_tardy_share_range": [
+        0.09375,
+        0.7904761904761904
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5289933510206879,
+        "1.1": 0.7266680717747531
+      },
+      "mean_tardiness": {
+        "0.8": 3.4499228016915477,
+        "1.1": 19.38743694838094
+      },
+      "violations": [
+        "level 0.8: 0.24"
+      ],
+      "distance": 0.06446759259259263
+    },
+    {
+      "loads": [
+        0.8,
+        1.2
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 59.609893635689495,
+        "Fixed-ATC (atc_k=2)": 58.70822138946988,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 26.123618549459966,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 26.593938299294475,
+        "Urgent-ATC (atc_k=0.5)": 14.199980928552565,
+        "Urgent-ATC (atc_k=1)": 12.585279329508513,
+        "Urgent-ATC (atc_k=2)": 11.252249924088856,
+        "Urgent-ATC (atc_k=4)": 10.803960630433206
+      },
+      "level_tardy_share": {
+        "0.8": 0.240162037037037,
+        "1.2": 0.536359126984127
+      },
+      "configuration_tardy_share_range": [
+        0.09375,
+        0.7166666666666668
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5289933510206879,
+        "1.2": 0.7678104613965337
+      },
+      "mean_tardiness": {
+        "0.8": 3.4499228016915477,
+        "1.2": 18.15799845917486
+      },
+      "violations": [
+        "level 0.8: 0.24"
+      ],
+      "distance": 0.09619708994709
+    },
+    {
+      "loads": [
+        1.0,
+        1.2
+      ],
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 71.45506764804622,
+        "Fixed-ATC (atc_k=2)": 70.57297273505525,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 28.202962669903542,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 28.07066763780022,
+        "Urgent-ATC (atc_k=0.5)": 12.060360834573942,
+        "Urgent-ATC (atc_k=1)": 11.080800552287062,
+        "Urgent-ATC (atc_k=2)": 10.680906150502912,
+        "Urgent-ATC (atc_k=4)": 10.584652531846498
+      },
+      "level_tardy_share": {
+        "1": 0.22098214285714288,
+        "1.2": 0.41035052910052905
+      },
+      "configuration_tardy_share_range": [
+        0.052083333333333336,
+        0.6095238095238095
+      ],
+      "busiest_stage_utilisation": {
+        "1": 0.656673703648765,
+        "1.2": 0.7691458303890023
+      },
+      "mean_tardiness": {
+        "1": 5.300724295866109,
+        "1.2": 15.868580767826886
+      },
+      "violations": [
+        "level 1: 0.22"
+      ],
+      "distance": 0.16866732804232806
+    },
+    {
+      "loads": [
+        0.8,
+        1.0
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 2.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 40.801216267257395,
+        "Fixed-ATC (atc_k=2)": 40.114513029158886,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 17.04543262533399,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 15.35746656398811,
+        "Urgent-ATC (atc_k=0.5)": 6.950151552845285,
+        "Urgent-ATC (atc_k=1)": 5.933533727418899,
+        "Urgent-ATC (atc_k=2)": 5.555856475991986,
+        "Urgent-ATC (atc_k=4)": 5.60385303737966
+      },
+      "level_tardy_share": {
+        "0.8": 0.24085648148148148,
+        "1": 0.36574074074074076
+      },
+      "configuration_tardy_share_range": [
+        0.07916666666666666,
+        0.6
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5279733784804231,
+        "1": 0.6555704112776313
+      },
+      "mean_tardiness": {
+        "0.8": 3.4315477680726794,
+        "1": 7.680165183911292
+      },
+      "violations": [
+        "level 0.8: 0.24"
+      ],
+      "distance": 0.19340277777777776
+    },
+    {
+      "loads": [
+        0.9,
+        1.2
+      ],
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 61.854849731401416,
+        "Fixed-ATC (atc_k=2)": 60.841313496381254,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 23.56625025348505,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 24.4101149739894,
+        "Urgent-ATC (atc_k=0.5)": 10.972018512368079,
+        "Urgent-ATC (atc_k=1)": 9.385062736252237,
+        "Urgent-ATC (atc_k=2)": 9.645719894343417,
+        "Urgent-ATC (atc_k=4)": 9.38081776927113
+      },
+      "level_tardy_share": {
+        "0.9": 0.15013227513227512,
+        "1.2": 0.41035052910052905
+      },
+      "configuration_tardy_share_range": [
+        0.020833333333333332,
+        0.6095238095238095
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5709413435112,
+        "1.2": 0.7691458303890023
+      },
+      "mean_tardiness": {
+        "0.9": 2.893054770715372,
+        "1.2": 15.868580767826886
+      },
+      "violations": [
+        "level 0.9: 0.15",
+        "L-D1-0.9-0.5: 0.02",
+        "L-D4-0.9-0.5: 0.04"
+      ],
+      "distance": 0.23951719576719582
+    },
+    {
+      "loads": [
+        0.8,
+        1.2
+      ],
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 54.0056279764287,
+        "Fixed-ATC (atc_k=2)": 53.137348119786196,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 22.506038271003007,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 22.97423812298091,
+        "Urgent-ATC (atc_k=0.5)": 10.339205327172367,
+        "Urgent-ATC (atc_k=1)": 9.02044183767932,
+        "Urgent-ATC (atc_k=2)": 9.04120103062149,
+        "Urgent-ATC (atc_k=4)": 8.802672329036442
+      },
+      "level_tardy_share": {
+        "0.8": 0.12227182539682538,
+        "1.2": 0.41035052910052905
+      },
+      "configuration_tardy_share_range": [
+        0.014583333333333332,
+        0.6095238095238095
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5311118847241815,
+        "1.2": 0.7691458303890023
+      },
+      "mean_tardiness": {
+        "0.8": 1.7367638902459963,
+        "1.2": 15.868580767826886
+      },
+      "violations": [
+        "level 0.8: 0.12",
+        "L-D3-0.8-0.5: 0.01",
+        "M-D1-0.8-0.5: 0.05",
+        "M-D4-0.8-0.5: 0.02",
+        "S-D1-0.8-2.0: 0.05"
+      ],
+      "distance": 0.26737764550264553
+    },
+    {
+      "loads": [
+        0.9,
+        1.1
+      ],
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 51.239233817642216,
+        "Fixed-ATC (atc_k=2)": 50.45434560074887,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 21.225380547729088,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 19.848287801146324,
+        "Urgent-ATC (atc_k=0.5)": 10.84055152506281,
+        "Urgent-ATC (atc_k=1)": 9.751770124997616,
+        "Urgent-ATC (atc_k=2)": 9.39928498586523,
+        "Urgent-ATC (atc_k=4)": 9.29921099836111
+      },
+      "level_tardy_share": {
+        "0.9": 0.15013227513227512,
+        "1.1": 0.34141865079365075
+      },
+      "configuration_tardy_share_range": [
+        0.020833333333333332,
+        0.6666666666666666
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5709413435112,
+        "1.1": 0.7243507179758373
+      },
+      "mean_tardiness": {
+        "0.9": 2.893054770715372,
+        "1.1": 15.705367226006846
+      },
+      "violations": [
+        "level 0.9: 0.15",
+        "L-D1-0.9-0.5: 0.02",
+        "L-D4-0.9-0.5: 0.04"
+      ],
+      "distance": 0.3084490740740741
+    },
+    {
+      "loads": [
+        0.8,
+        1.1
+      ],
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 43.39001206266951,
+        "Fixed-ATC (atc_k=2)": 42.7503802241538,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 20.16516856524704,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 18.412410950137833,
+        "Urgent-ATC (atc_k=0.5)": 10.207738339867099,
+        "Urgent-ATC (atc_k=1)": 9.387149226424699,
+        "Urgent-ATC (atc_k=2)": 8.794766122143303,
+        "Urgent-ATC (atc_k=4)": 8.721065558126421
+      },
+      "level_tardy_share": {
+        "0.8": 0.12227182539682538,
+        "1.1": 0.34141865079365075
+      },
+      "configuration_tardy_share_range": [
+        0.014583333333333332,
+        0.6666666666666666
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5311118847241815,
+        "1.1": 0.7243507179758373
+      },
+      "mean_tardiness": {
+        "0.8": 1.7367638902459963,
+        "1.1": 15.705367226006846
+      },
+      "violations": [
+        "level 0.8: 0.12",
+        "L-D3-0.8-0.5: 0.01",
+        "M-D1-0.8-0.5: 0.05",
+        "M-D4-0.8-0.5: 0.02",
+        "S-D1-0.8-2.0: 0.05"
+      ],
+      "distance": 0.33630952380952384
+    },
+    {
+      "loads": [
+        1.0,
+        1.2
+      ],
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 66.12985769868918,
+        "Fixed-ATC (atc_k=2)": 65.14825952211979,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 21.26193813721713,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 21.41315841771876,
+        "Urgent-ATC (atc_k=0.5)": 8.643297202838214,
+        "Urgent-ATC (atc_k=1)": 8.09554150769236,
+        "Urgent-ATC (atc_k=2)": 8.298254357309654,
+        "Urgent-ATC (atc_k=4)": 8.006154354649892
+      },
+      "level_tardy_share": {
+        "1": 0.135135582010582,
+        "1.2": 0.3006779100529101
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.580952380952381
+      ],
+      "busiest_stage_utilisation": {
+        "1": 0.6491524447614518,
+        "1.2": 0.7669335601174552
+      },
+      "mean_tardiness": {
+        "1": 3.7998196582166943,
+        "1.2": 12.21248905108309
+      },
+      "violations": [
+        "level 1: 0.14",
+        "L-D1-1.0-0.5: 0.04",
+        "L-D3-1.0-0.5: 0.00",
+        "L-D3-1.0-2.0: 0.02",
+        "M-D1-1.0-0.5: 0.04",
+        "S-D1-1.0-2.0: 0.01"
+      ],
+      "distance": 0.36418650793650786
+    },
+    {
+      "loads": [
+        1.0,
+        1.2
+      ],
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 0.5
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 61.18173805181162,
+        "Fixed-ATC (atc_k=2)": 60.31565480273727,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 19.94780570298058,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 18.51957833394271,
+        "Urgent-ATC (atc_k=0.5)": 6.64644122766836,
+        "Urgent-ATC (atc_k=1)": 7.797074707566655,
+        "Urgent-ATC (atc_k=2)": 6.706835101570342,
+        "Urgent-ATC (atc_k=4)": 6.816554008023836
+      },
+      "level_tardy_share": {
+        "1": 0.13956679894179894,
+        "1.2": 0.2800760582010582
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.5523809523809523
+      ],
+      "busiest_stage_utilisation": {
+        "1": 0.6543617098527145,
+        "1.2": 0.768238679424149
+      },
+      "mean_tardiness": {
+        "1": 3.4971906084579625,
+        "1.2": 9.795691846878757
+      },
+      "violations": [
+        "level 1: 0.14",
+        "L-D1-1.0-0.5: 0.04",
+        "L-D1-1.0-2.0: 0.02",
+        "L-D3-1.0-0.5: 0.01",
+        "L-D3-1.0-2.0: 0.04",
+        "S-D1-1.0-2.0: 0.00"
+      ],
+      "distance": 0.38035714285714284
+    },
+    {
+      "loads": [
+        0.9,
+        1.1
+      ],
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 1.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 46.30965649358218,
+        "Fixed-ATC (atc_k=2)": 45.75327277777001,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 17.767990977859224,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 16.145737039899018,
+        "Urgent-ATC (atc_k=0.5)": 9.127244512895514,
+        "Urgent-ATC (atc_k=1)": 7.264495020559035,
+        "Urgent-ATC (atc_k=2)": 7.618242821212823,
+        "Urgent-ATC (atc_k=4)": 7.629209445691974
+      },
+      "level_tardy_share": {
+        "0.9": 0.09983465608465608,
+        "1.1": 0.296114417989418
+      },
+      "configuration_tardy_share_range": [
+        0.0062499999999999995,
+        0.638095238095238
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5742657137895846,
+        "1.1": 0.7215664908416122
+      },
+      "mean_tardiness": {
+        "0.9": 1.5883154747319717,
+        "1.1": 12.9406745663861
+      },
+      "violations": [
+        "level 0.9: 0.10",
+        "L-D1-0.9-0.5: 0.01",
+        "L-D1-1.1-0.5: 0.02",
+        "L-D3-0.9-0.5: 0.03",
+        "L-D4-0.9-0.5: 0.01",
+        "L-D4-0.9-2.0: 0.03",
+        "M-D1-0.9-0.5: 0.02",
+        "M-D1-1.1-0.5: 0.01",
+        "S-D4-0.9-0.5: 0.04"
+      ],
+      "distance": 0.4040509259259259
+    },
+    {
+      "loads": [
+        0.9,
+        1.2
+      ],
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 56.685828101507894,
+        "Fixed-ATC (atc_k=2)": 55.76730504330682,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 17.23058962500404,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 18.59476308723003,
+        "Urgent-ATC (atc_k=0.5)": 7.795273411673175,
+        "Urgent-ATC (atc_k=1)": 7.2068292980291275,
+        "Urgent-ATC (atc_k=2)": 7.299895156611892,
+        "Urgent-ATC (atc_k=4)": 7.069702065479889
+      },
+      "level_tardy_share": {
+        "0.9": 0.08113425925925924,
+        "1.2": 0.3006779100529101
+      },
+      "configuration_tardy_share_range": [
+        0.0020833333333333333,
+        0.580952380952381
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5781163072297396,
+        "1.2": 0.7669335601174552
+      },
+      "mean_tardiness": {
+        "0.9": 1.9269150798766896,
+        "1.2": 12.21248905108309
+      },
+      "violations": [
+        "level 0.9: 0.08",
+        "L-D1-0.9-0.5: 0.02",
+        "L-D3-0.9-0.5: 0.02",
+        "L-D3-0.9-2.0: 0.04",
+        "L-D4-0.9-0.5: 0.00",
+        "L-D4-0.9-2.0: 0.03",
+        "M-D1-0.9-0.5: 0.02",
+        "M-D4-0.9-0.5: 0.02",
+        "S-D4-0.9-0.5: 0.02"
+      ],
+      "distance": 0.4181878306878306
+    },
+    {
+      "loads": [
+        0.8,
+        1.2
+      ],
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 4.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 49.24650069405656,
+        "Fixed-ATC (atc_k=2)": 48.451801184328986,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 16.38529440739925,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 17.22347095544983,
+        "Urgent-ATC (atc_k=0.5)": 7.085273052099937,
+        "Urgent-ATC (atc_k=1)": 6.882057133145366,
+        "Urgent-ATC (atc_k=2)": 6.911718331578265,
+        "Urgent-ATC (atc_k=4)": 6.682316541909013
+      },
+      "level_tardy_share": {
+        "0.8": 0.07159391534391535,
+        "1.2": 0.3006779100529101
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.580952380952381
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5377839536832704,
+        "1.2": 0.7669335601174552
+      },
+      "mean_tardiness": {
+        "0.8": 1.1521440327349373,
+        "1.2": 12.21248905108309
+      },
+      "violations": [
+        "level 0.8: 0.07",
+        "L-D1-0.8-0.5: 0.00",
+        "L-D1-0.8-2.0: 0.04",
+        "L-D3-0.8-0.5: 0.00",
+        "L-D3-0.8-2.0: 0.04",
+        "L-D4-0.8-0.5: 0.04",
+        "M-D1-0.8-0.5: 0.04",
+        "M-D1-0.8-2.0: 0.04",
+        "M-D3-0.8-0.5: 0.04",
+        "S-D1-0.8-2.0: 0.01"
+      ],
+      "distance": 0.4277281746031745
+    },
+    {
+      "loads": [
+        0.8,
+        1.1
+      ],
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 1.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 38.87032908613084,
+        "Fixed-ATC (atc_k=2)": 38.43776891879216,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 16.922695760254438,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 14.774444908118813,
+        "Urgent-ATC (atc_k=0.5)": 8.417244153322274,
+        "Urgent-ATC (atc_k=1)": 6.939722855675274,
+        "Urgent-ATC (atc_k=2)": 7.230065996179195,
+        "Urgent-ATC (atc_k=4)": 7.241823922121098
+      },
+      "level_tardy_share": {
+        "0.8": 0.0755456349206349,
+        "1.1": 0.296114417989418
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.638095238095238
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5349044155269443,
+        "1.1": 0.7215664908416122
+      },
+      "mean_tardiness": {
+        "0.8": 0.9387711449644506,
+        "1.1": 12.9406745663861
+      },
+      "violations": [
+        "level 0.8: 0.08",
+        "L-D1-0.8-0.5: 0.01",
+        "L-D1-0.8-2.0: 0.04",
+        "L-D1-1.1-0.5: 0.02",
+        "L-D3-0.8-0.5: 0.01",
+        "L-D3-0.8-2.0: 0.04",
+        "L-D4-0.8-0.5: 0.04",
+        "M-D1-0.8-0.5: 0.00",
+        "M-D1-1.1-0.5: 0.01",
+        "M-D3-0.8-0.5: 0.05",
+        "S-D1-0.8-2.0: 0.01"
+      ],
+      "distance": 0.42833994708994705
+    },
+    {
+      "loads": [
+        0.8,
+        1.0
+      ],
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 2.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 35.63689846064548,
+        "Fixed-ATC (atc_k=2)": 35.02890550895587,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 13.095514311906278,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 11.503558336888823,
+        "Urgent-ATC (atc_k=0.5)": 4.502331530444947,
+        "Urgent-ATC (atc_k=1)": 4.040572473332714,
+        "Urgent-ATC (atc_k=2)": 3.455187568007645,
+        "Urgent-ATC (atc_k=4)": 3.518744093056053
+      },
+      "level_tardy_share": {
+        "0.8": 0.1332506613756614,
+        "1": 0.2323412698412698
+      },
+      "configuration_tardy_share_range": [
+        0.01875,
+        0.5047619047619047
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5314612648695152,
+        "1": 0.6543306648573105
+      },
+      "mean_tardiness": {
+        "0.8": 1.8154824481262255,
+        "1": 5.094892687889064
+      },
+      "violations": [
+        "level 0.8: 0.13",
+        "level 1: 0.23",
+        "L-D1-0.8-0.5: 0.03",
+        "L-D3-0.8-0.5: 0.02",
+        "M-D4-0.8-0.5: 0.02"
+      ],
+      "distance": 0.4344080687830688
+    },
+    {
+      "loads": [
+        0.9,
+        1.2
+      ],
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 2.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 52.19122842862676,
+        "Fixed-ATC (atc_k=2)": 51.17352989458773,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 16.781372997638233,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 15.663005361695038,
+        "Urgent-ATC (atc_k=0.5)": 5.801703580783111,
+        "Urgent-ATC (atc_k=1)": 5.768583193709162,
+        "Urgent-ATC (atc_k=2)": 5.30148566168272,
+        "Urgent-ATC (atc_k=4)": 5.577824583201466
+      },
+      "level_tardy_share": {
+        "0.9": 0.052496693121693125,
+        "1.2": 0.23000992063492062
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.5291666666666667
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5744874097563434,
+        "1.2": 0.7721610583934163
+      },
+      "mean_tardiness": {
+        "0.9": 1.3699923094702706,
+        "1.2": 9.232979013895168
+      },
+      "violations": [
+        "level 0.9: 0.05",
+        "level 1.2: 0.23",
+        "L-D1-0.9-0.5: 0.01",
+        "L-D1-0.9-2.0: 0.01",
+        "L-D3-0.9-0.5: 0.01",
+        "L-D3-0.9-2.0: 0.02",
+        "L-D4-0.9-0.5: 0.00",
+        "L-D4-0.9-2.0: 0.01",
+        "M-D1-0.9-0.5: 0.00",
+        "M-D3-0.9-0.5: 0.02",
+        "M-D3-0.9-2.0: 0.03",
+        "M-D4-0.9-0.5: 0.00",
+        "S-D1-0.9-2.0: 0.04",
+        "S-D3-0.9-2.0: 0.04",
+        "S-D4-0.9-0.5: 0.01"
+      ],
+      "distance": 0.5174933862433861
+    },
+    {
+      "loads": [
+        0.9,
+        1.1
+      ],
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 1.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 42.25660628918517,
+        "Fixed-ATC (atc_k=2)": 41.459228973755685,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 13.702710288449827,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 14.178860483336733,
+        "Urgent-ATC (atc_k=0.5)": 6.857317708857772,
+        "Urgent-ATC (atc_k=1)": 5.684829215555713,
+        "Urgent-ATC (atc_k=2)": 6.131285719671663,
+        "Urgent-ATC (atc_k=4)": 6.147475943862724
+      },
+      "level_tardy_share": {
+        "0.9": 0.05548941798941799,
+        "1.1": 0.21398809523809523
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.5047619047619047
+      ],
+      "busiest_stage_utilisation": {
+        "0.9": 0.5749433879921826,
+        "1.1": 0.7231232273547887
+      },
+      "mean_tardiness": {
+        "0.9": 0.9323525064047431,
+        "1.1": 10.437305924706683
+      },
+      "violations": [
+        "level 0.9: 0.06",
+        "level 1.1: 0.21",
+        "L-D1-0.9-0.5: 0.00",
+        "L-D1-0.9-2.0: 0.01",
+        "L-D1-1.1-0.5: 0.01",
+        "L-D3-0.9-0.5: 0.00",
+        "L-D3-0.9-2.0: 0.02",
+        "L-D3-1.1-2.0: 0.05",
+        "L-D4-0.9-0.5: 0.00",
+        "L-D4-0.9-2.0: 0.01",
+        "M-D1-0.9-0.5: 0.01",
+        "M-D1-1.1-0.5: 0.00",
+        "M-D1-1.1-2.0: 0.05",
+        "M-D3-0.9-0.5: 0.03",
+        "M-D4-0.9-0.5: 0.01",
+        "S-D1-0.9-2.0: 0.05",
+        "S-D3-0.9-2.0: 0.04",
+        "S-D4-0.9-0.5: 0.01"
+      ],
+      "distance": 0.5305224867724867
+    },
+    {
+      "loads": [
+        0.8,
+        1.2
+      ],
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 2.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 45.230434090757115,
+        "Fixed-ATC (atc_k=2)": 44.399035810285945,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 15.60494131133693,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 14.479493198480386,
+        "Urgent-ATC (atc_k=0.5)": 5.255072264301867,
+        "Urgent-ATC (atc_k=1)": 5.554127370265222,
+        "Urgent-ATC (atc_k=2)": 4.828992514157026,
+        "Urgent-ATC (atc_k=4)": 5.091046249939604
+      },
+      "level_tardy_share": {
+        "0.8": 0.03530092592592592,
+        "1.2": 0.23000992063492062
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.5291666666666667
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5346569961960823,
+        "1.2": 0.7721610583934163
+      },
+      "mean_tardiness": {
+        "0.8": 0.42500601441888214,
+        "1.2": 9.232979013895168
+      },
+      "violations": [
+        "level 0.8: 0.04",
+        "level 1.2: 0.23",
+        "L-D1-0.8-0.5: 0.00",
+        "L-D1-0.8-2.0: 0.02",
+        "L-D3-0.8-0.5: 0.00",
+        "L-D3-0.8-2.0: 0.01",
+        "L-D4-0.8-0.5: 0.00",
+        "M-D1-0.8-0.5: 0.00",
+        "M-D1-0.8-2.0: 0.01",
+        "M-D3-0.8-0.5: 0.01",
+        "M-D3-0.8-2.0: 0.05",
+        "M-D4-0.8-0.5: 0.02",
+        "M-D4-0.8-2.0: 0.05",
+        "S-D1-0.8-0.5: 0.02",
+        "S-D1-0.8-2.0: 0.00",
+        "S-D3-0.8-2.0: 0.04",
+        "S-D4-0.8-0.5: 0.05"
+      ],
+      "distance": 0.5346891534391534
+    },
+    {
+      "loads": [
+        0.8,
+        1.1
+      ],
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 1.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 35.29581195131554,
+        "Fixed-ATC (atc_k=2)": 34.684734889453914,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 12.526278602148524,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 12.99534832012208,
+        "Urgent-ATC (atc_k=0.5)": 6.310686392376526,
+        "Urgent-ATC (atc_k=1)": 5.4703733921117745,
+        "Urgent-ATC (atc_k=2)": 5.658792572145968,
+        "Urgent-ATC (atc_k=4)": 5.6606976106008595
+      },
+      "level_tardy_share": {
+        "0.8": 0.0390707671957672,
+        "1.1": 0.21398809523809523
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.5047619047619047
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5359016726371773,
+        "1.1": 0.7231232273547887
+      },
+      "mean_tardiness": {
+        "0.8": 0.5034408595168655,
+        "1.1": 10.437305924706683
+      },
+      "violations": [
+        "level 0.8: 0.04",
+        "level 1.1: 0.21",
+        "L-D1-0.8-0.5: 0.00",
+        "L-D1-0.8-2.0: 0.01",
+        "L-D1-1.1-0.5: 0.01",
+        "L-D3-0.8-0.5: 0.00",
+        "L-D3-0.8-2.0: 0.01",
+        "L-D3-1.1-2.0: 0.05",
+        "L-D4-0.8-0.5: 0.05",
+        "M-D1-0.8-0.5: 0.00",
+        "M-D1-0.8-2.0: 0.02",
+        "M-D1-1.1-0.5: 0.00",
+        "M-D1-1.1-2.0: 0.05",
+        "M-D3-0.8-0.5: 0.00",
+        "M-D3-0.8-2.0: 0.04",
+        "M-D4-0.8-0.5: 0.02",
+        "M-D4-0.8-2.0: 0.04",
+        "S-D1-0.8-0.5: 0.02",
+        "S-D1-0.8-2.0: 0.00",
+        "S-D3-0.8-2.0: 0.05",
+        "S-D4-0.8-0.5: 0.04"
+      ],
+      "distance": 0.5469411375661375
+    },
+    {
+      "loads": [
+        0.8,
+        1.0
+      ],
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 1.0
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 31.521755496125234,
+        "Fixed-ATC (atc_k=2)": 31.00613048392704,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 9.192831112302025,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 8.328541298301824,
+        "Urgent-ATC (atc_k=0.5)": 2.851255723523504,
+        "Urgent-ATC (atc_k=1)": 2.1522555195114452,
+        "Urgent-ATC (atc_k=2)": 2.534922143900308,
+        "Urgent-ATC (atc_k=4)": 2.4759818454758156
+      },
+      "level_tardy_share": {
+        "0.8": 0.0755456349206349,
+        "1": 0.15042989417989416
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.4285714285714286
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5349044155269443,
+        "1": 0.6471454993153903
+      },
+      "mean_tardiness": {
+        "0.8": 0.9387711449644506,
+        "1": 3.3657398940584384
+      },
+      "violations": [
+        "level 0.8: 0.08",
+        "level 1: 0.15",
+        "L-D1-0.8-0.5: 0.01",
+        "L-D1-0.8-2.0: 0.04",
+        "L-D1-1.0-0.5: 0.03",
+        "L-D3-0.8-0.5: 0.01",
+        "L-D3-0.8-2.0: 0.04",
+        "L-D3-1.0-0.5: 0.02",
+        "L-D4-0.8-0.5: 0.04",
+        "M-D1-0.8-0.5: 0.00",
+        "M-D3-0.8-0.5: 0.05",
+        "M-D3-1.0-0.5: 0.05",
+        "S-D1-0.8-2.0: 0.01",
+        "S-D1-1.0-2.0: 0.01"
+      ],
+      "distance": 0.574024470899471
+    },
+    {
+      "loads": [
+        0.8,
+        1.0
+      ],
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "reference_rule": {
+        "rule": "Urgent-ATC",
+        "parameters": {
+          "atc_k": 0.5
+        }
+      },
+      "rule_mean_tardiness": {
+        "Fixed-ATC (atc_k=1)": 28.116111296742186,
+        "Fixed-ATC (atc_k=2)": 27.72663047506658,
+        "Periodic-ATC (atc_k=1, period_minutes=20)": 6.616382427127827,
+        "Periodic-ATC (atc_k=2, period_minutes=20)": 6.997458897238567,
+        "Urgent-ATC (atc_k=0.5)": 2.105821645091469,
+        "Urgent-ATC (atc_k=1)": 2.746388196818297,
+        "Urgent-ATC (atc_k=2)": 2.3028486018322,
+        "Urgent-ATC (atc_k=4)": 2.1630340225863645
+      },
+      "level_tardy_share": {
+        "0.8": 0.05489417989417989,
+        "1": 0.13956679894179894
+      },
+      "configuration_tardy_share_range": [
+        0.0,
+        0.3904761904761904
+      ],
+      "busiest_stage_utilisation": {
+        "0.8": 0.5394005961233558,
+        "1": 0.6543617098527145
+      },
+      "mean_tardiness": {
+        "0.8": 0.7144526817249742,
+        "1": 3.4971906084579625
+      },
+      "violations": [
+        "level 0.8: 0.05",
+        "level 1: 0.14",
+        "L-D1-0.8-0.5: 0.00",
+        "L-D1-1.0-0.5: 0.04",
+        "L-D1-1.0-2.0: 0.02",
+        "L-D3-0.8-0.5: 0.00",
+        "L-D3-0.8-2.0: 0.04",
+        "L-D3-1.0-0.5: 0.01",
+        "L-D3-1.0-2.0: 0.04",
+        "L-D4-0.8-0.5: 0.02",
+        "M-D1-0.8-0.5: 0.00",
+        "M-D1-0.8-2.0: 0.04",
+        "M-D3-0.8-0.5: 0.00",
+        "M-D4-0.8-0.5: 0.02",
+        "S-D1-0.8-0.5: 0.05",
+        "S-D1-0.8-2.0: 0.00",
+        "S-D1-1.0-2.0: 0.00",
+        "S-D4-0.8-0.5: 0.04"
+      ],
+      "distance": 0.6055390211640213
+    }
+  ],
+  "stability": [
+    {
+      "loads": [
+        0.9,
+        1.1
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "by_size": {
+        "S": {
+          "flow_quarters": [
+            1.998602383700371,
+            1.6610713997660695,
+            1.6364514354547428,
+            2.1174940198531527
+          ],
+          "growth": 1.2747760392186402,
+          "busiest_stage_utilisation": 0.7316969140404683
+        },
+        "M": {
+          "flow_quarters": [
+            2.522347319613735,
+            2.7606881641682506,
+            2.57550268277082,
+            2.4505118444634366
+          ],
+          "growth": 0.8876452894134587,
+          "busiest_stage_utilisation": 0.7820307743646379
+        },
+        "L": {
+          "flow_quarters": [
+            1.6823245738636148,
+            1.6037074789110877,
+            1.6814436820086889,
+            1.791199700966306
+          ],
+          "growth": 1.116911733917039,
+          "busiest_stage_utilisation": 0.7318470441201353
+        }
+      },
+      "maximum_growth": 1.25,
+      "stable": false
+    },
+    {
+      "loads": [
+        0.9,
+        1.2
+      ],
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "by_size": {
+        "S": {
+          "flow_quarters": [
+            1.7540913556844187,
+            2.178620092006811,
+            1.8711196187456642,
+            1.815556926793646
+          ],
+          "growth": 0.8333517777857572,
+          "busiest_stage_utilisation": 0.778196277185688
+        },
+        "M": {
+          "flow_quarters": [
+            1.806296372193544,
+            1.796146918652827,
+            1.9011692896662855,
+            1.8060923478801527
+          ],
+          "growth": 1.005537091161109,
+          "busiest_stage_utilisation": 0.8036512651421575
+        },
+        "L": {
+          "flow_quarters": [
+            1.9979860805018963,
+            2.1214114901175116,
+            1.816768378402696,
+            1.7812588398687133
+          ],
+          "growth": 0.8396573923383642,
+          "busiest_stage_utilisation": 0.8155238989823971
+        }
+      },
+      "maximum_growth": 1.25,
+      "stable": true
+    }
+  ],
+  "short_cases": {
+    "table": [
+      {
+        "size": "S",
+        "share": 0.25,
+        "orders": 9,
+        "distances": {
+          "backlog": 0.1925275912823965,
+          "queue": 0.15118600997728338,
+          "late": 0.15225798864774365,
+          "urgent": 0.08683041214319565,
+          "concentration": 0.09506983361575605,
+          "transit": 0.03227656065947704
+        },
+        "largest": 0.1925275912823965,
+        "seconds": 0.027379062375056645
+      },
+      {
+        "size": "S",
+        "share": 0.4,
+        "orders": 14,
+        "distances": {
+          "backlog": 0.08761423888160003,
+          "queue": 0.08668285073760185,
+          "late": 0.08499235767189472,
+          "urgent": 0.05086921961995361,
+          "concentration": 0.03603061307408889,
+          "transit": 0.01819286897496819
+        },
+        "largest": 0.08761423888160003,
+        "seconds": 0.03720770787498395
+      },
+      {
+        "size": "S",
+        "share": 0.5,
+        "orders": 18,
+        "distances": {
+          "backlog": 0.09402561961912348,
+          "queue": 0.08862714578409736,
+          "late": 0.10434653866704202,
+          "urgent": 0.05294749238407381,
+          "concentration": 0.038895303239569634,
+          "transit": 0.01607674897223188
+        },
+        "largest": 0.10434653866704202,
+        "seconds": 0.04312140579171834
+      },
+      {
+        "size": "S",
+        "share": 0.6,
+        "orders": 21,
+        "distances": {
+          "backlog": 0.0709904465232809,
+          "queue": 0.06819314781339642,
+          "late": 0.06560273461121424,
+          "urgent": 0.05083912066540153,
+          "concentration": 0.0309609481635848,
+          "transit": 0.0014213420793955933
+        },
+        "largest": 0.0709904465232809,
+        "seconds": 0.04910597312499476
+      },
+      {
+        "size": "S",
+        "share": 0.75,
+        "orders": 26,
+        "distances": {
+          "backlog": 0.04415102040158958,
+          "queue": 0.03647579794009714,
+          "late": 0.04167601502499174,
+          "urgent": 0.04696115917754051,
+          "concentration": 0.015989620782430047,
+          "transit": 0.002592501668015057
+        },
+        "largest": 0.04696115917754051,
+        "seconds": 0.041868825125012187
+      },
+      {
+        "size": "M",
+        "share": 0.25,
+        "orders": 20,
+        "distances": {
+          "backlog": 0.1915595080987334,
+          "queue": 0.17126319508411358,
+          "late": 0.1671392990533881,
+          "urgent": 0.09770133928803398,
+          "concentration": 0.09114027947453723,
+          "transit": 0.023393756851614822
+        },
+        "largest": 0.1915595080987334,
+        "seconds": 0.13524496937498043
+      },
+      {
+        "size": "M",
+        "share": 0.4,
+        "orders": 32,
+        "distances": {
+          "backlog": 0.13132653658038573,
+          "queue": 0.1068504270007673,
+          "late": 0.11729832436450038,
+          "urgent": 0.06281858173295002,
+          "concentration": 0.06356768358246412,
+          "transit": 0.006910275224419005
+        },
+        "largest": 0.13132653658038573,
+        "seconds": 0.22048749974997386
+      },
+      {
+        "size": "M",
+        "share": 0.5,
+        "orders": 40,
+        "distances": {
+          "backlog": 0.10585547086278158,
+          "queue": 0.09062864320444186,
+          "late": 0.08945595923571192,
+          "urgent": 0.04282923159476881,
+          "concentration": 0.04226408762853273,
+          "transit": 0.026704567626049114
+        },
+        "largest": 0.10585547086278158,
+        "seconds": 0.264522039958365
+      },
+      {
+        "size": "M",
+        "share": 0.6,
+        "orders": 48,
+        "distances": {
+          "backlog": 0.07721960063969646,
+          "queue": 0.06541587838832252,
+          "late": 0.0757008369176887,
+          "urgent": 0.03894190571790057,
+          "concentration": 0.032999825938811345,
+          "transit": 0.01695236337614614
+        },
+        "largest": 0.07721960063969646,
+        "seconds": 0.3907388356666199
+      },
+      {
+        "size": "M",
+        "share": 0.75,
+        "orders": 60,
+        "distances": {
+          "backlog": 0.06308972304613025,
+          "queue": 0.06077827129646485,
+          "late": 0.05917748640018905,
+          "urgent": 0.028086760724352344,
+          "concentration": 0.023279081620167674,
+          "transit": 0.0019397940112201306
+        },
+        "largest": 0.06308972304613025,
+        "seconds": 0.44445677949998225
+      },
+      {
+        "size": "L",
+        "share": 0.25,
+        "orders": 40,
+        "distances": {
+          "backlog": 0.10819481858985369,
+          "queue": 0.0978442652995517,
+          "late": 0.08124506930801767,
+          "urgent": 0.05504736065468285,
+          "concentration": 0.03864141628253048,
+          "transit": 0.024991113096092032
+        },
+        "largest": 0.10819481858985369,
+        "seconds": 0.6566001998749774
+      },
+      {
+        "size": "L",
+        "share": 0.4,
+        "orders": 64,
+        "distances": {
+          "backlog": 0.057966913051467395,
+          "queue": 0.06899543975522027,
+          "late": 0.06821068113100925,
+          "urgent": 0.03846048304385613,
+          "concentration": 0.03762911623232068,
+          "transit": 0.007304707421245782
+        },
+        "largest": 0.06899543975522027,
+        "seconds": 1.1270572952916307
+      },
+      {
+        "size": "L",
+        "share": 0.5,
+        "orders": 80,
+        "distances": {
+          "backlog": 0.039155820842067035,
+          "queue": 0.04885460918477125,
+          "late": 0.04162424067441506,
+          "urgent": 0.03146662757452745,
+          "concentration": 0.03354534882240928,
+          "transit": 0.01577494940631019
+        },
+        "largest": 0.04885460918477125,
+        "seconds": 1.4328634229584054
+      },
+      {
+        "size": "L",
+        "share": 0.6,
+        "orders": 96,
+        "distances": {
+          "backlog": 0.03841053816603701,
+          "queue": 0.03627484031849859,
+          "late": 0.03839283344932065,
+          "urgent": 0.024061790407681638,
+          "concentration": 0.02907214726717683,
+          "transit": 0.01923110166152786
+        },
+        "largest": 0.03841053816603701,
+        "seconds": 1.7971954194166908
+      },
+      {
+        "size": "L",
+        "share": 0.75,
+        "orders": 120,
+        "distances": {
+          "backlog": 0.023063486059723637,
+          "queue": 0.020390979253453234,
+          "late": 0.018331922780451815,
+          "urgent": 0.01678788309391155,
+          "concentration": 0.018354133826157748,
+          "transit": 0.0012654123918522941
+        },
+        "largest": 0.023063486059723637,
+        "seconds": 2.3947390405416322
+      }
+    ],
+    "chosen": {
+      "S": {
+        "orders": 14,
+        "share": 0.4,
+        "largest": 0.08761423888160003,
+        "within_threshold": true
+      },
+      "M": {
+        "orders": 32,
+        "share": 0.4,
+        "largest": 0.13132653658038573,
+        "within_threshold": true
+      },
+      "L": {
+        "orders": 40,
+        "share": 0.25,
+        "largest": 0.10819481858985369,
+        "within_threshold": true
+      }
+    },
+    "maximum_distance": 0.15
+  },
+  "grid": [
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 22.66316513033432,
+      "tardy_share": 0.5528769841269842,
+      "tardy_share_by_size": {
+        "S": 0.5079365079365078,
+        "M": 0.47638888888888886,
+        "L": 0.6743055555555555
+      },
+      "busiest_stage_utilisation": 0.6332530428257741,
+      "mean_stage_utilisation": 0.34967847167955785,
+      "flow_median": 1.7818326633653658
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 21.97557413727611,
+      "tardy_share": 0.5257109788359787,
+      "tardy_share_by_size": {
+        "S": 0.492063492063492,
+        "M": 0.4534722222222222,
+        "L": 0.6315972222222223
+      },
+      "busiest_stage_utilisation": 0.633660412742275,
+      "mean_stage_utilisation": 0.3481392570422773,
+      "flow_median": 1.7537204809555547
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 10.612009254484066,
+      "tardy_share": 0.4879133597883598,
+      "tardy_share_by_size": {
+        "S": 0.446031746031746,
+        "M": 0.47847222222222224,
+        "L": 0.5392361111111111
+      },
+      "busiest_stage_utilisation": 0.5967996443041117,
+      "mean_stage_utilisation": 0.33925871864293433,
+      "flow_median": 1.702546571726451
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 10.200484452576033,
+      "tardy_share": 0.46344246031746034,
+      "tardy_share_by_size": {
+        "S": 0.4365079365079365,
+        "M": 0.44861111111111107,
+        "L": 0.5052083333333334
+      },
+      "busiest_stage_utilisation": 0.6028241773676887,
+      "mean_stage_utilisation": 0.3378021630284472,
+      "flow_median": 1.66808675095648
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 4.611214481984129,
+      "tardy_share": 0.38139880952380945,
+      "tardy_share_by_size": {
+        "S": 0.3952380952380952,
+        "M": 0.36111111111111105,
+        "L": 0.38784722222222223
+      },
+      "busiest_stage_utilisation": 0.5316533202619144,
+      "mean_stage_utilisation": 0.33502798744748596,
+      "flow_median": 1.607186232172671
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 3.8943482674391223,
+      "tardy_share": 0.26436838624338627,
+      "tardy_share_by_size": {
+        "S": 0.34761904761904755,
+        "M": 0.23541666666666666,
+        "L": 0.21006944444444442
+      },
+      "busiest_stage_utilisation": 0.5334338114728009,
+      "mean_stage_utilisation": 0.3231430801159609,
+      "flow_median": 1.5168601332153888
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 3.4315477680726794,
+      "tardy_share": 0.24085648148148148,
+      "tardy_share_by_size": {
+        "S": 0.3222222222222222,
+        "M": 0.22430555555555554,
+        "L": 0.17604166666666665
+      },
+      "busiest_stage_utilisation": 0.5279733784804231,
+      "mean_stage_utilisation": 0.32061554701949047,
+      "flow_median": 1.4756389655841986
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 3.4499228016915477,
+      "tardy_share": 0.240162037037037,
+      "tardy_share_by_size": {
+        "S": 0.3222222222222222,
+        "M": 0.21666666666666667,
+        "L": 0.18159722222222222
+      },
+      "busiest_stage_utilisation": 0.5289933510206879,
+      "mean_stage_utilisation": 0.32087107371802465,
+      "flow_median": 1.4714892047544172
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 18.187458789027975,
+      "tardy_share": 0.41610449735449734,
+      "tardy_share_by_size": {
+        "S": 0.39206349206349206,
+        "M": 0.3361111111111111,
+        "L": 0.5201388888888889
+      },
+      "busiest_stage_utilisation": 0.633033103359598,
+      "mean_stage_utilisation": 0.3500407668432683,
+      "flow_median": 1.8178076562830252
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 17.593280893686835,
+      "tardy_share": 0.38457341269841266,
+      "tardy_share_by_size": {
+        "S": 0.36031746031746026,
+        "M": 0.3194444444444444,
+        "L": 0.4739583333333333
+      },
+      "busiest_stage_utilisation": 0.63361780423328,
+      "mean_stage_utilisation": 0.3480816310429732,
+      "flow_median": 1.7756258304832415
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 7.398589913005744,
+      "tardy_share": 0.32013888888888886,
+      "tardy_share_by_size": {
+        "S": 0.288888888888889,
+        "M": 0.32986111111111105,
+        "L": 0.3416666666666667
+      },
+      "busiest_stage_utilisation": 0.5980842687413123,
+      "mean_stage_utilisation": 0.33983940476878916,
+      "flow_median": 1.7315159340179505
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 6.407128822069511,
+      "tardy_share": 0.28693783068783063,
+      "tardy_share_by_size": {
+        "S": 0.2920634920634921,
+        "M": 0.2798611111111111,
+        "L": 0.28888888888888886
+      },
+      "busiest_stage_utilisation": 0.598718855209015,
+      "mean_stage_utilisation": 0.33733790272581815,
+      "flow_median": 1.6746159952087285
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 2.781176023043375,
+      "tardy_share": 0.19568452380952384,
+      "tardy_share_by_size": {
+        "S": 0.23809523809523814,
+        "M": 0.15624999999999997,
+        "L": 0.19270833333333337
+      },
+      "busiest_stage_utilisation": 0.5370025776896423,
+      "mean_stage_utilisation": 0.33972942426436786,
+      "flow_median": 1.6470301920397834
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 1.9802137587249748,
+      "tardy_share": 0.13953373015873016,
+      "tardy_share_by_size": {
+        "S": 0.20158730158730162,
+        "M": 0.11944444444444441,
+        "L": 0.09756944444444443
+      },
+      "busiest_stage_utilisation": 0.5310088476640437,
+      "mean_stage_utilisation": 0.3253272418695307,
+      "flow_median": 1.526399371800386
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 1.8154824481262255,
+      "tardy_share": 0.1332506613756614,
+      "tardy_share_by_size": {
+        "S": 0.19523809523809524,
+        "M": 0.11805555555555555,
+        "L": 0.08645833333333333
+      },
+      "busiest_stage_utilisation": 0.5314612648695152,
+      "mean_stage_utilisation": 0.3230197103352165,
+      "flow_median": 1.4937233468211588
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 1.7367638902459963,
+      "tardy_share": 0.12227182539682538,
+      "tardy_share_by_size": {
+        "S": 0.1873015873015873,
+        "M": 0.10069444444444445,
+        "L": 0.07881944444444444
+      },
+      "busiest_stage_utilisation": 0.5311118847241815,
+      "mean_stage_utilisation": 0.322413013897908,
+      "flow_median": 1.4869696951961662
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 14.6383984914926,
+      "tardy_share": 0.3128141534391534,
+      "tardy_share_by_size": {
+        "S": 0.3047619047619048,
+        "M": 0.23749999999999996,
+        "L": 0.39618055555555554
+      },
+      "busiest_stage_utilisation": 0.6329366811126372,
+      "mean_stage_utilisation": 0.3501711642717598,
+      "flow_median": 1.838724733880269
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 14.309672146136245,
+      "tardy_share": 0.2941964285714286,
+      "tardy_share_by_size": {
+        "S": 0.2968253968253968,
+        "M": 0.2222222222222222,
+        "L": 0.36354166666666665
+      },
+      "busiest_stage_utilisation": 0.6333361967427948,
+      "mean_stage_utilisation": 0.347886590615277,
+      "flow_median": 1.802763970409569
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 4.316187382484153,
+      "tardy_share": 0.20443121693121694,
+      "tardy_share_by_size": {
+        "S": 0.19523809523809524,
+        "M": 0.20902777777777778,
+        "L": 0.20902777777777776
+      },
+      "busiest_stage_utilisation": 0.5939144126533371,
+      "mean_stage_utilisation": 0.3396710216060458,
+      "flow_median": 1.7273873984421024
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 4.138853836032898,
+      "tardy_share": 0.1895006613756614,
+      "tardy_share_by_size": {
+        "S": 0.20634920634920637,
+        "M": 0.18263888888888888,
+        "L": 0.1795138888888889
+      },
+      "busiest_stage_utilisation": 0.5951751297631788,
+      "mean_stage_utilisation": 0.3378602316220838,
+      "flow_median": 1.6849905756168042
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 1.2932315727852246,
+      "tardy_share": 0.10373677248677247,
+      "tardy_share_by_size": {
+        "S": 0.13968253968253969,
+        "M": 0.09097222222222223,
+        "L": 0.08055555555555555
+      },
+      "busiest_stage_utilisation": 0.5381997501531959,
+      "mean_stage_utilisation": 0.3417577963923211,
+      "flow_median": 1.6481971746853519
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 0.9387711449644506,
+      "tardy_share": 0.0755456349206349,
+      "tardy_share_by_size": {
+        "S": 0.12698412698412698,
+        "M": 0.06111111111111113,
+        "L": 0.03854166666666667
+      },
+      "busiest_stage_utilisation": 0.5349044155269443,
+      "mean_stage_utilisation": 0.3260291377669893,
+      "flow_median": 1.5241717578302116
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 1.1483861181689197,
+      "tardy_share": 0.07432208994708994,
+      "tardy_share_by_size": {
+        "S": 0.11428571428571427,
+        "M": 0.0701388888888889,
+        "L": 0.03854166666666667
+      },
+      "busiest_stage_utilisation": 0.5370897432429748,
+      "mean_stage_utilisation": 0.32380058516072474,
+      "flow_median": 1.4966888883146041
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 1.1521440327349373,
+      "tardy_share": 0.07159391534391535,
+      "tardy_share_by_size": {
+        "S": 0.11269841269841269,
+        "M": 0.06458333333333334,
+        "L": 0.037500000000000006
+      },
+      "busiest_stage_utilisation": 0.5377839536832704,
+      "mean_stage_utilisation": 0.32388840606991803,
+      "flow_median": 1.4926225329934297
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 12.164807335687694,
+      "tardy_share": 0.24151785714285717,
+      "tardy_share_by_size": {
+        "S": 0.23809523809523808,
+        "M": 0.1791666666666667,
+        "L": 0.3072916666666667
+      },
+      "busiest_stage_utilisation": 0.6328425787381015,
+      "mean_stage_utilisation": 0.35012233383147756,
+      "flow_median": 1.8569418914118399
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 11.810011482615247,
+      "tardy_share": 0.22853835978835976,
+      "tardy_share_by_size": {
+        "S": 0.23492063492063486,
+        "M": 0.16666666666666666,
+        "L": 0.28402777777777777
+      },
+      "busiest_stage_utilisation": 0.6332692018671068,
+      "mean_stage_utilisation": 0.3478071313990889,
+      "flow_median": 1.8217935308834592
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 2.2735180354841793,
+      "tardy_share": 0.11851851851851851,
+      "tardy_share_by_size": {
+        "S": 0.14444444444444446,
+        "M": 0.09166666666666666,
+        "L": 0.11944444444444444
+      },
+      "busiest_stage_utilisation": 0.5927979253520919,
+      "mean_stage_utilisation": 0.33991275994260306,
+      "flow_median": 1.7173868154554939
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 2.9573737617762443,
+      "tardy_share": 0.12514880952380952,
+      "tardy_share_by_size": {
+        "S": 0.15079365079365079,
+        "M": 0.10208333333333333,
+        "L": 0.12256944444444444
+      },
+      "busiest_stage_utilisation": 0.5978268195611129,
+      "mean_stage_utilisation": 0.33812900744515234,
+      "flow_median": 1.6931853187890145
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 0.7144526817249742,
+      "tardy_share": 0.05489417989417989,
+      "tardy_share_by_size": {
+        "S": 0.073015873015873,
+        "M": 0.03958333333333333,
+        "L": 0.052083333333333336
+      },
+      "busiest_stage_utilisation": 0.5394005961233558,
+      "mean_stage_utilisation": 0.3426062056669916,
+      "flow_median": 1.6580395102476204
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 0.5034408595168655,
+      "tardy_share": 0.0390707671957672,
+      "tardy_share_by_size": {
+        "S": 0.06825396825396826,
+        "M": 0.020833333333333332,
+        "L": 0.028124999999999997
+      },
+      "busiest_stage_utilisation": 0.5359016726371773,
+      "mean_stage_utilisation": 0.32647190474893195,
+      "flow_median": 1.518779816072977
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 0.42500601441888214,
+      "tardy_share": 0.03530092592592592,
+      "tardy_share_by_size": {
+        "S": 0.06666666666666668,
+        "M": 0.022916666666666665,
+        "L": 0.016319444444444445
+      },
+      "busiest_stage_utilisation": 0.5346569961960823,
+      "mean_stage_utilisation": 0.323545058942658,
+      "flow_median": 1.4904583022983515
+    },
+    {
+      "load": 0.8,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 0.4375262645021327,
+      "tardy_share": 0.03366402116402117,
+      "tardy_share_by_size": {
+        "S": 0.06349206349206349,
+        "M": 0.022222222222222223,
+        "L": 0.015277777777777779
+      },
+      "busiest_stage_utilisation": 0.5332778208102239,
+      "mean_stage_utilisation": 0.3233877558138656,
+      "flow_median": 1.4903541091256292
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 39.02498840090212,
+      "tardy_share": 0.6394345238095239,
+      "tardy_share_by_size": {
+        "S": 0.5825396825396825,
+        "M": 0.6534722222222222,
+        "L": 0.6822916666666666
+      },
+      "busiest_stage_utilisation": 0.6608620832500061,
+      "mean_stage_utilisation": 0.3780851933006736,
+      "flow_median": 1.9851727765503484
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 38.224995735261025,
+      "tardy_share": 0.5992063492063493,
+      "tardy_share_by_size": {
+        "S": 0.5587301587301587,
+        "M": 0.6041666666666666,
+        "L": 0.6347222222222221
+      },
+      "busiest_stage_utilisation": 0.6614240404568915,
+      "mean_stage_utilisation": 0.37593595734427865,
+      "flow_median": 1.9318491900370858
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 13.794697042732889,
+      "tardy_share": 0.558449074074074,
+      "tardy_share_by_size": {
+        "S": 0.5111111111111111,
+        "M": 0.575,
+        "L": 0.5892361111111112
+      },
+      "busiest_stage_utilisation": 0.6344717970536147,
+      "mean_stage_utilisation": 0.3774733827989388,
+      "flow_median": 1.769777045307144
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 12.500351640496278,
+      "tardy_share": 0.533316798941799,
+      "tardy_share_by_size": {
+        "S": 0.49682539682539684,
+        "M": 0.538888888888889,
+        "L": 0.5642361111111112
+      },
+      "busiest_stage_utilisation": 0.6355549225262656,
+      "mean_stage_utilisation": 0.37689585845413365,
+      "flow_median": 1.7530204903225464
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 5.935319767643084,
+      "tardy_share": 0.439318783068783,
+      "tardy_share_by_size": {
+        "S": 0.4380952380952381,
+        "M": 0.46041666666666664,
+        "L": 0.41944444444444445
+      },
+      "busiest_stage_utilisation": 0.5769790306888852,
+      "mean_stage_utilisation": 0.3763766836770757,
+      "flow_median": 1.6546407701840788
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 4.822512450792573,
+      "tardy_share": 0.3255952380952381,
+      "tardy_share_by_size": {
+        "S": 0.3920634920634921,
+        "M": 0.34861111111111115,
+        "L": 0.2361111111111111
+      },
+      "busiest_stage_utilisation": 0.5775475100266063,
+      "mean_stage_utilisation": 0.36456098340539145,
+      "flow_median": 1.5602474428855768
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 4.801990451229124,
+      "tardy_share": 0.2991236772486773,
+      "tardy_share_by_size": {
+        "S": 0.3761904761904762,
+        "M": 0.3159722222222222,
+        "L": 0.20520833333333333
+      },
+      "busiest_stage_utilisation": 0.5769558050569015,
+      "mean_stage_utilisation": 0.361382241205381,
+      "flow_median": 1.5319005678393982
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 4.755041288643673,
+      "tardy_share": 0.29300595238095234,
+      "tardy_share_by_size": {
+        "S": 0.3682539682539682,
+        "M": 0.3159722222222222,
+        "L": 0.19479166666666664
+      },
+      "busiest_stage_utilisation": 0.5770133578316077,
+      "mean_stage_utilisation": 0.36124991033169385,
+      "flow_median": 1.5260785291585475
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 33.88590229897339,
+      "tardy_share": 0.5154265873015872,
+      "tardy_share_by_size": {
+        "S": 0.473015873015873,
+        "M": 0.5249999999999999,
+        "L": 0.5482638888888889
+      },
+      "busiest_stage_utilisation": 0.6604673797127356,
+      "mean_stage_utilisation": 0.37844969661755856,
+      "flow_median": 2.017949265895368
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 33.00121164687697,
+      "tardy_share": 0.4819940476190477,
+      "tardy_share_by_size": {
+        "S": 0.4539682539682539,
+        "M": 0.4854166666666667,
+        "L": 0.5065972222222223
+      },
+      "busiest_stage_utilisation": 0.6614163142635999,
+      "mean_stage_utilisation": 0.37597231551325244,
+      "flow_median": 1.96645005512752
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 9.51901387796983,
+      "tardy_share": 0.3862103174603174,
+      "tardy_share_by_size": {
+        "S": 0.3523809523809524,
+        "M": 0.4166666666666667,
+        "L": 0.38958333333333334
+      },
+      "busiest_stage_utilisation": 0.63621455402126,
+      "mean_stage_utilisation": 0.3787431702234308,
+      "flow_median": 1.79281524954004
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 9.2788825240865,
+      "tardy_share": 0.36658399470899466,
+      "tardy_share_by_size": {
+        "S": 0.3507936507936508,
+        "M": 0.39583333333333326,
+        "L": 0.3531250000000001
+      },
+      "busiest_stage_utilisation": 0.634857557035978,
+      "mean_stage_utilisation": 0.37648921996104395,
+      "flow_median": 1.7609217047650798
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 4.046802393434797,
+      "tardy_share": 0.2400132275132275,
+      "tardy_share_by_size": {
+        "S": 0.28253968253968254,
+        "M": 0.2555555555555556,
+        "L": 0.18194444444444446
+      },
+      "busiest_stage_utilisation": 0.5798925985599088,
+      "mean_stage_utilisation": 0.3818053531135167,
+      "flow_median": 1.6779105607520195
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 2.709455555870809,
+      "tardy_share": 0.1767691798941799,
+      "tardy_share_by_size": {
+        "S": 0.23968253968253966,
+        "M": 0.19652777777777777,
+        "L": 0.09409722222222222
+      },
+      "busiest_stage_utilisation": 0.5716687790818634,
+      "mean_stage_utilisation": 0.36668610920053457,
+      "flow_median": 1.5639751869023086
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 3.0245201755700784,
+      "tardy_share": 0.16881613756613761,
+      "tardy_share_by_size": {
+        "S": 0.23492063492063486,
+        "M": 0.18333333333333332,
+        "L": 0.08819444444444444
+      },
+      "busiest_stage_utilisation": 0.5739912389541076,
+      "mean_stage_utilisation": 0.3645681560939057,
+      "flow_median": 1.5444538374485828
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 2.893054770715372,
+      "tardy_share": 0.15013227513227512,
+      "tardy_share_by_size": {
+        "S": 0.21428571428571427,
+        "M": 0.15694444444444444,
+        "L": 0.07916666666666666
+      },
+      "busiest_stage_utilisation": 0.5709413435112,
+      "mean_stage_utilisation": 0.36367299440799344,
+      "flow_median": 1.5285269781030435
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 29.517053306395283,
+      "tardy_share": 0.4207671957671958,
+      "tardy_share_by_size": {
+        "S": 0.36507936507936506,
+        "M": 0.4375,
+        "L": 0.45972222222222214
+      },
+      "busiest_stage_utilisation": 0.6603338536072649,
+      "mean_stage_utilisation": 0.37863391551579534,
+      "flow_median": 2.054950141251528
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 28.940679864091926,
+      "tardy_share": 0.3915674603174603,
+      "tardy_share_by_size": {
+        "S": 0.3476190476190476,
+        "M": 0.40624999999999994,
+        "L": 0.42083333333333334
+      },
+      "busiest_stage_utilisation": 0.6609118880547072,
+      "mean_stage_utilisation": 0.3758800215826122,
+      "flow_median": 1.9995528530019258
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 6.006777817693728,
+      "tardy_share": 0.2604001322751322,
+      "tardy_share_by_size": {
+        "S": 0.2523809523809524,
+        "M": 0.27708333333333335,
+        "L": 0.2517361111111111
+      },
+      "busiest_stage_utilisation": 0.6376549064744439,
+      "mean_stage_utilisation": 0.3793206260543013,
+      "flow_median": 1.7840229143076174
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 6.881438099593304,
+      "tardy_share": 0.2597056878306878,
+      "tardy_share_by_size": {
+        "S": 0.25238095238095243,
+        "M": 0.2791666666666667,
+        "L": 0.24756944444444448
+      },
+      "busiest_stage_utilisation": 0.6326161970826824,
+      "mean_stage_utilisation": 0.37601742603116706,
+      "flow_median": 1.7750134142544143
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 2.713232291931703,
+      "tardy_share": 0.1365079365079365,
+      "tardy_share_by_size": {
+        "S": 0.17619047619047618,
+        "M": 0.16805555555555557,
+        "L": 0.06527777777777778
+      },
+      "busiest_stage_utilisation": 0.5817066166141593,
+      "mean_stage_utilisation": 0.38389427253722147,
+      "flow_median": 1.6797157874014248
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 1.5883154747319717,
+      "tardy_share": 0.09983465608465608,
+      "tardy_share_by_size": {
+        "S": 0.14603174603174604,
+        "M": 0.10833333333333334,
+        "L": 0.04513888888888889
+      },
+      "busiest_stage_utilisation": 0.5742657137895846,
+      "mean_stage_utilisation": 0.36770288883584284,
+      "flow_median": 1.569621171086222
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 1.924739768236173,
+      "tardy_share": 0.09041005291005291,
+      "tardy_share_by_size": {
+        "S": 0.12539682539682542,
+        "M": 0.11180555555555556,
+        "L": 0.03402777777777778
+      },
+      "busiest_stage_utilisation": 0.5792831130947546,
+      "mean_stage_utilisation": 0.36588145504799324,
+      "flow_median": 1.5505749646828642
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 1.9269150798766896,
+      "tardy_share": 0.08113425925925924,
+      "tardy_share_by_size": {
+        "S": 0.1222222222222222,
+        "M": 0.09305555555555556,
+        "L": 0.028124999999999997
+      },
+      "busiest_stage_utilisation": 0.5781163072297396,
+      "mean_stage_utilisation": 0.3652953530618548,
+      "flow_median": 1.5417514472480922
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 26.086396011426988,
+      "tardy_share": 0.35965608465608473,
+      "tardy_share_by_size": {
+        "S": 0.29841269841269846,
+        "M": 0.3840277777777778,
+        "L": 0.3965277777777778
+      },
+      "busiest_stage_utilisation": 0.6599442806958811,
+      "mean_stage_utilisation": 0.3785145235298752,
+      "flow_median": 2.0780420396467494
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 25.35899965121881,
+      "tardy_share": 0.3267030423280423,
+      "tardy_share_by_size": {
+        "S": 0.2714285714285714,
+        "M": 0.34027777777777785,
+        "L": 0.3684027777777778
+      },
+      "busiest_stage_utilisation": 0.6611043087998647,
+      "mean_stage_utilisation": 0.37579994914756865,
+      "flow_median": 2.032117059726838
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 4.626381408086785,
+      "tardy_share": 0.17346230158730155,
+      "tardy_share_by_size": {
+        "S": 0.17142857142857143,
+        "M": 0.1951388888888889,
+        "L": 0.15381944444444443
+      },
+      "busiest_stage_utilisation": 0.6335563174793689,
+      "mean_stage_utilisation": 0.3795503576453925,
+      "flow_median": 1.7979634979336032
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 5.324398088205549,
+      "tardy_share": 0.1862929894179894,
+      "tardy_share_by_size": {
+        "S": 0.19047619047619047,
+        "M": 0.20625000000000002,
+        "L": 0.16215277777777778
+      },
+      "busiest_stage_utilisation": 0.6344550896815723,
+      "mean_stage_utilisation": 0.37520504179016434,
+      "flow_median": 1.7843428093822185
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 1.8077153146874634,
+      "tardy_share": 0.07812500000000001,
+      "tardy_share_by_size": {
+        "S": 0.12222222222222223,
+        "M": 0.09444444444444444,
+        "L": 0.017708333333333336
+      },
+      "busiest_stage_utilisation": 0.576330823163014,
+      "mean_stage_utilisation": 0.38411483904777804,
+      "flow_median": 1.6821888901251725
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 0.9323525064047431,
+      "tardy_share": 0.05548941798941799,
+      "tardy_share_by_size": {
+        "S": 0.09841269841269841,
+        "M": 0.06180555555555556,
+        "L": 0.006250000000000001
+      },
+      "busiest_stage_utilisation": 0.5749433879921826,
+      "mean_stage_utilisation": 0.3696146548288857,
+      "flow_median": 1.5665209260490773
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 1.3699923094702706,
+      "tardy_share": 0.052496693121693125,
+      "tardy_share_by_size": {
+        "S": 0.09047619047619047,
+        "M": 0.05694444444444445,
+        "L": 0.010069444444444443
+      },
+      "busiest_stage_utilisation": 0.5744874097563434,
+      "mean_stage_utilisation": 0.3668452663763428,
+      "flow_median": 1.5425809802579162
+    },
+    {
+      "load": 0.9,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 1.4110829310258595,
+      "tardy_share": 0.052496693121693125,
+      "tardy_share_by_size": {
+        "S": 0.09047619047619046,
+        "M": 0.05555555555555555,
+        "L": 0.011458333333333334
+      },
+      "busiest_stage_utilisation": 0.5758077898656624,
+      "mean_stage_utilisation": 0.3668247321477626,
+      "flow_median": 1.5399312187055798
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 58.939267404180455,
+      "tardy_share": 0.6697916666666666,
+      "tardy_share_by_size": {
+        "S": 0.5222222222222223,
+        "M": 0.7118055555555556,
+        "L": 0.7753472222222222
+      },
+      "busiest_stage_utilisation": 0.737841191131291,
+      "mean_stage_utilisation": 0.40874490855498896,
+      "flow_median": 2.146430252230114
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 58.25345192104166,
+      "tardy_share": 0.6477678571428571,
+      "tardy_share_by_size": {
+        "S": 0.5047619047619047,
+        "M": 0.6930555555555555,
+        "L": 0.7454861111111111
+      },
+      "busiest_stage_utilisation": 0.737881695950909,
+      "mean_stage_utilisation": 0.4078260669762944,
+      "flow_median": 2.102367128112979
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 23.47885599618391,
+      "tardy_share": 0.6300099206349207,
+      "tardy_share_by_size": {
+        "S": 0.5285714285714286,
+        "M": 0.6652777777777777,
+        "L": 0.6961805555555555
+      },
+      "busiest_stage_utilisation": 0.7150047050293332,
+      "mean_stage_utilisation": 0.41133969221845573,
+      "flow_median": 1.9085254014930935
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 20.514448675400185,
+      "tardy_share": 0.5976521164021165,
+      "tardy_share_by_size": {
+        "S": 0.5158730158730159,
+        "M": 0.6256944444444444,
+        "L": 0.651388888888889
+      },
+      "busiest_stage_utilisation": 0.7136464137045451,
+      "mean_stage_utilisation": 0.40715574252113745,
+      "flow_median": 1.8437002958564317
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 9.28908862370644,
+      "tardy_share": 0.5052910052910052,
+      "tardy_share_by_size": {
+        "S": 0.46031746031746035,
+        "M": 0.525,
+        "L": 0.5305555555555556
+      },
+      "busiest_stage_utilisation": 0.6497996283756619,
+      "mean_stage_utilisation": 0.4085966277422435,
+      "flow_median": 1.7121347203753916
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 7.972719187398675,
+      "tardy_share": 0.40368716931216936,
+      "tardy_share_by_size": {
+        "S": 0.41904761904761906,
+        "M": 0.44375,
+        "L": 0.34826388888888893
+      },
+      "busiest_stage_utilisation": 0.6516898439264002,
+      "mean_stage_utilisation": 0.39640818036159237,
+      "flow_median": 1.6187152529313502
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 7.680165183911292,
+      "tardy_share": 0.36574074074074076,
+      "tardy_share_by_size": {
+        "S": 0.3888888888888889,
+        "M": 0.3875,
+        "L": 0.3208333333333333
+      },
+      "busiest_stage_utilisation": 0.6555704112776313,
+      "mean_stage_utilisation": 0.3939638314090901,
+      "flow_median": 1.5870436573142959
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 7.757783273067772,
+      "tardy_share": 0.3534391534391535,
+      "tardy_share_by_size": {
+        "S": 0.3714285714285714,
+        "M": 0.3854166666666667,
+        "L": 0.3034722222222222
+      },
+      "busiest_stage_utilisation": 0.6549595971426141,
+      "mean_stage_utilisation": 0.39401565530941746,
+      "flow_median": 1.5690419935783717
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 53.086338132263,
+      "tardy_share": 0.559837962962963,
+      "tardy_share_by_size": {
+        "S": 0.4222222222222223,
+        "M": 0.5902777777777778,
+        "L": 0.6670138888888889
+      },
+      "busiest_stage_utilisation": 0.7376880226899808,
+      "mean_stage_utilisation": 0.4088790749894954,
+      "flow_median": 2.2116769340279947
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 52.4645301242249,
+      "tardy_share": 0.5331679894179895,
+      "tardy_share_by_size": {
+        "S": 0.4015873015873016,
+        "M": 0.5770833333333334,
+        "L": 0.6208333333333332
+      },
+      "busiest_stage_utilisation": 0.7378195968412362,
+      "mean_stage_utilisation": 0.4077903339843469,
+      "flow_median": 2.15757887806576
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 18.792438710806817,
+      "tardy_share": 0.4909060846560846,
+      "tardy_share_by_size": {
+        "S": 0.40952380952380957,
+        "M": 0.5361111111111111,
+        "L": 0.5270833333333332
+      },
+      "busiest_stage_utilisation": 0.7214007153334014,
+      "mean_stage_utilisation": 0.41121264123247925,
+      "flow_median": 1.957685245709071
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 16.599987851708136,
+      "tardy_share": 0.4629794973544972,
+      "tardy_share_by_size": {
+        "S": 0.39206349206349206,
+        "M": 0.5159722222222222,
+        "L": 0.4809027777777778
+      },
+      "busiest_stage_utilisation": 0.7174240545109548,
+      "mean_stage_utilisation": 0.40840345148926716,
+      "flow_median": 1.890919882541841
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 6.223487037846519,
+      "tardy_share": 0.29788359788359786,
+      "tardy_share_by_size": {
+        "S": 0.31587301587301586,
+        "M": 0.29583333333333334,
+        "L": 0.2819444444444445
+      },
+      "busiest_stage_utilisation": 0.6485557657930878,
+      "mean_stage_utilisation": 0.410864559928966,
+      "flow_median": 1.722014689560065
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 6.100931187940455,
+      "tardy_share": 0.2588789682539682,
+      "tardy_share_by_size": {
+        "S": 0.28253968253968254,
+        "M": 0.2666666666666667,
+        "L": 0.22743055555555555
+      },
+      "busiest_stage_utilisation": 0.6597444810838753,
+      "mean_stage_utilisation": 0.399971234641918,
+      "flow_median": 1.64961714482385
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 5.094892687889064,
+      "tardy_share": 0.2323412698412698,
+      "tardy_share_by_size": {
+        "S": 0.27619047619047615,
+        "M": 0.22916666666666666,
+        "L": 0.19166666666666665
+      },
+      "busiest_stage_utilisation": 0.6543306648573105,
+      "mean_stage_utilisation": 0.39771244297888003,
+      "flow_median": 1.6165406559106668
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 5.300724295866109,
+      "tardy_share": 0.22098214285714288,
+      "tardy_share_by_size": {
+        "S": 0.26190476190476186,
+        "M": 0.21666666666666667,
+        "L": 0.184375
+      },
+      "busiest_stage_utilisation": 0.656673703648765,
+      "mean_stage_utilisation": 0.3972166645737637,
+      "flow_median": 1.5926098656998404
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 48.405112500757866,
+      "tardy_share": 0.4613260582010582,
+      "tardy_share_by_size": {
+        "S": 0.3190476190476191,
+        "M": 0.4958333333333333,
+        "L": 0.5690972222222221
+      },
+      "busiest_stage_utilisation": 0.7375467073284376,
+      "mean_stage_utilisation": 0.40898127183610167,
+      "flow_median": 2.2525794040660876
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 47.70258882171784,
+      "tardy_share": 0.44024470899470897,
+      "tardy_share_by_size": {
+        "S": 0.31587301587301586,
+        "M": 0.47500000000000003,
+        "L": 0.5298611111111111
+      },
+      "busiest_stage_utilisation": 0.7377701489203146,
+      "mean_stage_utilisation": 0.40746710649657175,
+      "flow_median": 2.2090117098123505
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 14.069474842119897,
+      "tardy_share": 0.36364087301587306,
+      "tardy_share_by_size": {
+        "S": 0.30793650793650795,
+        "M": 0.4222222222222222,
+        "L": 0.3607638888888889
+      },
+      "busiest_stage_utilisation": 0.7157885716645447,
+      "mean_stage_utilisation": 0.410647426898306,
+      "flow_median": 1.9648168837187792
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 12.51822876057075,
+      "tardy_share": 0.34054232804232804,
+      "tardy_share_by_size": {
+        "S": 0.30634920634920637,
+        "M": 0.3722222222222222,
+        "L": 0.34305555555555556
+      },
+      "busiest_stage_utilisation": 0.711678378796715,
+      "mean_stage_utilisation": 0.4078285062551656,
+      "flow_median": 1.895540793509707
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 4.409279874261783,
+      "tardy_share": 0.191765873015873,
+      "tardy_share_by_size": {
+        "S": 0.23015873015873012,
+        "M": 0.16944444444444445,
+        "L": 0.17569444444444446
+      },
+      "busiest_stage_utilisation": 0.6521730908648584,
+      "mean_stage_utilisation": 0.4145257479430103,
+      "flow_median": 1.7503384564065922
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 3.3657398940584384,
+      "tardy_share": 0.15042989417989416,
+      "tardy_share_by_size": {
+        "S": 0.20476190476190476,
+        "M": 0.12569444444444444,
+        "L": 0.12083333333333335
+      },
+      "busiest_stage_utilisation": 0.6471454993153903,
+      "mean_stage_utilisation": 0.3995450907499783,
+      "flow_median": 1.6347744650953533
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 3.921458169631696,
+      "tardy_share": 0.15148809523809523,
+      "tardy_share_by_size": {
+        "S": 0.19682539682539685,
+        "M": 0.15000000000000002,
+        "L": 0.1076388888888889
+      },
+      "busiest_stage_utilisation": 0.6476547413226242,
+      "mean_stage_utilisation": 0.39783385405895744,
+      "flow_median": 1.6152070307633948
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 3.7998196582166943,
+      "tardy_share": 0.135135582010582,
+      "tardy_share_by_size": {
+        "S": 0.17936507936507937,
+        "M": 0.13124999999999998,
+        "L": 0.09479166666666666
+      },
+      "busiest_stage_utilisation": 0.6491524447614518,
+      "mean_stage_utilisation": 0.3976431133598602,
+      "flow_median": 1.5868267495623878
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 44.067415257796696,
+      "tardy_share": 0.3926587301587301,
+      "tardy_share_by_size": {
+        "S": 0.26825396825396824,
+        "M": 0.4201388888888889,
+        "L": 0.4895833333333333
+      },
+      "busiest_stage_utilisation": 0.7377332529203008,
+      "mean_stage_utilisation": 0.40912503824947816,
+      "flow_median": 2.2883263345990983
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 43.643249467517904,
+      "tardy_share": 0.37475198412698413,
+      "tardy_share_by_size": {
+        "S": 0.26349206349206344,
+        "M": 0.40347222222222223,
+        "L": 0.45729166666666665
+      },
+      "busiest_stage_utilisation": 0.7377624509133662,
+      "mean_stage_utilisation": 0.40722768777327867,
+      "flow_median": 2.2459790088898677
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 10.959246818771476,
+      "tardy_share": 0.2898974867724868,
+      "tardy_share_by_size": {
+        "S": 0.23809523809523808,
+        "M": 0.34444444444444444,
+        "L": 0.2871527777777778
+      },
+      "busiest_stage_utilisation": 0.7185158843310373,
+      "mean_stage_utilisation": 0.4103548674137218,
+      "flow_median": 1.9890675420020028
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 11.037544032700893,
+      "tardy_share": 0.2664682539682539,
+      "tardy_share_by_size": {
+        "S": 0.23968253968253972,
+        "M": 0.2798611111111111,
+        "L": 0.2798611111111111
+      },
+      "busiest_stage_utilisation": 0.714708596282773,
+      "mean_stage_utilisation": 0.40696443442419855,
+      "flow_median": 1.9344841971376783
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 3.4971906084579625,
+      "tardy_share": 0.13956679894179894,
+      "tardy_share_by_size": {
+        "S": 0.1746031746031746,
+        "M": 0.12083333333333332,
+        "L": 0.1232638888888889
+      },
+      "busiest_stage_utilisation": 0.6543617098527145,
+      "mean_stage_utilisation": 0.41606617418793707,
+      "flow_median": 1.777087546631603
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 4.98933553411973,
+      "tardy_share": 0.12002314814814816,
+      "tardy_share_by_size": {
+        "S": 0.15555555555555556,
+        "M": 0.09236111111111112,
+        "L": 0.11215277777777777
+      },
+      "busiest_stage_utilisation": 0.6566658089780416,
+      "mean_stage_utilisation": 0.40073912429736286,
+      "flow_median": 1.6660619652009898
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 4.180691189245518,
+      "tardy_share": 0.12063492063492064,
+      "tardy_share_by_size": {
+        "S": 0.1507936507936508,
+        "M": 0.10555555555555557,
+        "L": 0.10555555555555556
+      },
+      "busiest_stage_utilisation": 0.6598152375767943,
+      "mean_stage_utilisation": 0.39824946029384445,
+      "flow_median": 1.6416208031803645
+    },
+    {
+      "load": 1.0,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 3.8885417806705957,
+      "tardy_share": 0.1033068783068783,
+      "tardy_share_by_size": {
+        "S": 0.14603174603174604,
+        "M": 0.07013888888888889,
+        "L": 0.09375
+      },
+      "busiest_stage_utilisation": 0.6530409795238684,
+      "mean_stage_utilisation": 0.39702258899039705,
+      "flow_median": 1.6120449992323898
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 75.03750534913998,
+      "tardy_share": 0.7571593915343916,
+      "tardy_share_by_size": {
+        "S": 0.7523809523809524,
+        "M": 0.73125,
+        "L": 0.7878472222222223
+      },
+      "busiest_stage_utilisation": 0.7895426079222906,
+      "mean_stage_utilisation": 0.4416360086055945,
+      "flow_median": 2.370085675796503
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 74.35079367432343,
+      "tardy_share": 0.7332341269841272,
+      "tardy_share_by_size": {
+        "S": 0.7365079365079366,
+        "M": 0.7041666666666667,
+        "L": 0.7590277777777777
+      },
+      "busiest_stage_utilisation": 0.7897223582802435,
+      "mean_stage_utilisation": 0.4403221167140246,
+      "flow_median": 2.339934105418194
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 35.751625340706646,
+      "tardy_share": 0.7274636243386242,
+      "tardy_share_by_size": {
+        "S": 0.7619047619047619,
+        "M": 0.6729166666666665,
+        "L": 0.7475694444444445
+      },
+      "busiest_stage_utilisation": 0.7717775749701702,
+      "mean_stage_utilisation": 0.44621235967533807,
+      "flow_median": 2.1026391438928784
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 35.11114610196776,
+      "tardy_share": 0.7216104497354497,
+      "tardy_share_by_size": {
+        "S": 0.7603174603174603,
+        "M": 0.6736111111111112,
+        "L": 0.7309027777777777
+      },
+      "busiest_stage_utilisation": 0.7786585180519787,
+      "mean_stage_utilisation": 0.4474371523952707,
+      "flow_median": 2.0817525305614617
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 22.207340285429503,
+      "tardy_share": 0.6503472222222223,
+      "tardy_share_by_size": {
+        "S": 0.7333333333333334,
+        "M": 0.6062500000000001,
+        "L": 0.6114583333333333
+      },
+      "busiest_stage_utilisation": 0.7215359992945201,
+      "mean_stage_utilisation": 0.4509601955404386,
+      "flow_median": 1.9241517945866988
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 20.407879228284035,
+      "tardy_share": 0.5584986772486773,
+      "tardy_share_by_size": {
+        "S": 0.6873015873015873,
+        "M": 0.4756944444444444,
+        "L": 0.5125
+      },
+      "busiest_stage_utilisation": 0.7268888886880419,
+      "mean_stage_utilisation": 0.4379099028548925,
+      "flow_median": 1.8577553195822698
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 19.934636399851488,
+      "tardy_share": 0.5190476190476191,
+      "tardy_share_by_size": {
+        "S": 0.657142857142857,
+        "M": 0.44652777777777775,
+        "L": 0.4534722222222222
+      },
+      "busiest_stage_utilisation": 0.7237132606513128,
+      "mean_stage_utilisation": 0.43641099645569315,
+      "flow_median": 1.8131275891566376
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 19.38743694838094,
+      "tardy_share": 0.49537037037037035,
+      "tardy_share_by_size": {
+        "S": 0.6333333333333333,
+        "M": 0.43819444444444444,
+        "L": 0.41458333333333336
+      },
+      "busiest_stage_utilisation": 0.7266680717747531,
+      "mean_stage_utilisation": 0.4377349533949723,
+      "flow_median": 1.8027450261096092
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 68.59256533631107,
+      "tardy_share": 0.6585152116402115,
+      "tardy_share_by_size": {
+        "S": 0.6682539682539683,
+        "M": 0.6145833333333334,
+        "L": 0.6927083333333334
+      },
+      "busiest_stage_utilisation": 0.7894284481157696,
+      "mean_stage_utilisation": 0.4419938736462241,
+      "flow_median": 2.436149001687044
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 67.90747955462076,
+      "tardy_share": 0.6367559523809525,
+      "tardy_share_by_size": {
+        "S": 0.6571428571428573,
+        "M": 0.588888888888889,
+        "L": 0.664236111111111
+      },
+      "busiest_stage_utilisation": 0.7897439418047374,
+      "mean_stage_utilisation": 0.44035458810444145,
+      "flow_median": 2.3850866073634927
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 32.93174721748834,
+      "tardy_share": 0.6135085978835979,
+      "tardy_share_by_size": {
+        "S": 0.6714285714285715,
+        "M": 0.561111111111111,
+        "L": 0.607986111111111
+      },
+      "busiest_stage_utilisation": 0.7764289558661175,
+      "mean_stage_utilisation": 0.444139724213584,
+      "flow_median": 2.183549850972209
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 30.41769307820616,
+      "tardy_share": 0.589186507936508,
+      "tardy_share_by_size": {
+        "S": 0.6460317460317461,
+        "M": 0.51875,
+        "L": 0.6027777777777777
+      },
+      "busiest_stage_utilisation": 0.7830949332205022,
+      "mean_stage_utilisation": 0.4465109483778893,
+      "flow_median": 2.1334391489287485
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 17.634300656690822,
+      "tardy_share": 0.4712136243386243,
+      "tardy_share_by_size": {
+        "S": 0.6174603174603175,
+        "M": 0.38402777777777775,
+        "L": 0.4121527777777778
+      },
+      "busiest_stage_utilisation": 0.7251446870341793,
+      "mean_stage_utilisation": 0.45342982427045153,
+      "flow_median": 1.9680484843327686
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 16.794084694124418,
+      "tardy_share": 0.3981316137566138,
+      "tardy_share_by_size": {
+        "S": 0.5523809523809525,
+        "M": 0.29791666666666666,
+        "L": 0.3440972222222222
+      },
+      "busiest_stage_utilisation": 0.7232913080595319,
+      "mean_stage_utilisation": 0.4406903799174214,
+      "flow_median": 1.878069306858312
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 15.774049796160378,
+      "tardy_share": 0.37407407407407406,
+      "tardy_share_by_size": {
+        "S": 0.5333333333333333,
+        "M": 0.2798611111111111,
+        "L": 0.3090277777777778
+      },
+      "busiest_stage_utilisation": 0.7278180821139749,
+      "mean_stage_utilisation": 0.43906145656244927,
+      "flow_median": 1.8406843586733899
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 15.705367226006846,
+      "tardy_share": 0.34141865079365075,
+      "tardy_share_by_size": {
+        "S": 0.507936507936508,
+        "M": 0.2569444444444444,
+        "L": 0.259375
+      },
+      "busiest_stage_utilisation": 0.7243507179758373,
+      "mean_stage_utilisation": 0.43885898588720196,
+      "flow_median": 1.8100903891203228
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 63.10225968076907,
+      "tardy_share": 0.5760582010582012,
+      "tardy_share_by_size": {
+        "S": 0.5920634920634922,
+        "M": 0.5097222222222222,
+        "L": 0.6263888888888888
+      },
+      "busiest_stage_utilisation": 0.7892148747300047,
+      "mean_stage_utilisation": 0.4420980829327689,
+      "flow_median": 2.4941404217704104
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 62.56586569144806,
+      "tardy_share": 0.5522321428571428,
+      "tardy_share_by_size": {
+        "S": 0.5619047619047619,
+        "M": 0.492361111111111,
+        "L": 0.6024305555555556
+      },
+      "busiest_stage_utilisation": 0.7896448712810019,
+      "mean_stage_utilisation": 0.4401082013216931,
+      "flow_median": 2.4437909453512634
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 29.52920413802472,
+      "tardy_share": 0.526008597883598,
+      "tardy_share_by_size": {
+        "S": 0.5936507936507938,
+        "M": 0.4673611111111111,
+        "L": 0.5170138888888889
+      },
+      "busiest_stage_utilisation": 0.7779723992786778,
+      "mean_stage_utilisation": 0.44532898395996545,
+      "flow_median": 2.267195011028159
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 25.410035980204732,
+      "tardy_share": 0.4945767195767196,
+      "tardy_share_by_size": {
+        "S": 0.5476190476190478,
+        "M": 0.4270833333333333,
+        "L": 0.5090277777777779
+      },
+      "busiest_stage_utilisation": 0.7877698676983648,
+      "mean_stage_utilisation": 0.44845425666231736,
+      "flow_median": 2.173803631228029
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 15.541256733859324,
+      "tardy_share": 0.3461970899470899,
+      "tardy_share_by_size": {
+        "S": 0.5142857142857143,
+        "M": 0.22291666666666668,
+        "L": 0.3013888888888889
+      },
+      "busiest_stage_utilisation": 0.7297392680882425,
+      "mean_stage_utilisation": 0.45488043362553926,
+      "flow_median": 2.0085561311329916
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 12.9406745663861,
+      "tardy_share": 0.296114417989418,
+      "tardy_share_by_size": {
+        "S": 0.4650793650793651,
+        "M": 0.1611111111111111,
+        "L": 0.2621527777777778
+      },
+      "busiest_stage_utilisation": 0.7215664908416122,
+      "mean_stage_utilisation": 0.44027570423390067,
+      "flow_median": 1.897119875165615
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 13.311745874189471,
+      "tardy_share": 0.2862268518518518,
+      "tardy_share_by_size": {
+        "S": 0.4444444444444444,
+        "M": 0.16666666666666669,
+        "L": 0.24756944444444443
+      },
+      "busiest_stage_utilisation": 0.7303971238569257,
+      "mean_stage_utilisation": 0.43834342546162075,
+      "flow_median": 1.8600057374198395
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 13.331503811507256,
+      "tardy_share": 0.2619874338624339,
+      "tardy_share_by_size": {
+        "S": 0.41269841269841273,
+        "M": 0.14652777777777778,
+        "L": 0.2267361111111111
+      },
+      "busiest_stage_utilisation": 0.7316806516416163,
+      "mean_stage_utilisation": 0.43837064783763113,
+      "flow_median": 1.8275181081349254
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 58.42681656694338,
+      "tardy_share": 0.5095072751322751,
+      "tardy_share_by_size": {
+        "S": 0.5253968253968253,
+        "M": 0.42916666666666664,
+        "L": 0.5739583333333335
+      },
+      "busiest_stage_utilisation": 0.7892607599927642,
+      "mean_stage_utilisation": 0.4420721359520993,
+      "flow_median": 2.5567256236181386
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 57.55945829629258,
+      "tardy_share": 0.481415343915344,
+      "tardy_share_by_size": {
+        "S": 0.48730158730158724,
+        "M": 0.4027777777777778,
+        "L": 0.5541666666666667
+      },
+      "busiest_stage_utilisation": 0.7895725508149377,
+      "mean_stage_utilisation": 0.4402160636438741,
+      "flow_median": 2.476663173055905
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 22.77903916881287,
+      "tardy_share": 0.4289021164021164,
+      "tardy_share_by_size": {
+        "S": 0.5047619047619046,
+        "M": 0.3902777777777777,
+        "L": 0.3916666666666667
+      },
+      "busiest_stage_utilisation": 0.7731652882571332,
+      "mean_stage_utilisation": 0.4463056037760668,
+      "flow_median": 2.2762032874807825
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 23.033322878467917,
+      "tardy_share": 0.4137566137566137,
+      "tardy_share_by_size": {
+        "S": 0.4634920634920635,
+        "M": 0.37152777777777773,
+        "L": 0.40625000000000006
+      },
+      "busiest_stage_utilisation": 0.7899329700549891,
+      "mean_stage_utilisation": 0.44557237143975414,
+      "flow_median": 2.2308087913520627
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 11.906920103028078,
+      "tardy_share": 0.24107142857142858,
+      "tardy_share_by_size": {
+        "S": 0.41904761904761906,
+        "M": 0.11180555555555555,
+        "L": 0.1923611111111111
+      },
+      "busiest_stage_utilisation": 0.7201735765922886,
+      "mean_stage_utilisation": 0.4573415653781617,
+      "flow_median": 2.007263425790816
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 10.437305924706683,
+      "tardy_share": 0.21398809523809523,
+      "tardy_share_by_size": {
+        "S": 0.3746031746031746,
+        "M": 0.08472222222222223,
+        "L": 0.1826388888888889
+      },
+      "busiest_stage_utilisation": 0.7231232273547887,
+      "mean_stage_utilisation": 0.44156266197911453,
+      "flow_median": 1.9030161235416865
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 10.892579129873054,
+      "tardy_share": 0.215542328042328,
+      "tardy_share_by_size": {
+        "S": 0.36190476190476184,
+        "M": 0.08402777777777777,
+        "L": 0.20069444444444443
+      },
+      "busiest_stage_utilisation": 0.7264978434347,
+      "mean_stage_utilisation": 0.4405438687166605,
+      "flow_median": 1.8839929467055607
+    },
+    {
+      "load": 1.1,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 10.883868956699589,
+      "tardy_share": 0.19214616402116397,
+      "tardy_share_by_size": {
+        "S": 0.3365079365079365,
+        "M": 0.07291666666666667,
+        "L": 0.1670138888888889
+      },
+      "busiest_stage_utilisation": 0.7245088907771143,
+      "mean_stage_utilisation": 0.44068287131326966,
+      "flow_median": 1.8490229680674304
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 96.55662214104467,
+      "tardy_share": 0.7823743386243387,
+      "tardy_share_by_size": {
+        "S": 0.6603174603174603,
+        "M": 0.8055555555555556,
+        "L": 0.8812500000000001
+      },
+      "busiest_stage_utilisation": 0.8383126643494441,
+      "mean_stage_utilisation": 0.46516766229577255,
+      "flow_median": 2.5018608428111966
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 95.44086864166366,
+      "tardy_share": 0.7618551587301587,
+      "tardy_share_by_size": {
+        "S": 0.653968253968254,
+        "M": 0.7673611111111112,
+        "L": 0.8642361111111111
+      },
+      "busiest_stage_utilisation": 0.8388186660419743,
+      "mean_stage_utilisation": 0.4643987684500335,
+      "flow_median": 2.452317395441371
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 41.63522784443586,
+      "tardy_share": 0.7453703703703702,
+      "tardy_share_by_size": {
+        "S": 0.6111111111111112,
+        "M": 0.7861111111111111,
+        "L": 0.8388888888888889
+      },
+      "busiest_stage_utilisation": 0.8100558538313314,
+      "mean_stage_utilisation": 0.46973327332600856,
+      "flow_median": 2.1331222068298206
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 42.98739214601292,
+      "tardy_share": 0.7397486772486771,
+      "tardy_share_by_size": {
+        "S": 0.5984126984126984,
+        "M": 0.8069444444444446,
+        "L": 0.8138888888888889
+      },
+      "busiest_stage_utilisation": 0.8120900092274691,
+      "mean_stage_utilisation": 0.46992995335223253,
+      "flow_median": 2.124163642087693
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 23.788747375121,
+      "tardy_share": 0.6672619047619046,
+      "tardy_share_by_size": {
+        "S": 0.5920634920634922,
+        "M": 0.6902777777777778,
+        "L": 0.7194444444444446
+      },
+      "busiest_stage_utilisation": 0.7727429453794163,
+      "mean_stage_utilisation": 0.4735354153866949,
+      "flow_median": 1.904024101464773
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 21.2762103915779,
+      "tardy_share": 0.5962962962962963,
+      "tardy_share_by_size": {
+        "S": 0.5444444444444443,
+        "M": 0.6041666666666666,
+        "L": 0.6402777777777777
+      },
+      "busiest_stage_utilisation": 0.7734788676354902,
+      "mean_stage_utilisation": 0.46673064104900824,
+      "flow_median": 1.8401621682870994
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 19.072952080105033,
+      "tardy_share": 0.5563161375661375,
+      "tardy_share_by_size": {
+        "S": 0.5349206349206348,
+        "M": 0.5645833333333333,
+        "L": 0.5694444444444445
+      },
+      "busiest_stage_utilisation": 0.7633829983390812,
+      "mean_stage_utilisation": 0.46421326379857014,
+      "flow_median": 1.8054139779833898
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.5,
+        1.9
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 18.15799845917486,
+      "tardy_share": 0.536359126984127,
+      "tardy_share_by_size": {
+        "S": 0.5253968253968253,
+        "M": 0.54375,
+        "L": 0.5399305555555556
+      },
+      "busiest_stage_utilisation": 0.7678104613965337,
+      "mean_stage_utilisation": 0.46547080418605413,
+      "flow_median": 1.7647476547700311
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 89.82379716382945,
+      "tardy_share": 0.695568783068783,
+      "tardy_share_by_size": {
+        "S": 0.5714285714285714,
+        "M": 0.7041666666666666,
+        "L": 0.8111111111111111
+      },
+      "busiest_stage_utilisation": 0.838125733063089,
+      "mean_stage_utilisation": 0.464993190505555,
+      "flow_median": 2.5600185489496368
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 88.68141534588553,
+      "tardy_share": 0.6696924603174603,
+      "tardy_share_by_size": {
+        "S": 0.5587301587301587,
+        "M": 0.6645833333333333,
+        "L": 0.7857638888888888
+      },
+      "busiest_stage_utilisation": 0.8386645811545932,
+      "mean_stage_utilisation": 0.46411409737397513,
+      "flow_median": 2.5095908365320487
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 37.61348662900028,
+      "tardy_share": 0.6560846560846562,
+      "tardy_share_by_size": {
+        "S": 0.5015873015873015,
+        "M": 0.7027777777777777,
+        "L": 0.7638888888888888
+      },
+      "busiest_stage_utilisation": 0.8100343947841921,
+      "mean_stage_utilisation": 0.46840599781190084,
+      "flow_median": 2.206774599020584
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 39.5413474238923,
+      "tardy_share": 0.6328207671957672,
+      "tardy_share_by_size": {
+        "S": 0.4793650793650793,
+        "M": 0.6951388888888889,
+        "L": 0.7239583333333333
+      },
+      "busiest_stage_utilisation": 0.8167896093995368,
+      "mean_stage_utilisation": 0.46688305373240574,
+      "flow_median": 2.1714511372712946
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 17.89723463130136,
+      "tardy_share": 0.5320601851851852,
+      "tardy_share_by_size": {
+        "S": 0.5,
+        "M": 0.5263888888888889,
+        "L": 0.5697916666666667
+      },
+      "busiest_stage_utilisation": 0.7791435600447678,
+      "mean_stage_utilisation": 0.47839960283806054,
+      "flow_median": 1.9609872585445873
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 16.060669916633664,
+      "tardy_share": 0.44998346560846564,
+      "tardy_share_by_size": {
+        "S": 0.45238095238095233,
+        "M": 0.42777777777777776,
+        "L": 0.4697916666666667
+      },
+      "busiest_stage_utilisation": 0.7701045683111643,
+      "mean_stage_utilisation": 0.46755175500238305,
+      "flow_median": 1.8741545768120584
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 16.266919613116755,
+      "tardy_share": 0.42547949735449736,
+      "tardy_share_by_size": {
+        "S": 0.42539682539682544,
+        "M": 0.42430555555555555,
+        "L": 0.4267361111111111
+      },
+      "busiest_stage_utilisation": 0.7698301774653896,
+      "mean_stage_utilisation": 0.46570147278807544,
+      "flow_median": 1.8474392477711707
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.7,
+        2.1
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 15.868580767826886,
+      "tardy_share": 0.41035052910052905,
+      "tardy_share_by_size": {
+        "S": 0.4095238095238095,
+        "M": 0.3993055555555556,
+        "L": 0.4222222222222223
+      },
+      "busiest_stage_utilisation": 0.7691458303890023,
+      "mean_stage_utilisation": 0.4658455742132412,
+      "flow_median": 1.8160452027490526
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 83.8546028966205,
+      "tardy_share": 0.6111276455026455,
+      "tardy_share_by_size": {
+        "S": 0.46984126984126984,
+        "M": 0.6138888888888889,
+        "L": 0.7496527777777777
+      },
+      "busiest_stage_utilisation": 0.8379538067817146,
+      "mean_stage_utilisation": 0.46478218929476056,
+      "flow_median": 2.62609495750775
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 82.59393022252172,
+      "tardy_share": 0.581845238095238,
+      "tardy_share_by_size": {
+        "S": 0.4476190476190476,
+        "M": 0.5805555555555555,
+        "L": 0.7173611111111111
+      },
+      "busiest_stage_utilisation": 0.838552625084091,
+      "mean_stage_utilisation": 0.4637504242469872,
+      "flow_median": 2.557106869879055
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 28.454401432314352,
+      "tardy_share": 0.5542162698412698,
+      "tardy_share_by_size": {
+        "S": 0.4095238095238095,
+        "M": 0.6090277777777777,
+        "L": 0.6440972222222222
+      },
+      "busiest_stage_utilisation": 0.8119412992288443,
+      "mean_stage_utilisation": 0.4698217335905144,
+      "flow_median": 2.223961448591193
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 30.308088074866763,
+      "tardy_share": 0.5317460317460319,
+      "tardy_share_by_size": {
+        "S": 0.3952380952380952,
+        "M": 0.5833333333333334,
+        "L": 0.6166666666666667
+      },
+      "busiest_stage_utilisation": 0.8128307025079272,
+      "mean_stage_utilisation": 0.46904243017393377,
+      "flow_median": 2.211508790784339
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 12.877314531414644,
+      "tardy_share": 0.38373015873015875,
+      "tardy_share_by_size": {
+        "S": 0.36507936507936506,
+        "M": 0.37569444444444444,
+        "L": 0.41041666666666665
+      },
+      "busiest_stage_utilisation": 0.7776206441041638,
+      "mean_stage_utilisation": 0.48279563490919486,
+      "flow_median": 1.9771414971558778
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 12.825343121326283,
+      "tardy_share": 0.34193121693121686,
+      "tardy_share_by_size": {
+        "S": 0.3285714285714286,
+        "M": 0.33888888888888885,
+        "L": 0.3583333333333333
+      },
+      "busiest_stage_utilisation": 0.7739586025771503,
+      "mean_stage_utilisation": 0.4688235490236265,
+      "flow_median": 1.9004387956511772
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 12.67505054498761,
+      "tardy_share": 0.3227017195767196,
+      "tardy_share_by_size": {
+        "S": 0.3142857142857143,
+        "M": 0.32222222222222224,
+        "L": 0.3315972222222222
+      },
+      "busiest_stage_utilisation": 0.7688042345739619,
+      "mean_stage_utilisation": 0.4674939295559066,
+      "flow_median": 1.872207562025014
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        1.9,
+        2.3
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 12.21248905108309,
+      "tardy_share": 0.3006779100529101,
+      "tardy_share_by_size": {
+        "S": 0.30793650793650795,
+        "M": 0.28750000000000003,
+        "L": 0.3065972222222222
+      },
+      "busiest_stage_utilisation": 0.7669335601174552,
+      "mean_stage_utilisation": 0.46670654605083145,
+      "flow_median": 1.846260140601151
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=1)",
+      "mean_tardiness": 78.29606084582655,
+      "tardy_share": 0.550214947089947,
+      "tardy_share_by_size": {
+        "S": 0.407936507936508,
+        "M": 0.5416666666666666,
+        "L": 0.7010416666666667
+      },
+      "busiest_stage_utilisation": 0.8379502136291812,
+      "mean_stage_utilisation": 0.46480929777681534,
+      "flow_median": 2.677282679494177
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Fixed-ATC (atc_k=2)",
+      "mean_tardiness": 76.98806013795665,
+      "tardy_share": 0.5186342592592593,
+      "tardy_share_by_size": {
+        "S": 0.38888888888888895,
+        "M": 0.5111111111111111,
+        "L": 0.6559027777777778
+      },
+      "busiest_stage_utilisation": 0.8386112869442641,
+      "mean_stage_utilisation": 0.46371570767153125,
+      "flow_median": 2.6079170147446313
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "mean_tardiness": 28.93636458718968,
+      "tardy_share": 0.46908068783068774,
+      "tardy_share_by_size": {
+        "S": 0.319047619047619,
+        "M": 0.5368055555555556,
+        "L": 0.5513888888888888
+      },
+      "busiest_stage_utilisation": 0.8101387961948974,
+      "mean_stage_utilisation": 0.46832154523952746,
+      "flow_median": 2.301391651157117
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "mean_tardiness": 26.001612635184532,
+      "tardy_share": 0.4380621693121694,
+      "tardy_share_by_size": {
+        "S": 0.30793650793650795,
+        "M": 0.5125,
+        "L": 0.49374999999999997
+      },
+      "busiest_stage_utilisation": 0.8095864028352913,
+      "mean_stage_utilisation": 0.4668152303127141,
+      "flow_median": 2.2465564938318603
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "mean_tardiness": 9.795691846878757,
+      "tardy_share": 0.2800760582010582,
+      "tardy_share_by_size": {
+        "S": 0.28571428571428575,
+        "M": 0.26944444444444443,
+        "L": 0.28506944444444443
+      },
+      "busiest_stage_utilisation": 0.768238679424149,
+      "mean_stage_utilisation": 0.48232765887966583,
+      "flow_median": 2.0086778216773515
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=1)",
+      "mean_tardiness": 10.60481388101358,
+      "tardy_share": 0.26549272486772485,
+      "tardy_share_by_size": {
+        "S": 0.26349206349206356,
+        "M": 0.2513888888888889,
+        "L": 0.2815972222222222
+      },
+      "busiest_stage_utilisation": 0.775891220645899,
+      "mean_stage_utilisation": 0.4698217411712019,
+      "flow_median": 1.9328526002898454
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=2)",
+      "mean_tardiness": 9.232979013895168,
+      "tardy_share": 0.23000992063492062,
+      "tardy_share_by_size": {
+        "S": 0.22857142857142854,
+        "M": 0.23124999999999998,
+        "L": 0.23020833333333332
+      },
+      "busiest_stage_utilisation": 0.7721610583934163,
+      "mean_stage_utilisation": 0.46782028041881213,
+      "flow_median": 1.8845008145619113
+    },
+    {
+      "load": 1.2,
+      "due_factor": [
+        2.1,
+        2.5
+      ],
+      "rule": "Urgent-ATC (atc_k=4)",
+      "mean_tardiness": 9.744566235377075,
+      "tardy_share": 0.22000661375661382,
+      "tardy_share_by_size": {
+        "S": 0.20793650793650795,
+        "M": 0.23541666666666666,
+        "L": 0.21666666666666667
+      },
+      "busiest_stage_utilisation": 0.7710651570356921,
+      "mean_stage_utilisation": 0.4693172604528058,
+      "flow_median": 1.8595169285173383
+    }
+  ],
+  "seconds": [
+    {
+      "size": "L",
+      "rule": "Fixed-ATC (atc_k=1)",
+      "seconds": 1.4794594458888355,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Fixed-ATC (atc_k=2)",
+      "seconds": 1.4993079746388451,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "seconds": 1.8474506843611431,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "seconds": 1.9038899095278086,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "seconds": 3.144082876805524,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Urgent-ATC (atc_k=1)",
+      "seconds": 3.256589230055528,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Urgent-ATC (atc_k=2)",
+      "seconds": 3.0805938323889546,
+      "episodes": 36
+    },
+    {
+      "size": "L",
+      "rule": "Urgent-ATC (atc_k=4)",
+      "seconds": 3.0624018981943077,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Fixed-ATC (atc_k=1)",
+      "seconds": 0.24928676269446567,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Fixed-ATC (atc_k=2)",
+      "seconds": 0.25916500916667295,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "seconds": 0.3404218353888761,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "seconds": 0.35097697763880986,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "seconds": 0.5112659123889279,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Urgent-ATC (atc_k=1)",
+      "seconds": 0.5142446235555806,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Urgent-ATC (atc_k=2)",
+      "seconds": 0.53193369066667,
+      "episodes": 36
+    },
+    {
+      "size": "M",
+      "rule": "Urgent-ATC (atc_k=4)",
+      "seconds": 0.5195934814166776,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Fixed-ATC (atc_k=1)",
+      "seconds": 0.0317934878055755,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Fixed-ATC (atc_k=2)",
+      "seconds": 0.03128682538889254,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Periodic-ATC (atc_k=1, period_minutes=20)",
+      "seconds": 0.04653706813885745,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Periodic-ATC (atc_k=2, period_minutes=20)",
+      "seconds": 0.04571127722219773,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Urgent-ATC (atc_k=0.5)",
+      "seconds": 0.061457331277747725,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Urgent-ATC (atc_k=1)",
+      "seconds": 0.061874687916725984,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Urgent-ATC (atc_k=2)",
+      "seconds": 0.0607232138332784,
+      "episodes": 36
+    },
+    {
+      "size": "S",
+      "rule": "Urgent-ATC (atc_k=4)",
+      "seconds": 0.06151905911108694,
+      "episodes": 36
+    }
+  ]
+}
