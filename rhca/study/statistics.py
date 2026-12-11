@@ -247,59 +247,11 @@ def by_group(matrix, labels):
     return {label: float(matrix[:, members].mean()) for label, members in sorted(groups.items(), key=str)}
 
 
-def panel_size(primary, others, configurations, reference_mean, *, runs, cases_per_configuration,
-               power=0.80, alpha=0.05, relative_difference=0.02):
-    """Number of cases per configuration of the confirmatory panel (pilot rule).
+def token_statistics(charges):
+    """Output tokens per role and the share of answers that did not end normally.
 
-    For every contrast of the primary method the variance of the difference of
-    two method means is split into a run part and a case part:
-
-      run part    (s_A^2 + s_B^2) / runs, with s^2 the variance of the
-                  run-level outcomes of a method on the pilot panel;
-      case part   w^2 / (configurations * n), with w^2 the mean
-                  within-configuration variance of the case-level difference
-                  of the two method means.
-
-    Both parts are averaged over the contrasts. The minimum detectable
-    difference of a two-sided test at level ``alpha`` with the given power is
-    (z_{1-alpha/2} + z_{power}) times the standard error. The rule returns the
-    smallest n among ``cases_per_configuration`` whose detectable difference
-    does not exceed ``relative_difference`` times the mean tardiness of the
-    reference rule, or the largest n when none does.
-    """
-    primary = np.atleast_2d(np.asarray(primary, float))
-    labels = sorted(set(configurations), key=str)
-    members = [[i for i, label in enumerate(configurations) if label == name] for name in labels]
-    if min(len(m) for m in members) < 2:
-        raise ValueError("the rule needs at least two pilot cases per configuration")
-    run_parts, case_parts = [], []
-    for matrix in others.values():
-        matrix = np.atleast_2d(np.asarray(matrix, float))
-        if min(primary.shape[0], matrix.shape[0]) < 2:
-            raise ValueError("the rule needs at least two pilot runs per method")
-        run_parts.append(primary.mean(axis=1).var(ddof=1) + matrix.mean(axis=1).var(ddof=1))
-        d = primary.mean(axis=0) - matrix.mean(axis=0)
-        case_parts.append(float(np.mean([d[m].var(ddof=1) for m in members])))
-    run_part, case_part = float(np.mean(run_parts)) / runs, float(np.mean(case_parts)) / len(labels)
-    factor = float(scipy_stats.norm.ppf(1 - alpha / 2) + scipy_stats.norm.ppf(power))
-    target = float(relative_difference * reference_mean)
-    rows = []
-    for n in sorted(cases_per_configuration):
-        error = math.sqrt(run_part + case_part / n)
-        rows.append({"cases_per_configuration": int(n), "standard_error": error,
-                     "detectable_difference": factor * error, "meets_target": bool(factor * error <= target)})
-    chosen = next((row["cases_per_configuration"] for row in rows if row["meets_target"]),
-                  rows[-1]["cases_per_configuration"])
-    return {"chosen": chosen, "target_difference": target, "run_variance_of_difference": run_part,
-            "case_variance_per_case": case_part, "candidates": rows}
-
-
-def token_statistics(charges, *, factor=1.5, step=1024):
-    """Output tokens per role, share of truncated answers and a suggested limit.
-
-    ``charges`` are the charge records of sealed calls. The suggested limit is
-    ``factor`` times the 95th percentile of the completion tokens, rounded up
-    to a multiple of ``step``.
+    ``charges`` are the charge records of sealed calls. An answer is counted
+    as truncated when its finish reason is not ``stop``.
     """
     roles = {}
     for charge in charges:
@@ -319,6 +271,5 @@ def token_statistics(charges, *, factor=1.5, step=1024):
             "at_limit_share": float(np.mean([c["completion_tokens"] >= 0.9 * c["max_tokens"] for c in items])),
             "seconds_p50": float(np.percentile([c["seconds"] for c in items], 50)),
             "seconds_p95": float(np.percentile([c["seconds"] for c in items], 95)),
-            "suggested_limit": int(math.ceil(factor * p95 / step) * step),
         }
     return out

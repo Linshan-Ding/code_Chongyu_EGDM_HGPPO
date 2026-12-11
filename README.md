@@ -4,16 +4,17 @@
 
 ## 1. 现状
 
-**第二版（v2）的代码已经完成，研究处于开发阶段。仓库里还没有第二版的方法比较结果。** 这些结果要在学校服务器上用真实的大模型运行之后才有。
+**第二版（v2）的代码与协议已经完成，研究不设试跑阶段，下一步直接在学校计算平台上运行确证阶段。仓库里还没有第二版的方法比较结果。**
 
 | 项目 | 状态 |
 |---|---|
 | 仿真器、算例生成器、规则基线 | 从第一版原样迁移，由金标准测试锁定 |
 | 算例校准、面板登记、规则调参、微型算例下界 | 已完成（只用 CPU），结果在 `configs/` |
 | PCE 及其消融、EoH、ReEvo、EvoDR、独立采样、GPHH、随机编辑 | 已实现；只用离线桩和不用大模型的方法运行过 |
-| 协议锁、评测、统计、报告、核验 | 已实现；用离线桩跑通了全流程 |
-| 在线探针 `preflight`、试跑阶段 `pilot` | **未运行**，需要密钥，在学校服务器上进行 |
-| 协议锁定、确证阶段 `confirmatory` | **未进行**，在试跑之后 |
+| 评测、统计、报告、核验、Slurm 分片作业 | 已实现；用离线桩跑通了全流程 |
+| 部件、确证测试集大小、请求上限、预算 | 未经试跑而固定，依据见 [`docs/protocol.md`](docs/protocol.md) 第 9 节 |
+| 协议锁定 | 已锁定，见 `protocol.lock.json` |
+| 在线探针 `preflight`、确证阶段 `confirmatory` | **未运行**，需要密钥，在学校计算平台上进行（第 5 节） |
 
 第一版（v1）的结果和复现记录在 [`archive/v1/`](archive/v1/README.md)。v2 重新定义了负载并重新校准了算例，两版的数值不能直接比较（[`docs/benchmark.md`](docs/benchmark.md) 第 9 节）。
 
@@ -60,51 +61,54 @@ python -m rhca.cli smoke
 ```
 
 - `pytest`：约 190 项测试，4 核机器上约 2 分钟。其中金标准测试核对第一版登记的算例和成绩。`python -m pytest -m "slow or not slow"` 连同慢测试一起运行，约 5 分钟。
-- `preflight --offline`：核对 Python 与依赖版本，重新生成一批登记算例并与登记的数据散列比较。
-- `smoke`：用离线桩代替大模型，在小规模算例上把“设计、评测、统计、报告、核验”整条流程跑一遍，4 核机器上约 3 分钟，最后一行应为 `smoke run verified`。同时执行的设计运行数默认是可用 CPU 数减 1，可用 `--jobs` 指定。桩的回复是从设计空间里随机抽取的，这一步的数值不说明任何方法的好坏。
+- `preflight --offline`：核对 Python 与依赖版本、阶段目录所在文件系统的文件锁、一批登记算例的数据散列、校准与调参结果，以及当前源码与协议锁一致。
+- `smoke`：用离线桩代替大模型，在小规模算例上把“设计、评测、统计、报告、核验”整条流程跑一遍，4 核机器上约 3 分钟，最后一行应为 `smoke run verified`。桩的回复是从设计空间里随机抽取的，这一步的数值不说明任何方法的好坏。
 
-三项中任何一项不通过，都不要开始实验。
+三项中任何一项不通过，都不要开始实验。在学校计算平台上，这三项要在计算节点上运行（第 5.2 节）。
 
 Windows 上按 `AGENTS.md` 使用 `E:\anaconda3\envs\python3.13\python.exe`，命令相同。
 
 ## 4. 研究流程
 
-研究分三个阶段，规则写在 [`docs/protocol.md`](docs/protocol.md)。
+规则写在 [`docs/protocol.md`](docs/protocol.md)。
 
 ```
-开发阶段 ──────────────────────────────► 锁定 ────► 确证阶段
-校准、登记、调参（已完成）                  lock       design / evaluate / analyze / verify
-preflight（在线探针）                                 （--stage confirmatory）
-pilot：design / evaluate / analyze / verify
-按试跑结果确定预算、确证测试集大小、部件去留
+开发阶段（已完成）          锁定（已完成）          确证阶段（待运行）
+校准、登记、调参、下界  ──►  protocol.lock.json  ──►  preflight → design → evaluate → analyze → verify
 ```
+
+确证测试集的算例和各设计运行的种子由锁定散列导出。打开确证阶段的每条命令都先核对当前源码与锁定的源码一致，不一致则拒绝执行；所以**不要修改 `rhca/`、`configs/`、`requirements.txt` 和 `docs/protocol.md`**。确需改动时，要用 `lock --amend --reason "…"` 登记修订，修订会列在报告里。
 
 | 命令 | 作用 | 需要大模型 |
 |---|---|---|
-| `calibrate` | 用规则基线校准负载、交期和短算例长度，写 `configs/calibration.json` 与 `docs/calibration.md` | 否 |
-| `panels`、`panels --check` | 登记各面板的算例，或逐例核对登记表 | 否 |
-| `tune` | 在调参集上给规则基线调参，写 `configs/tuned_rules.json` | 否 |
-| `bounds` | 用离线 MILP 计算微型算例的下界，写 `configs/tiny_bounds.json` | 否 |
 | `preflight` | 核对环境；做一次最小请求和主方法的一整轮真实请求，报告延迟与 token | 是（`--offline` 时否） |
-| `design --stage <阶段>` | 执行设计运行，可中断后原样重复 | 是 |
-| `evaluate --stage <阶段>` | 最终程序、调参后的规则和起始程序在测试面板上仿真 | 否 |
-| `analyze --stage <阶段>` | 统计、表格和报告，写 `runs/<阶段>/analysis/` | 否 |
-| `verify --stage <阶段>` | 从密封记录重放整个阶段并逐条核对 | 否 |
-| `status --stage <阶段>` | 各方法已完成的运行数 | 否 |
-| `slurm --stage <阶段>` | 生成 Slurm 数组作业脚本，一个任务一次设计运行 | 否 |
-| `lock`、`lock --amend --reason "…"` | 锁定协议，或登记锁定后的修订 | 否 |
+| `design --stage confirmatory` | 执行设计运行，可中断后原样重复；`--shard i/n` 只执行第 i 个分片 | 是 |
+| `evaluate --stage confirmatory` | 最终程序、调参后的规则和起始程序在测试面板上仿真；`--trajectories` 另外评测每次运行途中的输出 | 否 |
+| `analyze --stage confirmatory` | 统计、表格和报告，写 `runs/confirmatory/analysis/` | 否 |
+| `verify --stage confirmatory` | 从密封记录重放整个阶段并逐条核对 | 否 |
+| `status --stage confirmatory` | 各方法已完成的运行数；`--require-complete` 时未全部完成就以状态 1 退出 | 否 |
+| `slurm --stage confirmatory` | 写出两个 Slurm 作业脚本：分片的设计作业数组和收尾作业 | 否 |
+| `lock --amend --reason "…"` | 登记锁定后的修订 | 否 |
 | `smoke` | 离线跑通全流程 | 否 |
+| `calibrate`、`panels`、`tune`、`bounds` | 开发阶段的校准、面板登记、规则调参和下界，结果已在 `configs/`，不需要重跑 | 否 |
 
-前四条命令的结果已经在仓库里，不需要重跑。重跑会得到相同的文件。
+确证阶段有 140 次设计运行：主方法、4 条主消融和 6 个对比方法各 10 次，6 项补充分析各 5 次；其中 115 次调用大模型。
 
-## 5. 在学校服务器上运行
+## 5. 在学校计算平台上运行
 
-下面的步骤假设服务器是 Linux。尖括号里的内容请换成实际值。
+学校的共享计算平台用 Slurm 调度。按平台的使用须知：
 
-### 5.1 取代码、装环境
+- 登录节点只用来编辑、提交和查看作业，**不要在登录节点上运行计算**。下面凡是计算都用 `srun` 或 `sbatch` 放到计算节点上。
+- 每个 `srun`、`sbatch` 都要用 `-c`（`--cpus-per-task`）写明 CPU 核数，不写默认只有 1 核；`sbatch` 脚本要写明标准输出和标准错误文件。本仓库生成的脚本都已写好。
+- 按分配的资源和时长计费（科研币），分配了不用也计费。
+- 账号的配额：同时 60 个 CPU 核、512 GB 内存、10 个作业，1 TB 存储。下面的默认设置正好用满 60 核和 10 个作业，内存共 240 GB。
+
+尖括号里的内容请换成实际值。平台的登录地址、端口和账号见平台的使用手册，**不要写进本仓库**（仓库是公开的）。
+
+### 5.1 登录、取代码
 
 ```bash
-ssh <用户名>@<服务器地址>
+ssh -p <端口> <账号>@<登录节点地址>
 ```
 
 ```bash
@@ -119,9 +123,15 @@ cd code_Chongyu_EGDM_HGPPO
 git checkout claude/elegant-pasteur-4zaifs
 ```
 
-（该分支合并进主分支之后，不需要最后一条命令。）
+（该分支合并进主分支之后，不需要最后一条命令。）登录节点访问 GitHub 不通时，在自己的电脑上下载该分支的压缩包（GitHub 页面上的 Code → Download ZIP），用 `scp -P <端口>` 传到家目录后解压，内容与克隆的相同。
 
-准备一个 Python 3.13 的环境，例如用 conda：
+### 5.2 Python 环境与自检
+
+平台的共享软件里有 anaconda（`module avail` 可以查到，路径也列在科研云门户的“资源环境—软件资源”里）。建一个 Python 3.13 的环境（下载安装包不算计算，可以在登录节点上做）：
+
+```bash
+module load <anaconda 模块名>
+```
 
 ```bash
 conda create -n rhca python=3.13 -y
@@ -135,11 +145,39 @@ conda activate rhca
 python -m pip install -r requirements.txt
 ```
 
-然后运行第 3 节的三项自检。
+访问 PyPI 慢或不通时，在这条命令后面加 `-i https://pypi.tuna.tsinghua.edu.cn/simple`，用国内镜像安装同样的版本。
 
-### 5.2 密钥
+```bash
+which python
+```
 
-密钥只从环境变量 `DEEPSEEK_KEY_FILE` 指向的文件读取。文件放在仓库之外，里面恰好有一个 `sk-` 开头的密钥；密钥不要写进仓库、环境文件、作业脚本或聊天记录。
+记下最后一条打印的解释器路径，下面写作 `<解释器>`。`conda activate` 不可用时，先运行 `conda init bash` 并重新登录，或用 `source activate rhca`。
+
+查看分区和各分区的时长上限，选一个 CPU 分区，下面写作 `<分区>`：
+
+```bash
+sinfo -s
+```
+
+`TIMELIMIT` 一列是分区的时长上限（`infinite` 为不限），第 5.5 节要用到。
+
+在计算节点上运行第 3 节的三项自检（作业会继承当前 shell 的环境）：
+
+```bash
+srun -p <分区> -c 4 --mem=8G -t 00:30:00 python -m pytest -q
+```
+
+```bash
+srun -p <分区> -c 4 --mem=8G -t 00:30:00 python -m rhca.cli preflight --offline
+```
+
+```bash
+srun -p <分区> -c 4 --mem=8G -t 00:30:00 python -m rhca.cli smoke --jobs 3
+```
+
+### 5.3 密钥
+
+密钥只从环境变量 `DEEPSEEK_KEY_FILE` 指向的文件读取。文件放在仓库之外，里面只有密钥本身（一行，没有别的文字）。密钥不要写进仓库、作业脚本或聊天记录。
 
 ```bash
 mkdir -p ~/.secrets && chmod 700 ~/.secrets
@@ -152,112 +190,120 @@ chmod 600 ~/.secrets/deepseek.key
 ```
 
 ```bash
-export DEEPSEEK_KEY_FILE=$HOME/.secrets/deepseek.key
-```
-
-最后一条写进 `~/.bashrc` 后，登录节点和作业里都能读到。
-
-### 5.3 在线探针
-
-```bash
-python -m rhca.cli preflight --workers 4
-```
-
-它做一次最小请求，再用真实请求执行主方法的一整轮（最多 3 次请求），打印每次请求的耗时、输出 token 数（其中推理占多少）和结束原因，并写入 `runs/preflight/preflight.json`。这个文件用来确定各角色的输出上限和预算，请把它传回。
-
-云端不可用时命令会报告实际错误。按 `AGENTS.md`，此时不改用其它模型。
-
-### 5.4 试跑阶段
-
-试跑阶段有 33 次设计运行（11 种方法各 3 次），其中 27 次调用大模型。
-
-**用 Slurm：**
-
-```bash
-python -m rhca.cli slurm --stage pilot --parallel 12 --cpus 2 --hours 24 --output pilot.sbatch
+echo 'export DEEPSEEK_KEY_FILE=$HOME/.secrets/deepseek.key' >> ~/.bashrc
 ```
 
 ```bash
-sbatch pilot.sbatch
+source ~/.bashrc
 ```
 
-脚本里一个数组任务就是一次设计运行。任务被重新提交时会从已密封的回复和已有的回合续算。计算节点必须能通过 HTTPS 访问 `api.deepseek.com`；需要代理时，在作业环境里设置 `HTTPS_PROXY`。计算节点不能访问外网时，改在能访问外网的节点上用下面的方式运行。
+请先确认 DeepSeek 账户的余额足够（费用估计见第 6 节）。余额不足时请求返回 HTTP 402，相应的运行停止；充值后重新提交即可续算，已经收到的回复不会重新请求。
 
-**不用 Slurm：**
+### 5.4 在线探针（在计算节点上）
 
 ```bash
-python -m rhca.cli design --stage pilot --jobs 8 --workers 2
+srun -p <分区> -c 4 --mem=16G -t 02:00:00 python -m rhca.cli preflight --workers 4
 ```
 
-`--jobs` 是同时执行的设计运行数，`--workers` 是每次运行的仿真进程数。命令可以放在 `tmux` 或 `nohup` 里；中断后原样重复即可。
+它在计算节点上检查：能否访问 `api.deepseek.com`、密钥是否有效、模型目录是否把 `deepseek-flash` 对应到 DeepSeek-V4.1-Flash、max 推理强度下 JSON 输出是否可用；然后用真实请求执行主方法的一整轮（最多 3 次请求、约 40 万输出 token，费用不到 1 美元），打印每次请求的耗时、输出 token 和结束原因，写入 `runs/preflight/preflight.json`。每次运行探针都重新请求，不沿用上一次的回复。各项都是 `ok` 才继续。常见的失败：
 
-**查看进度：**
+| 现象 | 原因与处理 |
+|---|---|
+| `minimal request: ... connection failed` | 计算节点不能访问外网。请向平台管理员确认计算节点能否访问外网或是否有代理；有代理时在 `~/.bashrc` 里设置 `HTTPS_PROXY`，程序会使用它 |
+| `HTTP 401` | 密钥无效，或不是 DeepSeek 官方平台的密钥 |
+| `HTTP 402` | 余额不足 |
+| `key file: Expected exactly one API key` | 密钥文件里除了密钥还有别的文字 |
+| `file locks` 失败 | 阶段目录所在的文件系统不支持文件锁，用 `--root` 换到别的存储（第 5.7 节） |
+
+云端不可用时命令会报告实际错误。按 `AGENTS.md`，此时不改用其它模型。探针发现需要改代码时，不要直接修改锁定的文件，先把 `preflight.json` 和报错发回。
+
+### 5.5 提交确证阶段
+
+在登录节点上生成作业脚本（这一步不做计算）：
 
 ```bash
-python -m rhca.cli status --stage pilot
+python -m rhca.cli slurm --stage confirmatory --partition <分区> --python <解释器>
 ```
 
-某次运行因为网络、限流或密钥问题停止时，状态为 `stopped`，其它运行继续。修好后重新执行同一条命令。
+它写出 `runs/confirmatory/slurm/design.sbatch` 和 `finish.sbatch`，并建好日志目录。默认设置：
 
-**全部完成后：**
+| 作业 | 资源 | 内容 |
+|---|---|---|
+| `design.sbatch` | 数组 10 个任务，每个 6 核、24 GB、时长上限 72 小时 | 140 次设计运行按仿真量均衡、方法交错地分成 10 个分片（每片 10–18 次运行）。每个任务同时执行自己分片的全部运行（运行大部分时间在等大模型的回复），每次运行最多 6 个仿真进程。有运行没完成时，暂停 20 分钟后自动再执行，最多 8 次 |
+| `finish.sbatch` | 40 核、64 GB、48 小时 | 确认 140 次运行全部完成；评测（含收敛轨迹）、统计、报告、核验；把结果打包为 `runs/confirmatory-results.tar.gz` |
+
+分区的时长上限低于 72 小时时，加 `--hours <小时数>`；其它可调项见 `python -m rhca.cli slurm --help`。生成后提交设计作业：
 
 ```bash
-python -m rhca.cli evaluate --stage pilot --workers 16 --trajectories
+sbatch runs/confirmatory/slurm/design.sbatch
+```
+
+记下打印的作业号，下面写作 `<设计作业号>`。设计作业结束后自动开始收尾作业：
+
+```bash
+sbatch --dependency=afterany:<设计作业号> runs/confirmatory/slurm/finish.sbatch
+```
+
+收尾作业先检查全部运行是否完成，没完成就直接退出（第 5.6 节）。
+
+### 5.6 查看进度与续算
+
+```bash
+squeue -u $USER
 ```
 
 ```bash
-python -m rhca.cli analyze --stage pilot
+python -m rhca.cli status --stage confirmatory
 ```
 
 ```bash
-python -m rhca.cli verify --stage pilot --workers 16
+tail -n 20 runs/confirmatory/slurm/design-<设计作业号>_0.out
 ```
 
-`--trajectories` 另外评测运行过程中的每个输出程序，用来画收敛曲线，计算量较大，可以先不加。报告在 `runs/pilot/analysis/report.md`。请把分析、评测和设计记录打包传回（`episodes/` 体积大，不需要传）：
+`status` 只读文件，可以在登录节点上运行，列出各方法完成和已开始的运行数。每个分片的标准输出（`design-<作业号>_<分片>.out`）逐行报告该分片每次运行的结局；因为网络、限流或余额而停止的运行报告为 `stopped (原因)`，作业暂停 20 分钟后自动再执行。8 次都没完成（例如提供方长时间不可用），或作业到了时长上限，问题解决后原样重新提交即可，已完成的运行会被跳过，没完成的从密封记录续算：
 
 ```bash
-tar czf pilot-results.tar.gz -C runs/pilot analysis evaluation design
+sbatch runs/confirmatory/slurm/design.sbatch
 ```
 
-### 5.5 锁定与确证阶段
-
-试跑结果出来后，按 `docs/protocol.md` 第 9 节的规则确定预算、各角色的输出上限、确证测试集的大小和各部件的去留，改好配置并提交。然后：
+只重跑某个分片（例如 3 号）时加 `--array=3`。全部完成后，如果收尾作业因为依赖关系没有执行，再单独提交：
 
 ```bash
-python -m rhca.cli lock --workers 16
+sbatch runs/confirmatory/slurm/finish.sbatch
 ```
 
-把生成的 `protocol.lock.json` 提交进仓库。确证测试集的算例由锁定散列导出，此后源码与锁定值不一致时，确证阶段的命令会拒绝执行。确证阶段的命令与试跑相同，把 `--stage pilot` 换成 `--stage confirmatory`。
+报告在 `runs/confirmatory/analysis/report.md`。请把 `runs/confirmatory-results.tar.gz`（分析、评测和设计记录，不含体积大的回合见证）传回。
 
-### 5.6 存储
+### 5.7 存储
 
-阶段目录默认是 `runs/<阶段>/`。回合见证的文件很多（按预算上限估计，确证阶段不超过约 200 万个文件、约 17 GB）。集群的家目录若限制文件数或容量，用 `--root` 把阶段目录放到别处，例如 `--root /scratch/<用户名>/rhca/pilot`。试跑阶段各次设计运行的种子由阶段目录的最后一段导出（确证阶段由锁定散列导出），所以同一批运行的所有命令要用同一个 `--root`；换一个目录名得到的是另一批设计运行。
+阶段目录默认是 `runs/confirmatory/`。回合见证的文件很多（按预算上限估计不超过约 200 万个文件、约 17 GB），在 1 TB 的配额之内。存储若限制文件数，用 `--root` 把阶段目录放到别处，例如 `--root /<其它存储>/rhca/confirmatory`；这时 `slurm`、`status` 等所有命令都要带同一个 `--root`。确证阶段的种子由锁定散列导出，与目录名无关。
 
-## 6. 资源估计
+## 6. 资源与费用估计
 
-在一台 4 核云端容器上的实测与由此推算的数值，换机器会变（细节见 [`docs/benchmark.md`](docs/benchmark.md) 第 8 节）。
+CPU 侧的数值来自一台 4 核云端容器上的实测和由此的外推，换机器会变（细节见 [`docs/benchmark.md`](docs/benchmark.md) 第 8 节）。
 
 | 项目 | 数值 |
 |---|---|
 | 全部测试 `pytest` | 约 2 分钟；连同慢测试约 5 分钟 |
-| 离线全流程 `smoke --jobs 3` | 墙钟约 3 分钟，约 7.5 CPU 分钟 |
+| 离线全流程 `smoke --jobs 3` | 墙钟约 3 分钟 |
 | 一个回合（起始程序） | S 0.08 秒，M 0.71 秒，L 4.31 秒 |
-| 一次设计运行的仿真，用满 400,000 个订单的预算 | 约 1.8–2.2 CPU 小时（由两次四分之一预算的实测外推） |
-| 试跑阶段的仿真上限（33 次设计运行） | 约 60–75 CPU 小时 |
-| 确证阶段的仿真上限（140 次设计运行） | 约 340–410 CPU 小时 |
-| 一次评测：72 个试跑算例 × 9 个求解器（实测） | 约 25 CPU 分钟；核验另需约 5.5 CPU 分钟 |
-| 试跑阶段、确证阶段各一次完整评测（外推） | 约 2 CPU 小时、约 16 CPU 小时 |
-| 回合见证 | 每个仿真订单约 0.23 KB；一次用满预算的设计运行约 90 MB、约 1.1 万个文件 |
+| 一次设计运行的仿真，用满 400,000 个订单的预算 | 约 1.8–2.2 CPU 小时 |
+| 确证阶段的设计期仿真上限（140 次运行，其中 5 次 `gphh-10x` 为 10 倍预算） | 约 340–410 CPU 小时 |
+| 确证阶段的一次评测（不含收敛轨迹） | 约 19 CPU 小时 |
+| 内存 | 每个仿真进程约 55 MB，一次设计运行的主进程约 65–80 MB，另有至多约 60 MB 的事件记录缓存。3 次全规模运行同时执行、各 2 个仿真进程，15 分钟内合计 0.57 GB。按此估计，设计作业的一个任务（至多 18 次运行、每次 6 个仿真进程）不超过约 10 GB，默认申请 24 GB |
+| 回合见证 | 每个仿真订单约 0.23 KB；确证阶段不超过约 17 GB、约 200 万个文件 |
 
-设计期仿真的数值是上限：使用大模型的对比方法每次运行至多评估 80 个程序，用不满仿真预算。评测的外推假设最终程序的运行时间与实测的两个程序相近。
+**墙钟时间。** 设计作业的 60 核要完成约 340–410 CPU 小时的仿真，至少需要 6–7 小时；实际时长多半取决于大模型的延迟。PCE 一次运行约 80 次请求，大部分前后相继，墙钟时间约为“请求次数 × 每次请求的平均耗时”再加上仿真时间：每次请求平均 5 分钟时约 7 小时，10 分钟时约 14 小时。在线探针打印的每次请求耗时可以用来估计。
 
-大模型一侧的延迟、token 用量和费用在在线探针之前无法给出。
+**平台计费。** 设计作业的每个任务按 6 核 × 各自的时长计费，合计不超过 60 核 × 最长任务的时长（例如 15 小时为 900 核时）；自动重试前的等待（每次 20 分钟）也计费。收尾作业为 40 核 × 约 5–10 小时。
+
+**大模型费用。** 按 DeepSeek 公布的 deepseek-flash 价格（每百万 token：输出 0.6 美元，高峰时段 1.2 美元；未命中缓存的输入 0.15/0.3 美元，命中缓存的输入 0.003/0.006 美元）估计。确证阶段 115 次大模型运行，每次至多 80 次请求、320 万输出 token：输出 token 的费用上限约 220 美元（全部非高峰）到 440 美元（全部高峰）；输入每次请求数万 token，大部分是相同的前缀，可以命中缓存。以平均每次请求 3 万输出 token 计，总费用约在 200–400 美元。请以 DeepSeek 当时的价目和账单为准。
 
 ## 7. 文档
 
 | 文件 | 内容 |
 |---|---|
-| [`docs/protocol.md`](docs/protocol.md) | 研究协议：主张、三个阶段、方法、预算、指标、统计、试跑规则、核验 |
+| [`docs/protocol.md`](docs/protocol.md) | 研究协议：主张、锁定、方法、预算、指标、统计、未经试跑而固定的设定、核验 |
 | [`docs/benchmark.md`](docs/benchmark.md) | 问题、仿真器、算例生成、面板、校准结果、规则基线、下界、计算开销 |
 | [`docs/calibration.md`](docs/calibration.md) | 校准报告（由 `calibrate` 生成） |
 | [`docs/dsl.md`](docs/dsl.md) | 调度程序语言、编辑与孪生子代、规范化、精确等价 |
@@ -272,5 +318,5 @@ python -m rhca.cli lock --workers 16
 - EoH、ReEvo、EvoDR 是按原论文在共同的程序语言和预算下重新实现的，不是原作者的代码；与原文的出入列在 `docs/protocol.md` 第 4.2 节。
 - 没有深度强化学习的对比方法。
 - 微型算例上的离线模型给出的是下界，不是所仿真问题的最优值；24 个界中有 18 个为 0（`docs/benchmark.md` 第 7 节）。
-- 调参后的参照规则 Urgent-ATC 在试跑测试集上的平均延期（17.24 分钟）低于各设计方法共用的起始程序（18.41 分钟）。逐例延期的分布很偏，平均延期对少数算例敏感（`docs/benchmark.md` 第 6 节）。
-- 预算、各角色的输出上限和确证测试集的大小目前是暂定值，要在试跑之后确定。
+- 在开发阶段的检查面板上，调参后的参照规则 Urgent-ATC 的平均延期（17.24 分钟）低于各设计方法共用的起始程序（18.41 分钟）。逐例延期的分布很偏，平均延期对少数算例敏感（`docs/benchmark.md` 第 6 节）。
+- 不设试跑：部件、确证测试集大小、请求上限和预算没有用大模型的试跑数据核对过，而是按 `docs/protocol.md` 第 9 节的依据事先固定。大模型在 max 推理强度下的实际 token 用量和延迟要到确证阶段才知道。

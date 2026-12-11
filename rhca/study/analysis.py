@@ -160,6 +160,9 @@ def usage(stage, results):
             "planned_runs": len(stage.tasks([name])),
             "calls": mean(lambda r: r["calls"]),
             "output_tokens_charged": mean(lambda r: r["tokens"]["output_tokens_charged"]),
+            "unknown_output_tokens": mean(lambda r: r["tokens"]["unknown_output_tokens"]),
+            # A sealed answer has one received attempt; stub answers have no attempt records.
+            "failed_attempts": int(sum(max(c["attempts"] - 1, 0) for r in records for c in r["charges"])),
             "reasoning_tokens": mean(lambda r: r["tokens"]["reasoning_tokens"]),
             "content_tokens": mean(lambda r: r["tokens"]["content_tokens"]),
             "prompt_tokens": mean(lambda r: r["tokens"]["prompt_tokens"]),
@@ -339,37 +342,6 @@ def deployment(results, primary):
             "complexity": record["complexity"]}
 
 
-def pilot_decisions(stage, panel, record, settings, order, reference):
-    """The pre-written pilot rules: components to keep and the size of the confirmatory panel."""
-    data = matrices(record, order)
-    primary = settings["primary"]
-    if primary not in data:
-        return None
-    first = data[primary]["z"]
-    components = []
-    for name in settings["family"]:
-        if name in data and stage.method(name)["role"] == "ablation":
-            other = data[name]["z"]
-            difference = float(first.mean() - other.mean())
-            effect = statistics.a12(first.mean(axis=1), other.mean(axis=1))
-            components.append({"ablation": name, "difference": difference, "a12": effect,
-                               "visible_effect": bool(difference < 0 and effect > 0.5)})
-    out = {"panel": panel, "components": components, "panel_size": None}
-    # A variance needs two runs: contrasts with fewer runs are left out of the rule.
-    members = {name: data[name]["z"] for name in settings["family"]
-               if name in data and data[name]["z"].shape[0] >= 2}
-    rule = settings["panel_size"]
-    configurations = [_configuration(case) for case in record["cases"]]
-    enough_cases = min(Counter(configurations).values()) >= 2
-    if enough_cases and members and first.shape[0] >= 2 and reference in data:
-        out["panel_size"] = statistics.panel_size(
-            first, members, configurations, float(data[reference]["z"].mean()),
-            runs=rule["runs"], cases_per_configuration=rule["cases_per_configuration"],
-            power=rule["power"], alpha=settings["alpha"], relative_difference=rule["relative_difference"])
-        out["panel_size"]["contrasts"] = list(members)
-    return out
-
-
 def analyze(stage):
     """The complete analysis of a stage as one dictionary."""
     settings = stage.study["analysis"]
@@ -402,14 +374,10 @@ def analyze(stage):
         "evaluation_out_of_date": stale,
         "panels": panels,
         "usage": usage(stage, results),
-        "tokens_by_role": statistics.token_statistics(charges, factor=settings["token_limit_factor"]),
-        "truncated_share_limit": settings["truncated_share_limit"],
+        "tokens_by_role": statistics.token_statistics(charges),
         "mechanism": mechanism(stage, results),
         "convergence": convergence(results),
         "convergence_table": convergence_table(results, order),
         "deployment": deployment(results, settings["primary"]),
-        "pilot": None,
     }
-    if stage.name != "confirmatory":
-        out["pilot"] = pilot_decisions(stage, names[0], evaluation.load(stage, names[0]), settings, order, reference)
     return out

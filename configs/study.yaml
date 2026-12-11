@@ -14,19 +14,20 @@ llm:
   # The key is read from the file named by this environment variable and from
   # nowhere else. It is never written to a record.
   key_file_variable: DEEPSEEK_KEY_FILE
-  timeout_seconds: 900        # whole request
-  idle_seconds: 240           # longest silence inside a streamed response
-  attempts: 3                 # physical attempts of one logical request in one run
-  retry_seconds: [5, 20]      # pause before the second and the third attempt
+  timeout_seconds: 3600       # whole request (a full 128K-token answer fits at 40 tokens/s)
+  idle_seconds: 300           # longest silence inside a streamed response (the provider
+                              # sends keep-alive comments while a request waits)
+  attempts: 6                 # physical attempts of one logical request in one execution
+  retry_seconds: [10, 30, 60, 120, 300]   # pauses before the second to the sixth attempt
 
 # ---------------------------------------------------------------------------
 # Design budgets. Every method that uses a language model has the same three
-# limits per design run. The numbers are provisional until the preflight and
-# the pilot stage have been run on the study machine; they are fixed by the
-# protocol lock.
+# limits per design run, fixed by the protocol lock (reasons in
+# docs/protocol.md, section 5). Every request may use up to 131072 output
+# tokens, the provider's default limit at the highest reasoning effort.
 budget:
   calls: 80                   # logical language-model requests
-  output_tokens: 1600000      # charged completion tokens, reasoning included
+  output_tokens: 3200000      # completion tokens of the received answers, reasoning included
   simulated_orders: 400000    # orders of all episodes a run needs (machine independent)
 
 # ---------------------------------------------------------------------------
@@ -35,18 +36,15 @@ budget:
 # on the development and validation panels; `test_panels` are evaluated after
 # the design runs, and the first of them carries the main result.
 stages:
-  pilot:                       # development stage: decisions about the method
-    test_panels: [pilot]
-    runs: {primary: 3, ablation: 3, baseline: 3, supplementary: 0}
   confirmatory:                # needs the protocol lock; its cases derive from the lock hash
     test_panels: [confirmatory, generalisation, tiny]
     runs: {primary: 10, ablation: 10, baseline: 10, supplementary: 5}
   smoke:                       # offline check of the whole pipeline with a stub model
     offline: true
     sizes: [S]                 # only the small cases of every panel
-    test_panels: [pilot, tiny]
+    test_panels: [tuning, tiny]   # stand-in for the confirmatory panel, which needs the lock
     runs: {primary: 2, ablation: 2, baseline: 2, supplementary: 0}
-    budget: {calls: 10, output_tokens: 200000, simulated_orders: 12000}
+    budget: {calls: 10, output_tokens: 1310720, simulated_orders: 12000}
 
 # ---------------------------------------------------------------------------
 # Rule baselines. Every rule is tuned on the tuning panel over its grid
@@ -75,13 +73,6 @@ analysis:
   alpha: 0.05
   bootstrap_samples: 10000
   seed: 20261210
-  # Rule for the size of the confirmatory panel, applied to the pilot results
-  # (rhca/study/statistics.py, panel_size).
-  panel_size: {runs: 10, power: 0.80, relative_difference: 0.02, cases_per_configuration: [2, 3, 4]}
-  # Request limits after the pilot: factor times the 95th percentile of the
-  # completion tokens of a role; at most this share of answers may be truncated.
-  token_limit_factor: 1.5
-  truncated_share_limit: 0.02
 
 # ---------------------------------------------------------------------------
 # Methods. `base` inherits the entry of another method; `settings` are merged
@@ -107,7 +98,7 @@ methods:
       fixed: {short_cases: 24, finalists: 2, validation_blocks: 1}   # used when sequential is false
       simplify_every: 5        # rounds between simplification attempts (0: never)
       history_rounds: 4        # rounds of edit history shown to the agents
-      caps: {diagnosis: 32768, design: 32768, repair: 32768}   # output-token limit per request
+      caps: {diagnosis: 131072, design: 131072, repair: 131072}   # output-token limit per request
 
   # Equal-budget ablations of the three components.
   pce-u-only: {base: pce, role: ablation, label: PCE without K1 (U only), settings: {conditional: false}}
@@ -132,7 +123,7 @@ methods:
       population: 4            # N; each of E1, E2, M1, M2, M3 is used N times per generation
       parents: 2               # p, parents of E1 and E2
       fitness_blocks: 3        # balanced blocks of the validation cases used as fitness set
-      caps: {program: 32768}
+      caps: {program: 131072}
   reevo:
     algorithm: reevo
     role: baseline
@@ -142,7 +133,7 @@ methods:
       initial_population: 8
       mutation_rate: 0.5
       fitness_blocks: 3
-      caps: {program: 32768, reflection: 16384}
+      caps: {program: 131072, reflection: 131072}
   evodr:
     algorithm: evodr
     role: baseline
@@ -151,7 +142,7 @@ methods:
       population: 4
       tournament: 2
       fitness_blocks: 3
-      caps: {program: 32768, analysis: 16384}
+      caps: {program: 131072, analysis: 131072}
   sampling:
     algorithm: sampling
     role: baseline
@@ -159,7 +150,7 @@ methods:
     settings:
       batch: 8                 # independent requests issued together
       fitness_blocks: 3
-      caps: {program: 32768}
+      caps: {program: 131072}
   gphh:
     algorithm: gphh
     role: baseline

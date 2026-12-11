@@ -56,8 +56,7 @@ panels:
   development: {cases: 4, short: true}       # design-time screening, rotated
   validation: {cases: 1}                     # design-time promotion
   tuning: {cases: 1}                         # parameters of the rule baselines
-  pilot: {cases: 2}                          # development-stage decisions only
-  confirmatory: {cases: 3}                   # generated after the protocol lock
+  confirmatory: {cases: 4}                   # generated after the protocol lock
   generalisation:
     scenarios: [D2, D5]                      # unseen scenarios, one case per configuration
     tight_due_factor_shift: -0.4             # main scenarios with a tighter factor range

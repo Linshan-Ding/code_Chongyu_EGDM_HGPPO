@@ -10,8 +10,9 @@ it writes a second time must equal the first (``immutable``).
 Budgets, equal for all methods that use a language model:
 
   calls             logical language-model requests
-  output_tokens     charged completion tokens (reasoning included; an attempt
-                    with unknown outcome is charged at its full limit)
+  output_tokens     completion tokens of the received answers, reasoning
+                    included (failed attempts are listed, not charged; see
+                    rhca/llm/calls.py)
   simulated_orders  orders of all simulated episodes (see evaluation.py)
 """
 

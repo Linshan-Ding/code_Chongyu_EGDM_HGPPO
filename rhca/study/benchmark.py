@@ -7,7 +7,7 @@ from rhca.config import CONFIGS, raw
 from rhca.util import json_digest, read_json, seed_for
 
 NAMESPACE = "rhca-v2"
-PANELS = ("development", "validation", "tuning", "pilot", "generalisation")
+PANELS = ("development", "validation", "tuning", "generalisation")
 REGISTERED = (*PANELS, "tiny")  # panels that exist before the protocol lock
 
 

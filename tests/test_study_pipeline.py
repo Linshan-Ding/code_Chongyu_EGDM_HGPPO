@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rhca import cli
+from rhca import cli, util
 from rhca.config import raw
 from rhca.llm import CallFailed, StubClient
 from rhca.search import stubs
@@ -31,9 +31,10 @@ def small_study():
         edits=3, screening={"cases": 4, "keep": 3}, refinement={"cases": 4, "keep": 2}, simplify_every=2)
     study["methods"]["eoh"]["settings"].update(population=2)
     study["methods"]["gphh"]["settings"].update(population=8, elites=2, tournament=3, batch=4, finalists=3)
-    stage = {"test_panels": ["pilot", "tiny"], "runs": {"primary": 2, "ablation": 2, "baseline": 1, "supplementary": 0},
-             "budget": {"calls": 8, "output_tokens": 100000, "simulated_orders": 3000}}
-    study["stages"] = {"smoke": {**stage, "offline": True}, "pilot": dict(stage),
+    stage = {"test_panels": ["tuning", "tiny"], "runs": {"primary": 2, "ablation": 2, "baseline": 1, "supplementary": 0},
+             "budget": {"calls": 8, "output_tokens": 8 * 131072, "simulated_orders": 3000}}
+    # "live" asks the provider like the confirmatory stage but needs no lock (tests only).
+    study["stages"] = {"smoke": {**stage, "offline": True}, "live": dict(stage),
                        "confirmatory": {**stage, "test_panels": ["confirmatory"]}}
     study["analysis"].update(family=["pce-u-only", "eoh", "gphh"], bootstrap_samples=400)
     return study
@@ -44,8 +45,8 @@ def small_panel(name, *, lock_hash=None):
         return tiny_cases("development", 8, 2)
     if name == "validation":
         return tiny_cases("validation", 10)
-    if name == "pilot":
-        return tiny_cases("pilot", 10, 2)
+    if name == "tuning":
+        return tiny_cases("tuning", 10, 2)
     if name == "tiny":
         return registered_panel("tiny")[:6]
     if name == "confirmatory":
@@ -104,7 +105,7 @@ def test_every_planned_run_completes(pipeline):
 
 def test_evaluation_covers_every_solver_and_case(pipeline):
     stage = pipeline.stage
-    for name, cases in (("pilot", 24), ("tiny", 6)):
+    for name, cases in (("tuning", 24), ("tiny", 6)):
         record = evaluation.load(stage, name)
         assert len(record["cases"]) == cases and record["panel"] == name
         assert [(run["method"], run["index"]) for run in record["runs"]] == sorted(stage.tasks())
@@ -116,8 +117,8 @@ def test_evaluation_covers_every_solver_and_case(pipeline):
         for entry in record["solvers"].values():
             assert len(entry["z"]) == cases and entry["failed"] == []
             assert all(z >= 0 for z in entry["z"]) and all(0 <= t <= 1 for t in entry["tardy"])
-    info = evaluation.load(stage, "pilot")["cases"][0]
-    assert info == {"instance_id": "pilot-S-D1-090-050-00", "part": "pilot", "size": "S", "scenario": "D1",
+    info = evaluation.load(stage, "tuning")["cases"][0]
+    assert info == {"instance_id": "tuning-S-D1-090-050-00", "part": "tuning", "size": "S", "scenario": "D1",
                     "load": 0.9, "relocation": 0.5, "orders": 10}
     assert evaluation.load(stage, "tiny")["cases"][0]["size"] == "T1"
     with pytest.raises(FileNotFoundError, match="evaluate"):
@@ -128,7 +129,7 @@ def test_trajectories_give_the_test_result_of_every_output(pipeline):
     curves = pipeline.curves
     results = pipeline.stage.results()
     assert [(run["method"], run["index"]) for run in curves["runs"]] == [("pce", 0), ("pce", 1)]
-    main = {row["solver"]: row for row in pipeline.analysis["panels"]["pilot"]["summary"]}
+    main = {row["solver"]: row for row in pipeline.analysis["panels"]["tuning"]["summary"]}
     for run in curves["runs"]:
         record = results[run["method"], run["index"]]
         assert [step["program"] for step in run["steps"]] == [step["program"] for step in record["trajectory"]]
@@ -141,7 +142,7 @@ def test_analysis_of_the_main_panel(pipeline):
     a = pipeline.analysis
     assert a["stage"] == "smoke" and a["offline"] and a["runs_complete"] == a["runs_planned"] == 6
     assert a["missing_runs"] == [] and a["evaluation_out_of_date"] == []
-    main = a["panels"]["pilot"]
+    main = a["panels"]["tuning"]
     assert main["main"] and main["cases"] == 24 and main["reference_rule"] in ("Urgent-ATC", "Fixed-ATC",
                                                                               "Periodic-ATC", "RH-ALNS")
     rows = {row["solver"]: row for row in main["summary"]}
@@ -175,11 +176,13 @@ def test_analysis_of_the_tiny_panel_and_the_bounds(pipeline):
     assert all(row["below_bound"] == 0 and row["mean_gap_minutes"] >= 0 for row in bounds["solvers"])
 
 
-def test_usage_mechanism_and_pilot_rules(pipeline):
+def test_usage_and_mechanism(pipeline):
     a = pipeline.analysis
+    assert "pilot" not in a
     usage = {row["method"]: row for row in a["usage"]}
     assert set(usage) == set(METHODS) and usage["pce"]["runs"] == usage["pce"]["planned_runs"] == 2
     assert usage["gphh"]["calls"] == 0 and usage["eoh"]["calls"] > 0
+    assert all(u["failed_attempts"] == 0 and u["unknown_output_tokens"] == 0 for u in usage.values())
     assert 0 <= usage["pce"]["derived_share"] < 1
     assert set(a["tokens_by_role"]) >= {"diagnosis", "design"}
     mechanism = {row["method"]: row for row in a["mechanism"]}
@@ -188,9 +191,6 @@ def test_usage_mechanism_and_pilot_rules(pipeline):
     assert "conditional" not in mechanism["pce-u-only"]["children"]
     assert sum(b["children"] for b in mechanism["pce"]["coverage_bins"]) == mechanism["pce"]["children"]["conditional"]
     assert mechanism["pce"]["rounds"] >= 2
-    pilot = a["pilot"]
-    assert [c["ablation"] for c in pilot["components"]] == ["pce-u-only"]
-    assert pilot["panel_size"]["chosen"] in (2, 3, 4) and pilot["panel_size"]["contrasts"] == ["pce-u-only"]
     deployment = a["deployment"]
     results = pipeline.stage.results()
     best = min((0, 1), key=lambda i: (results["pce", i]["validation_mean_tardiness"], i))
@@ -201,30 +201,32 @@ def test_usage_mechanism_and_pilot_rules(pipeline):
 def test_report_and_tables_are_written(pipeline):
     directory = pipeline.directory
     text = (directory / "report.md").read_text(encoding="utf8")
-    for part in ("# Report of the smoke stage", "Offline stub", "## Main result: panel `pilot` (24 cases)",
+    for part in ("# Report of the smoke stage", "Offline stub", "## Main result: panel `tuning` (24 cases)",
                  "### Primary family (3 contrasts, Holm-adjusted)", "Friedman test over 12 configurations",
                  "Distance from the clairvoyant lower bound", "## Spending and program size by method",
-                 "## Output tokens by role", "## Mechanism: PCE", "## Pilot rules", "## Program for the readability analysis"):
+                 "Failed attempts", "## Output tokens by role", "## Mechanism: PCE",
+                 "## Program for the readability analysis"):
         assert part in text, part
+    assert "Pilot" not in text and "Suggested limit" not in text
     assert not re.search(r"\bnan\b", text, re.IGNORECASE)
     with (directory / "runs.csv").open(encoding="utf8") as stream:
         rows = list(csv.DictReader(stream))
     assert [(row["method"], row["run"]) for row in rows] == [(m, str(i)) for m, i in sorted(pipeline.stage.tasks())]
-    assert all(float(row["outcome_pilot"]) >= 0 and float(row["outcome_tiny"]) >= 0 for row in rows)
+    assert all(float(row["outcome_tuning"]) >= 0 and float(row["outcome_tiny"]) >= 0 for row in rows)
     with (directory / "contrasts.csv").open(encoding="utf8") as stream:
         contrasts = list(csv.DictReader(stream))
     assert sum(row["family"] == "primary" for row in contrasts) == 3
-    for name in ("analysis.json", "summary.csv", "usage.csv", "configurations-pilot.csv", "configurations-tiny.csv",
+    for name in ("analysis.json", "summary.csv", "usage.csv", "configurations-tuning.csv", "configurations-tiny.csv",
                  "deployment_program.json", "verification.json"):
         assert (directory / name).is_file(), name
-    assert read_json(directory / "analysis.json")["panels"]["pilot"]["cases"] == 24
+    assert read_json(directory / "analysis.json")["panels"]["tuning"]["cases"] == 24
 
 
 def test_verification_passes_on_the_untouched_stage(pipeline):
     check = pipeline.check
     assert check["verified"] and check["problems"] == []
     assert check["counts"]["design_runs_replayed"] == 6
-    assert check["counts"]["test_episodes_replayed"] == (24 + 6) * len(evaluation.load(pipeline.stage, "pilot")["solvers"])
+    assert check["counts"]["test_episodes_replayed"] == (24 + 6) * len(evaluation.load(pipeline.stage, "tuning")["solvers"])
     assert check["counts"]["causality_checks"] >= 2 and check["counts"]["tiny_results_checked"] > 0
     assert check["counts"]["registered_cases_checked"] == sum(read_json(panels.PATH)["cases"].values())
 
@@ -240,10 +242,10 @@ def test_verification_finds_changed_records(pipeline, tmp_path, patched, monkeyp
     record = read_json(path)
     write_json(path, {**record, "fitness": record["fitness"] - 1.0})
     # A changed evaluation value.
-    table = evaluation.load(stage, "pilot")
+    table = evaluation.load(stage, "tuning")
     key = table["rules"][0]["solver"]
     table["solvers"][key]["z"][3] += 0.5
-    write_json(evaluation.path(stage, "pilot"), table)
+    write_json(evaluation.path(stage, "tuning"), table)
     # A result below a clairvoyant bound.
     tiny = evaluation.load(stage, "tiny")
     tiny["solvers"][key]["z"][1] = -1.0
@@ -256,7 +258,7 @@ def test_verification_finds_changed_records(pipeline, tmp_path, patched, monkeyp
     problems = verify(stage, **quiet)["problems"]
     assert any("panel development: 1 cases differ" in p for p in problems)
     assert any(p.startswith("design run eoh 0") for p in problems)
-    assert any("panel pilot" in p and "disagrees with the replayed schedule" in p for p in problems)
+    assert any("panel tuning" in p and "disagrees with the replayed schedule" in p for p in problems)
     assert any("below the clairvoyant lower bound" in p for p in problems)
     assert not any(p.startswith("design run pce") for p in problems)
 
@@ -315,8 +317,8 @@ def test_a_stage_with_other_settings_refuses_an_existing_directory(pipeline, pat
 
 def test_provider_stage_without_a_key_stops_and_sends_nothing(tmp_path, patched, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_KEY_FILE", raising=False)
-    stage = runner.open_stage("pilot", tmp_path / "pilot", study=small_study())
-    assert not stage.offline and stage.namespace == "pilot"
+    stage = runner.open_stage("live", tmp_path / "live", study=small_study())
+    assert not stage.offline and stage.namespace == "live"
     status = runner.design(stage, [("eoh", 0)], report=lambda line: None)[0][2]
     assert status.startswith("stopped (") and "DEEPSEEK_KEY_FILE" in status
     attempts = [read_json(path) for path in (stage.directory("eoh", 0) / "calls").glob("*/attempt-*.json")]
@@ -341,7 +343,7 @@ def test_confirmatory_stage_derives_from_the_lock(tmp_path, patched, monkeypatch
     lock = protocol.lock()
     stage = runner.open_stage("confirmatory", tmp_path / "confirmatory", study=study)
     assert stage.namespace == lock["lock_hash"] and not stage.offline
-    assert stage.seed("pce", 0) != runner.open_stage("pilot", tmp_path / "confirmatory", study=study).seed("pce", 0)
+    assert stage.seed("pce", 0) != runner.open_stage("live", tmp_path / "confirmatory", study=study).seed("pce", 0)
     cases = stage.test_panels()["confirmatory"]
     assert cases == small_panel("confirmatory", lock_hash=lock["lock_hash"])
     assert cases[0]["seed"] != small_panel("confirmatory", lock_hash="0" * 64)[0]["seed"]
@@ -354,12 +356,23 @@ def test_confirmatory_stage_derives_from_the_lock(tmp_path, patched, monkeypatch
     assert runner.open_stage("confirmatory", tmp_path / "confirmatory", study=study).namespace == lock["lock_hash"]
 
 
-def test_slurm_script_has_one_task_per_design_run(pipeline):
-    text = runner.slurm_script(pipeline.stage, parallel=3, cpus=2, hours=12, python="python3", partition="cpu")
-    assert "#SBATCH --array=0-5%3" in text and "#SBATCH --cpus-per-task=2" in text
-    assert "#SBATCH --partition=cpu" in text and "--task $SLURM_ARRAY_TASK_ID" in text
-    assert f"--stage smoke --root {pipeline.stage.root.resolve()}" in text and "DEEPSEEK_KEY_FILE" in text
-    assert f"mkdir -p {pipeline.stage.root.resolve()}/slurm" in text
+def test_slurm_scripts_split_the_runs_into_shards(pipeline, tmp_path, patched):
+    stage = runner.open_stage("live", tmp_path / "live", study=small_study())
+    scripts = runner.slurm_scripts(stage, shards=3, cpus=4, memory_gb=16, hours=12, python="python3",
+                                   partition="cpu")
+    design, finish = scripts["design.sbatch"], scripts["finish.sbatch"]
+    root = stage.root.resolve()
+    for line in ("#SBATCH --array=0-2", "#SBATCH --cpus-per-task=4", "#SBATCH --mem=16G", "#SBATCH --time=12:00:00",
+                 f"#SBATCH --output={root}/slurm/design-%A_%a.out", f"#SBATCH --error={root}/slurm/design-%A_%a.err",
+                 "#SBATCH --partition=cpu", "PYTHON=python3", f"ROOT={root}", "DEEPSEEK_KEY_FILE",
+                 '--shard "$SLURM_ARRAY_TASK_ID/3" --jobs 0 --workers 4'):
+        assert line in design, line
+    for line in ("#SBATCH --cpus-per-task=40", "--require-complete", "evaluate --stage live", "--trajectories",
+                 "analyze --stage live", "verify --stage live", "tar czf"):
+        assert line in finish, line
+    assert "DEEPSEEK_KEY_FILE:?" not in finish
+    assert '[ -r "$DEEPSEEK_KEY_FILE" ] ||' in design
+    assert "DEEPSEEK_KEY_FILE:?" not in runner.slurm_scripts(pipeline.stage)["design.sbatch"]  # offline stage
 
 
 def test_summary_table_shows_the_parts_of_a_panel():
@@ -375,18 +388,44 @@ def test_summary_table_shows_the_parts_of_a_panel():
     assert "| S | M | L | T1 |" in text and "| 1.00 | 2.00 | 3.00 | 0.50 |" in text
 
 
-def test_parallel_design_runs_share_the_usable_cpus():
-    assert runner.workers_per_run(1, 7, 8) == 7          # one run at a time keeps what was asked for
-    assert runner.workers_per_run(4, 7, 8) == 2
-    assert runner.workers_per_run(22, 63, 64) == 2
-    assert runner.workers_per_run(16, 2, 8) == 1          # never fewer than one process per run
-    assert runner.workers_per_run(3, 0, 8) == 1
+def test_shards_cover_every_run_once_and_balance_the_simulation():
+    study = raw("study.yaml")
+    stage = runner.Stage("confirmatory", runner.ROOT / "runs" / "unused", "0" * 64, study)
+    tasks = stage.tasks()
+    assert len(tasks) == 140
+    shards = [runner.shard(stage, tasks, k, 10) for k in range(10)]
+    assert sorted(task for members in shards for task in members) == sorted(tasks)
+    work = [sum(runner.weight(stage, method) for method, _ in members) for members in shards]
+    assert max(work) - min(work) <= runner.weight(stage, "pce")
+    assert all(sum(method == "gphh-10x" for method, _ in members) <= 1 for members in shards)
+    assert all(len({method for method, _ in members}) >= 8 for members in shards)  # a mix of methods
+    assert runner.shard(stage, tasks, 3, 10) == shards[3]  # fixed
+    with pytest.raises(runner.StudyError, match="shard 10"):
+        runner.shard(stage, tasks, 10, 10)
+
+
+def test_a_slurm_job_uses_only_the_cpus_it_was_given(monkeypatch):
+    monkeypatch.setattr(util.os, "process_cpu_count", lambda: 44)
+    for name in ("SLURM_CPUS_PER_TASK", "SLURM_CPUS_ON_NODE"):
+        monkeypatch.delenv(name, raising=False)
+    assert util.usable_cpus() == 44
+    monkeypatch.setenv("SLURM_CPUS_ON_NODE", "8")
+    assert util.usable_cpus() == 8
+    monkeypatch.setenv("SLURM_CPUS_PER_TASK", "6")
+    assert util.usable_cpus() == 6
+    monkeypatch.setenv("SLURM_CPUS_PER_TASK", "")
+    assert util.usable_cpus() == 8
+    monkeypatch.setattr(util.os, "process_cpu_count", lambda: 4)
+    assert util.usable_cpus() == 4  # never more than the process may use
 
 
 def test_command_line_reports_status_and_protocol_errors(pipeline, capsys, monkeypatch, tmp_path):
-    assert cli.main(["status", "--stage", "smoke", "--root", str(pipeline.stage.root)]) is None
+    # The command reads the registered study, which plans more smoke runs than the small one.
+    assert cli.main(["status", "--stage", "smoke", "--root", str(pipeline.stage.root)]) == 0
     out = capsys.readouterr().out
-    assert "stage smoke" in out and "pce " in out and "complete 2/2" in out
+    assert "stage smoke" in out and "pce " in out and "complete 2/2" in out and "6 of 22 design runs complete" in out
+    assert cli.main(["status", "--stage", "smoke", "--root", str(pipeline.stage.root), "--require-complete"]) == 1
+    assert "not complete" in capsys.readouterr().err
     monkeypatch.setattr(protocol, "LOCK", tmp_path / "none.json")
     assert cli.main(["status", "--stage", "confirmatory"]) == 2
     assert "needs the protocol lock" in capsys.readouterr().err

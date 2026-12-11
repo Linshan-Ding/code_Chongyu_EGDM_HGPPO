@@ -14,7 +14,7 @@ from rhca.study.benchmark import REGISTERED, configuration_of, panel
 from rhca.util import json_digest, read_json
 from tests.conftest import tiny_cases
 
-SIZES = {"development": 144, "validation": 36, "tuning": 36, "pilot": 72, "generalisation": 60, "tiny": 24}
+SIZES = {"development": 144, "validation": 36, "tuning": 36, "generalisation": 60, "tiny": 24}
 
 
 def test_registered_panels_have_the_designed_sizes():
@@ -30,7 +30,7 @@ def test_registered_panels_have_the_designed_sizes():
 
 def test_main_panels_are_balanced_over_the_configurations():
     chosen = benchmark.calibrated()
-    for name, per_configuration in (("development", 4), ("validation", 1), ("tuning", 1), ("pilot", 2)):
+    for name, per_configuration in (("development", 4), ("validation", 1), ("tuning", 1)):
         counts = Counter(configuration_of(spec) for spec in panel(name))
         assert len(counts) == 36 and set(counts.values()) == {per_configuration}
         assert {load for _, _, load, _ in counts} == set(chosen["loads"])
@@ -39,7 +39,7 @@ def test_main_panels_are_balanced_over_the_configurations():
     assert orders == chosen["short_orders"]
     full = {spec["parameters"]["scale"]: spec["parameters"]["instance_parameters"]["J"] for spec in panel("validation")}
     assert full == {"S": 35, "M": 80, "L": 160}
-    assert all(spec["parameters"]["due_factor"] == chosen["due_factor"] for spec in panel("pilot"))
+    assert all(spec["parameters"]["due_factor"] == chosen["due_factor"] for spec in panel("tuning"))
 
 
 def test_generalisation_panel_has_unseen_scenarios_and_tighter_due_dates():
@@ -57,7 +57,7 @@ def test_confirmatory_cases_exist_only_with_a_lock_hash():
         panel("confirmatory")
     first, second = panel("confirmatory", lock_hash="a" * 64), panel("confirmatory", lock_hash="b" * 64)
     per_configuration = benchmark.design()["panels"]["confirmatory"]["cases"]
-    assert len(first) == 36 * per_configuration and 2 <= per_configuration <= 4
+    assert len(first) == 36 * per_configuration and per_configuration == 4
     assert [spec["instance_id"] for spec in first] == [spec["instance_id"] for spec in second]
     assert all(a["seed"] != b["seed"] for a, b in zip(first, second))
     assert not {spec["seed"] for spec in first} & {spec["seed"] for name in SIZES for spec in panel(name)}

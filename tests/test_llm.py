@@ -24,6 +24,7 @@ from rhca.llm.transport import probe, usage_counts
 from rhca.util import read_json
 
 KEY = "sk-" + "test0123456789abcdef"
+UUID_KEY = "0123abcd-" + "4567-89ef-0123-456789abcdef"  # keys without the sk- prefix are accepted
 
 
 class Server:
@@ -95,7 +96,7 @@ def server():
 @pytest.fixture()
 def local(server, tmp_path, monkeypatch):
     key_file = tmp_path / "key.txt"
-    key_file.write_text(f"my key: {KEY}\n", encoding="utf8")
+    key_file.write_text(f"{KEY}\n", encoding="utf8")
     monkeypatch.setenv("DEEPSEEK_KEY_FILE", str(key_file))
     p = provider(endpoint=server.url + "/chat/completions", models_endpoint=server.url + "/models",
                  retry_seconds=(0, 0))
@@ -109,7 +110,8 @@ MESSAGES = [{"role": "system", "content": "Answer in JSON."}, {"role": "user", "
 def test_default_provider_is_deepseek_flash_at_max_effort():
     p = provider()
     assert (p.model, p.thinking, p.reasoning_effort) == ("deepseek-flash", "enabled", "max")
-    assert p.timeout_seconds == 900 and p.key_file_variable == "DEEPSEEK_KEY_FILE"
+    assert p.timeout_seconds == 3600 and p.key_file_variable == "DEEPSEEK_KEY_FILE"
+    assert p.attempts == 6 and p.retry_seconds == (10, 30, 60, 120, 300)
 
 
 def test_streamed_request_and_receipt(server, local):
@@ -134,18 +136,23 @@ def test_streamed_request_and_receipt(server, local):
 
 def test_transport_errors_are_classified(server, local):
     p, opener = local
-    server.script = [401, 503, "cut", {"model": "another-model"}]
+    server.script = [401, 503, 429, "cut", {"model": "another-model"},
+                     {"finish": "insufficient_system_resource"}]
     with pytest.raises(LLMError) as rejected:
         chat(p, MESSAGES, 100, opener=opener)
     assert not rejected.value.sent and not rejected.value.transient
-    with pytest.raises(LLMError) as busy:
-        chat(p, MESSAGES, 100, opener=opener)
-    assert busy.value.sent and busy.value.transient
+    for _ in range(2):  # an error status comes instead of a stream: nothing was generated
+        with pytest.raises(LLMError) as busy:
+            chat(p, MESSAGES, 100, opener=opener)
+        assert not busy.value.sent and busy.value.transient
     with pytest.raises(LLMError) as cut:
         chat(p, MESSAGES, 100, opener=opener)
-    assert cut.value.transient
+    assert cut.value.sent and cut.value.transient
     with pytest.raises(LLMError, match="served model"):
         chat(p, MESSAGES, 100, opener=opener)
+    with pytest.raises(LLMError, match="ended the answer early") as ended:
+        chat(p, MESSAGES, 100, opener=opener)
+    assert ended.value.sent and ended.value.transient and ended.value.usage["completion_tokens"] == 50
 
 
 def test_key_file_is_required(tmp_path, monkeypatch):
@@ -154,10 +161,15 @@ def test_key_file_is_required(tmp_path, monkeypatch):
     with pytest.raises(LLMError, match="DEEPSEEK_KEY_FILE"):
         read_key(p)
     path = tmp_path / "keys.txt"
-    path.write_text(f"{KEY}\n{KEY}x\n", encoding="utf8")
     monkeypatch.setenv("DEEPSEEK_KEY_FILE", str(path))
-    with pytest.raises(LLMError, match="exactly one"):
-        read_key(p)
+    for text in (f"{KEY}\n{KEY}x\n", f"my key: {KEY}\n", "short-key\n", f"KEY={KEY}", ""):
+        path.write_text(text, encoding="utf8")
+        with pytest.raises(LLMError, match="exactly one") as error:
+            read_key(p)
+        assert KEY not in str(error.value)
+    for key in (KEY, UUID_KEY):
+        path.write_bytes(b"\xef\xbb\xbf" + key.encode() + b"\r\n")
+        assert read_key(p) == key
 
 
 def test_sealed_call_is_asked_once_and_replayed(server, local, tmp_path):
@@ -184,16 +196,18 @@ def test_sealed_call_is_asked_once_and_replayed(server, local, tmp_path):
     assert KEY not in "".join(f.read_text() for f in directory.iterdir())
 
 
-def test_unknown_attempts_are_charged_at_the_limit(server, local, tmp_path):
+def test_only_received_answers_are_charged(server, local, tmp_path):
     p, opener = local
     client = LiveClient(p, opener=opener, pause=lambda s: None)
-    server.script = [503, "cut", "ok"]
+    server.script = [503, "cut", {"finish": "aborted"}, "ok"]
     directory = tmp_path / "calls" / "0001-design"
     _, _, charge = sealed_call(directory, client, "design", "system", {}, 4000)
-    assert charge["attempts"] == 3 and charge["unknown_output_tokens"] == 8000
-    assert charge["output_tokens_charged"] == 8050
+    # The interrupted stream reported nothing (its full limit is listed); the
+    # aborted answer reported 50 tokens. Neither is charged to the budget.
+    assert charge["attempts"] == 4 and charge["unknown_output_tokens"] == 4050
+    assert charge["output_tokens_charged"] == charge["completion_tokens"] == 50
     statuses = [read_json(f)["status"] for f in sorted(directory.glob("attempt-*.json"))]
-    assert statuses == ["unknown", "unknown", "received"]
+    assert statuses == ["rejected", "unknown", "unknown", "received"]
 
     server.script = [401]
     with pytest.raises(CallFailed):
@@ -201,12 +215,13 @@ def test_unknown_attempts_are_charged_at_the_limit(server, local, tmp_path):
     rejected = read_json(tmp_path / "calls" / "0002-design" / "attempt-0001.json")
     assert rejected["status"] == "rejected"
 
-    server.script = [503, 503, 503]
+    server.script = ["cut"] * p.attempts
     with pytest.raises(CallFailed):
         sealed_call(tmp_path / "calls" / "0003-design", client, "design", "system", {}, 4000)
-    # A resumed call continues the attempt numbering and keeps the earlier charges.
+    # A resumed call continues the attempt numbering and keeps the earlier attempts.
     _, _, resumed = sealed_call(tmp_path / "calls" / "0003-design", client, "design", "system", {}, 4000)
-    assert resumed["attempts"] == 4 and resumed["unknown_output_tokens"] == 12000
+    assert resumed["attempts"] == p.attempts + 1
+    assert resumed["unknown_output_tokens"] == 4000 * p.attempts and resumed["output_tokens_charged"] == 50
 
 
 def test_stub_client_is_deterministic_and_labelled(tmp_path):
@@ -228,4 +243,5 @@ def test_parse_reply_is_strict_and_recovers_complete_items():
     cut = '{"edits": [{"a": 1}, {"b": 2}, {"c": '
     assert parse_reply(cut, "length") == ({"edits": [{"a": 1}, {"b": 2}]}, "output limit reached")
     assert parse_reply(cut, "stop")[0] == {}
+    assert parse_reply('{"edits": []}', "content_filter") == ({"edits": []}, "finish reason 'content_filter'")
     assert parse_reply('{"a": 1}', "length") == ({"a": 1}, "output limit reached")
