@@ -6,14 +6,14 @@ Preparation (development stage, no language model):
   bounds      lower bounds of the tiny cases by the offline MILP
   tune        tune the rule baselines on the tuning panel
 
-A stage (pilot, confirmatory or smoke):
+A stage (confirmatory, or smoke for the offline check):
   preflight   check the machine and the provider
-  design      execute design runs (resumable; --task for one run of a job array)
+  design      execute design runs (resumable; --shard for one job of an array)
   evaluate    final programs and tuned rules on the test panels
   analyze     statistics, tables and report
   verify      replay the stage from its sealed records
   status      progress of the design runs
-  slurm       print a job-array script for the design runs
+  slurm       write the batch scripts of a Slurm cluster
 
 Protocol:
   lock        lock the protocol, or record an amendment with --amend
@@ -81,16 +81,29 @@ def _preflight(args):
     return 0 if record["passed"] else 1
 
 
+def _shard(text):
+    try:
+        index, count = (int(part) for part in text.split("/"))
+    except ValueError:
+        raise SystemExit("--shard needs the form index/count, for example 3/10") from None
+    if count < 1:
+        raise SystemExit("--shard needs at least one shard")
+    return index, count
+
+
 def _design(args):
-    from rhca.study.runner import design
+    from rhca.study.runner import design, shard
 
     stage = _stage(args)
     tasks = stage.tasks(args.methods.split(",") if args.methods else None)
+    if args.shard:
+        tasks = shard(stage, tasks, *_shard(args.shard))
     if args.task is not None:
         if not 0 <= args.task < len(tasks):
             raise SystemExit(f"--task must be from 0 to {len(tasks) - 1}")
         tasks = [tasks[args.task]]
-    done = design(stage, tasks, jobs=args.jobs, workers=args.workers, concurrency=args.concurrency)
+    jobs = args.jobs if args.jobs > 0 else len(tasks)
+    done = design(stage, tasks, jobs=jobs, workers=args.workers, concurrency=args.concurrency)
     complete = sum(status == "complete" for _, _, status in done)
     print(f"{complete} of {len(done)} design runs complete")
     return 0 if complete == len(done) else 1
@@ -132,26 +145,39 @@ def _status(args):
     state = protocol.state()
     print(f"stage {stage.name}, root {stage.root}, namespace {stage.namespace[:16]}, "
           + (f"locked {state['lock_hash'][:16]}" if state["locked"] else "protocol not locked"))
-    for row in status(stage):
+    rows = status(stage)
+    for row in rows:
         calls = "-" if row["mean_calls"] is None else f"{row['mean_calls']:.0f}"
         orders = "-" if row["mean_simulated_orders"] is None else f"{row['mean_simulated_orders']:.0f}"
         print(f"{row['method']:20s} {row['role']:14s} complete {row['complete']}/{row['planned']}, "
               f"started {row['started']}, mean calls {calls}, mean simulated orders {orders}")
+    planned, complete = sum(row["planned"] for row in rows), sum(row["complete"] for row in rows)
+    print(f"{complete} of {planned} design runs complete")
+    if args.require_complete and complete < planned:
+        print("error: the design runs are not complete", file=sys.stderr)
+        return 1
+    return 0
 
 
 def _slurm(args):
-    from rhca.study.runner import slurm_script
+    from pathlib import Path
+
+    from rhca.study.runner import slurm_scripts
 
     stage = _stage(args)
-    text = slurm_script(stage, parallel=args.parallel, cpus=args.cpus, hours=args.hours,
-                        partition=args.partition)
-    if args.output:
-        with open(args.output, "w", encoding="utf8", newline="\n") as stream:
+    scripts = slurm_scripts(stage, shards=args.shards, cpus=args.cpus, workers=args.workers,
+                            memory_gb=args.memory, hours=args.hours, partition=args.partition,
+                            python=args.python, finish_cpus=args.finish_cpus,
+                            finish_memory_gb=args.finish_memory, finish_hours=args.finish_hours)
+    directory = Path(args.directory) if args.directory else stage.root / "slurm"
+    directory.mkdir(parents=True, exist_ok=True)  # also the log directory; Slurm does not create it
+    (stage.root / "slurm").mkdir(parents=True, exist_ok=True)
+    for name, text in scripts.items():
+        with open(directory / name, "w", encoding="utf8", newline="\n") as stream:
             stream.write(text)
-        (stage.root / "slurm").mkdir(parents=True, exist_ok=True)  # Slurm does not create it
-        print(f"written: {args.output}")
-    else:
-        print(text)
+        print(f"written: {directory / name}")
+    print(f"submit: sbatch {directory / 'design.sbatch'}; when every run is complete: "
+          f"sbatch {directory / 'finish.sbatch'}")
 
 
 def _lock(args):
@@ -168,9 +194,9 @@ def _lock(args):
             raise protocol.ProtocolError("configs/calibration.json belongs to another benchmark design")
 
     def panel_size():
-        cases = design()["panels"]["confirmatory"]["cases"]
-        if not 2 <= cases <= 4:
-            raise protocol.ProtocolError("the confirmatory panel needs 2 to 4 cases per configuration")
+        if design()["panels"]["confirmatory"]["cases"] != 4:
+            raise protocol.ProtocolError("the protocol fixes 4 cases per configuration of the confirmatory "
+                                         "panel (docs/protocol.md)")
 
     record = protocol.lock(checks=(calibration, panel_size, lambda: panels.check(args.workers),
                                    tuning.tuned, exact.bounds))
@@ -211,7 +237,7 @@ def main(argv=None):
         p = commands.add_parser(name, help=text)
         p.set_defaults(run=run)
         if stage:
-            p.add_argument("--stage", required=True, choices=("pilot", "confirmatory", "smoke"))
+            p.add_argument("--stage", required=True, choices=("confirmatory", "smoke"))
             p.add_argument("--root", default=None, help="directory of the stage (default runs/<stage>)")
         if pool:
             p.add_argument("--workers", type=int, default=workers, help="simulation processes")
@@ -235,10 +261,11 @@ def main(argv=None):
     p = command("design", _design, "execute design runs of a stage", stage=True)
     p.set_defaults(workers=1)
     p.add_argument("--methods", default=None, help="comma-separated method names (default: all)")
-    p.add_argument("--task", type=int, default=None, help="execute only this run of the stage (job arrays)")
+    p.add_argument("--shard", default=None,
+                   help="execute only the runs of shard i of n, given as i/n (batch arrays; see `slurm`)")
+    p.add_argument("--task", type=int, default=None, help="execute only this run of the selection")
     p.add_argument("--jobs", type=int, default=1,
-                   help="design runs executed at the same time; the simulation processes per run "
-                        "are reduced so that all runs fit the usable CPUs")
+                   help="design runs executed at the same time (0: all selected runs)")
     p.add_argument("--concurrency", type=int, default=4, help="simultaneous requests of one design run")
 
     p = command("evaluate", _evaluate, "evaluate final programs and tuned rules on the test panels", stage=True)
@@ -248,14 +275,23 @@ def main(argv=None):
 
     command("analyze", _analyze, "statistics, tables and report of a stage", stage=True, pool=False)
     command("verify", _verify, "replay a stage from its sealed records", stage=True)
-    command("status", _status, "progress of the design runs of a stage", stage=True, pool=False)
+    p = command("status", _status, "progress of the design runs of a stage", stage=True, pool=False)
+    p.add_argument("--require-complete", action="store_true",
+                   help="exit with status 1 unless every planned design run is complete")
 
-    p = command("slurm", _slurm, "print a Slurm job-array script for the design runs", stage=True, pool=False)
-    p.add_argument("--parallel", type=int, default=16, help="array tasks running at the same time")
-    p.add_argument("--cpus", type=int, default=2, help="CPUs per task")
-    p.add_argument("--hours", type=int, default=48)
-    p.add_argument("--partition", default=None)
-    p.add_argument("--output", default=None, help="write the script to this file")
+    p = command("slurm", _slurm, "write the batch scripts of a Slurm cluster", stage=True, pool=False)
+    p.add_argument("--shards", type=int, default=10, help="array tasks of the design job (all run at once)")
+    p.add_argument("--cpus", type=int, default=6, help="CPUs of one array task")
+    p.add_argument("--workers", type=int, default=None,
+                   help="simulation processes of one design run (default: --cpus)")
+    p.add_argument("--memory", type=int, default=24, help="memory of one array task, GB")
+    p.add_argument("--hours", type=int, default=72, help="time limit of one array task")
+    p.add_argument("--finish-cpus", type=int, default=40, help="CPUs of the finish job")
+    p.add_argument("--finish-memory", type=int, default=64, help="memory of the finish job, GB")
+    p.add_argument("--finish-hours", type=int, default=48, help="time limit of the finish job")
+    p.add_argument("--partition", default=None, help="Slurm partition (default: the cluster's default)")
+    p.add_argument("--python", default=None, help="interpreter on the compute nodes (default: this one)")
+    p.add_argument("--directory", default=None, help="where to write the scripts (default: <root>/slurm)")
 
     p = command("lock", _lock, "lock the protocol, or record an amendment")
     p.add_argument("--amend", action="store_true", help="approve the present source as an amendment")

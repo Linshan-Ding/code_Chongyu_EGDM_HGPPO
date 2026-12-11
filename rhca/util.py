@@ -90,8 +90,17 @@ def seed_for(label):
 
 
 def usable_cpus():
-    """CPUs this process may use (the allocation of a batch job, not the whole node)."""
-    return os.process_cpu_count() or 1
+    """CPUs this process may use (the allocation of a batch job, not the whole node).
+
+    A Slurm cluster does not always bind a job to its CPUs, so the CPUs a
+    Slurm job was given count as well when the scheduler names them.
+    """
+    count = os.process_cpu_count() or 1
+    for name in ("SLURM_CPUS_PER_TASK", "SLURM_CPUS_ON_NODE"):
+        value = os.environ.get(name, "").strip()
+        if value.isdigit() and int(value) > 0:
+            return max(1, min(count, int(value)))
+    return count
 
 
 def process_pool(workers):

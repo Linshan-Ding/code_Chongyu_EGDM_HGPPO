@@ -1,18 +1,22 @@
 """Checks before a stage is run on a machine.
 
 The offline part compares the environment with the pinned dependencies,
-regenerates a sample of registered cases and looks for the calibrated and
-tuned inputs. The online part asks the provider once with a minimal request
-and then executes one complete round of the main method with real requests,
-which gives the latency and the token use of every role at the configured
+checks that file locks work in the directory of the run, regenerates a
+sample of registered cases and looks for the calibrated and tuned inputs.
+The online part asks the provider once with a minimal request and then
+executes one complete round of the main method with real requests, which
+gives the latency and the token use of every role at the configured
 reasoning effort. Its files stay under ``runs/preflight`` and are never
-part of a stage.
+part of a stage; on a cluster, run it on a compute node, where the design
+jobs will run.
 """
 
 import os
 import platform
 import time
 from importlib import metadata
+
+from filelock import FileLock, Timeout
 
 from rhca.config import ROOT, raw
 from rhca.episode import instance
@@ -80,6 +84,28 @@ def _inputs():
     return f"calibration current, rules tuned (reference {reference}), {len(bounds)} tiny bounds"
 
 
+def _locks(root):
+    """File locks of the cache and of the runs must exclude a second holder."""
+    path = os.path.join(root, "locks", "preflight.lock")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    first, second = FileLock(path), FileLock(path)
+    try:
+        first.acquire(timeout=10)
+    except Timeout:
+        raise ValueError(f"no lock can be taken in {root}: use a directory on another file system") from None
+    try:
+        try:
+            second.acquire(timeout=0.5)
+        except Timeout:
+            pass
+        else:
+            second.release()
+            raise ValueError(f"a held lock in {root} does not exclude a second holder")
+    finally:
+        first.release()
+    return f"locks work in {os.path.abspath(root)}"
+
+
 def _protocol():
     state = protocol.state()
     if not state["locked"]:
@@ -89,10 +115,11 @@ def _protocol():
     return f"locked {state['lock_hash'][:16]}, {len(state['amendments'])} amendments"
 
 
-def offline_checks():
+def offline_checks(root="runs/preflight"):
     rows = []
     _check(rows, "python", _python)
     _check(rows, "dependencies", _dependencies)
+    _check(rows, "file locks", lambda: _locks(root))
     _check(rows, "registered cases", _cases)
     _check(rows, "calibrated inputs", _inputs)
     _check(rows, "protocol", _protocol)
@@ -122,16 +149,24 @@ def online_checks(root, workers=1):
         return rows, calls
 
     def round_of_main_method():
-        stage = open_stage("pilot", root)
+        # A stage of its own: never analysed, and its namespace is the directory name.
+        study = raw("study.yaml")
+        study = {**study, "stages": {**study["stages"], "preflight": {"test_panels": [], "runs": {}}}}
+        stage = open_stage("preflight", root, study=study)
         entry = stage.method(stage.study["analysis"]["primary"])
         caps = entry["settings"]["caps"]
         budget = {"calls": 3, "output_tokens": 3 * max(caps.values()), "simulated_orders": 40000}
         evaluator = Evaluator(stage.root, budget["simulated_orders"], workers=workers)
         started = time.time()
-        run = Run(stage.root / "design" / "preflight" / "run-00", "preflight",
-                  {**entry["settings"], "rounds": 1}, seed_for(f"{stage.namespace}/preflight"), budget,
-                  LiveClient(p), evaluator, stage.design_cases())
-        record = pce.run(run)
+        # Every preflight asks afresh: a new run directory, so no sealed answer is reused.
+        name = time.strftime("run-%Y%m%dT%H%M%SZ", time.gmtime()) + f"-{os.getpid()}"
+        try:
+            run = Run(stage.root / "design" / "preflight" / name, "preflight",
+                      {**entry["settings"], "rounds": 1}, seed_for(f"{stage.namespace}/preflight"), budget,
+                      LiveClient(p), evaluator, stage.design_cases())
+            record = pce.run(run)
+        finally:
+            evaluator.close()
         calls.extend(record["charges"])
         first = read_json(run.directory / "records" / "round-001.json")
         compiled = sum("target" in edit for edit in first["edits"])
@@ -144,7 +179,7 @@ def online_checks(root, workers=1):
 
 def preflight(root, *, offline=False, workers=1):
     """Run the checks and store them in ``<root>/preflight.json``."""
-    rows, calls = offline_checks(), []
+    rows, calls = offline_checks(root), []
     if not offline:
         more, calls = online_checks(root, workers)
         rows += more

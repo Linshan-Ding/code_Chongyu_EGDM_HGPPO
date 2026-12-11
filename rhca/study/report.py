@@ -153,15 +153,21 @@ def markdown(a):
     if a["usage"]:
         out += ["## Spending and program size by method (means over runs)", "",
                 _table(["Method", "Runs", "Calls", "Output tokens", "Reasoning", "Truncated calls",
-                        "Simulated orders", "Derived %", "Leaves", "Switches", "Model time (s)"],
+                        "Failed attempts", "Simulated orders", "Derived %", "Leaves", "Switches",
+                        "Model time (s)"],
                        [[labels[u["method"]], f"{u['runs']}/{u['planned_runs']}", _number(u["calls"], 1),
                          _number(u["output_tokens_charged"], 0), _number(u["reasoning_tokens"], 0),
-                         u["truncated_calls"], _number(u["simulated_orders"], 0),
+                         u["truncated_calls"], u["failed_attempts"], _number(u["simulated_orders"], 0),
                          _number(100 * u["derived_share"], 1), _number(u["leaves"], 1),
                          _number(u["switches"], 1), _number(u["model_seconds"], 0)] for u in a["usage"]]), ""]
         stops = "; ".join(f"{labels[u['method']]}: " + ", ".join(f"{k} ({v})" for k, v in u["stopped"].items())
                           for u in a["usage"])
-        out += [f"Stop reasons. {stops}.", ""]
+        unknown = max(u["unknown_output_tokens"] for u in a["usage"])
+        out += [f"Stop reasons. {stops}.", "",
+                "Output tokens are those of the received answers, which the budget is charged with. Failed "
+                "attempts (all runs together, in the column above) were asked again and are not charged; "
+                f"the tokens they may have generated are at most {_number(unknown, 0)} per run on average "
+                "for any method.", ""]
     table = a["convergence_table"]
     if table["methods"]:
         out += ["## Design-time convergence", "",
@@ -171,16 +177,16 @@ def markdown(a):
                        [[labels[row["method"]], *[_number(v) for v in row["values"]]] for row in table["methods"]]),
                 ""]
     if a["tokens_by_role"]:
-        limit = a["truncated_share_limit"]
         out += ["## Output tokens by role", "",
                 _table(["Role", "Calls", "P50", "P95", "Max", "Reasoning %", "Truncated %", "Near limit %",
-                        "P95 time (s)", "Suggested limit"],
+                        "P50 time (s)", "P95 time (s)"],
                        [[role, t["calls"], _number(t["completion_p50"], 0), _number(t["completion_p95"], 0),
                          _number(t["completion_max"], 0), _number(100 * t["reasoning_share"], 1),
                          _number(100 * t["truncated_share"], 1), _number(100 * t["at_limit_share"], 1),
-                         _number(t["seconds_p95"], 0), t["suggested_limit"]]
+                         _number(t["seconds_p50"], 0), _number(t["seconds_p95"], 0)]
                         for role, t in a["tokens_by_role"].items()]), "",
-                f"A role whose truncated share exceeds {100 * limit:g} % needs a higher request limit.", ""]
+                "Truncated: the answer did not end with the finish reason `stop`. Near limit: it used at "
+                "least 90 % of its request limit.", ""]
     for m in a["mechanism"]:
         out += [f"## Mechanism: {labels[m['method']]} ({m['runs']} runs, {m['rounds']} rounds)", "",
                 f"- Children: {m['children'].get('unconditional', 0)} unconditional, "
@@ -203,26 +209,6 @@ def markdown(a):
                     f"Spearman correlation of the share of events with a positive condition with the absolute "
                     f"screening estimate: {_number(c1['rho'])} (n = {c1['n']}, p = {_p(c1['p_value'])}); with the "
                     f"validation difference: {_number(c2['rho'])} (n = {c2['n']}, p = {_p(c2['p_value'])}).", ""]
-    pilot = a["pilot"]
-    if pilot:
-        out += ["## Pilot rules", ""]
-        if pilot["components"]:
-            out += ["A component is kept when the main method has a lower mean outcome than the ablation "
-                    "without it and A12 exceeds 0.5.", "",
-                    _table(["Ablation", f"{primary} - ablation (min)", "A12", "Visible effect"],
-                           [[labels[c["ablation"]], _number(c["difference"]), _number(c["a12"]),
-                             _number(c["visible_effect"])] for c in pilot["components"]]), ""]
-        size = pilot["panel_size"]
-        if size:
-            out += [f"Size of the confirmatory panel: **{size['chosen']} cases per configuration** "
-                    f"(target detectable difference {_number(size['target_difference'])} min).", "",
-                    _table(["Cases per configuration", "Standard error (min)", "Detectable difference (min)", "Meets target"],
-                           [[c["cases_per_configuration"], _number(c["standard_error"], 3),
-                             _number(c["detectable_difference"], 3), _number(c["meets_target"])]
-                            for c in size["candidates"]]), ""]
-        else:
-            out += ["The rule for the size of the confirmatory panel needs at least two runs per method "
-                    "and two cases per configuration.", ""]
     d = a["deployment"]
     if d:
         out += [f"## Program for the readability analysis", "",

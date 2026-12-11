@@ -5,6 +5,13 @@ with thinking enabled at the highest reasoning effort. Responses are streamed
 so that a long reasoning phase does not hit a read timeout; the last chunk
 carries the token usage. The reasoning text is counted and discarded: records
 keep the final answer and the token counts only.
+
+Failures are classified for the sealed calls (rhca/llm/calls.py). An HTTP
+error status arrives instead of a stream, so the provider generated nothing
+(``sent`` is False). A connection that fails after the request was sent, an
+interrupted stream and an answer that the provider ended early for lack of
+resources may have been billed (``sent`` is True). Whether a later attempt may
+succeed is ``transient``.
 """
 
 import http.client
@@ -20,18 +27,27 @@ from time import monotonic
 
 from rhca.config import raw
 
-REJECTED = {400, 401, 402, 403, 404, 405, 413, 415, 422}
 TRANSIENT = {408, 409, 425, 429, 500, 502, 503, 504, 529}
-KEY = re.compile(rb"(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{12,}(?![A-Za-z0-9_-])")
+# Finish reasons with which the provider ends an answer for reasons of its own;
+# the answer is incomplete and the request is asked again.
+INTERRUPTED = {"insufficient_system_resource", "aborted"}
+# The key file holds one token and nothing else; the provider does not
+# document a format, so any token of these characters is accepted.
+KEY = re.compile(rb"[A-Za-z0-9._-]{16,512}")
 
 
 class LLMError(RuntimeError):
-    """The request failed. ``sent`` is False when the provider did not accept it."""
+    """The request failed. ``sent`` is False when the provider did not accept it.
 
-    def __init__(self, message, *, transient=False, sent=True):
+    ``usage`` is the token usage that the provider reported for a failed
+    answer, where it reported one.
+    """
+
+    def __init__(self, message, *, transient=False, sent=True, usage=None):
         super().__init__(message)
         self.transient = transient
         self.sent = sent
+        self.usage = usage
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -84,10 +100,12 @@ def read_key(p):
         data = Path(name).read_bytes()
     except OSError as exc:
         raise LLMError(f"Key file cannot be read ({type(exc).__name__})", sent=False) from None
-    keys = KEY.findall(data)
-    if len(keys) != 1:
-        raise LLMError("Expected exactly one API key in the key file", sent=False)
-    return keys[0].decode("ascii")
+    tokens = data.removeprefix(b"\xef\xbb\xbf").split()
+    if len(tokens) != 1 or not KEY.fullmatch(tokens[0]):
+        # The message never repeats the content of the file.
+        raise LLMError("Expected exactly one API key in the key file and nothing else "
+                       "(letters, digits, '-', '_' or '.', at least 16 characters)", sent=False)
+    return tokens[0].decode("ascii")
 
 
 def _open(p, url, payload, opener):
@@ -106,8 +124,8 @@ def _open(p, url, payload, opener):
     except urllib.error.HTTPError as exc:
         code = exc.code
         exc.close()
-        # A rejected request generated nothing; an overloaded server may have started.
-        raise LLMError(f"HTTP {code}", transient=code in TRANSIENT, sent=code not in REJECTED) from None
+        # An error status comes instead of the stream: nothing was generated.
+        raise LLMError(f"HTTP {code}", transient=code in TRANSIENT, sent=False) from None
     except (TimeoutError, OSError, http.client.HTTPException) as exc:
         raise LLMError(f"connection failed ({type(exc).__name__})", transient=True) from None
 
@@ -180,6 +198,8 @@ def chat(p, messages, max_tokens, *, opener=None):
         raise LLMError(f"stream interrupted ({type(exc).__name__})", transient=True) from None
     if not done or finish is None or not isinstance(usage, dict):
         raise LLMError("stream ended without a finish reason and usage", transient=True)
+    if finish in INTERRUPTED:
+        raise LLMError(f"the provider ended the answer early ({finish})", transient=True, usage=usage)
     if not re.fullmatch(p.returned_model, model or "", re.IGNORECASE):
         raise LLMError(f"unexpected served model identifier {model!r}")
     receipt = {

@@ -1,7 +1,7 @@
 """Protocol lock of the study.
 
-The study has three stages. In the development stage anything may change, and
-only the development, validation, tuning and pilot panels are used. The lock
+Before the lock anything may change, and only the registered panels
+(development, validation, tuning, generalisation and tiny) exist. The lock
 (``python -m rhca.cli lock``) hashes the source code, the configuration with
 the prompts, the pinned dependencies and the written protocol, and stores the
 result in ``protocol.lock.json``. In the confirmatory stage the seeds of the

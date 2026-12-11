@@ -1,4 +1,4 @@
-"""Statistics of the study: exact rank-sum test, effect size, Holm, bootstrap and the pilot rule."""
+"""Statistics of the study: exact rank-sum test, effect size, Holm, bootstrap and token use."""
 
 from itertools import combinations
 
@@ -144,32 +144,11 @@ def test_friedman_ranks_methods_over_blocks():
     assert st.friedman({"a": [1, 2], "b": [2, 1]})["statistic"] is None  # the test needs three methods
 
 
-def test_panel_size_rule_takes_the_smallest_sufficient_panel():
-    a, b, strata = _two_methods(per_group=2)
-    kwargs = dict(runs=10, cases_per_configuration=[2, 3, 4])
-    wide = st.panel_size(a, {"b": b}, strata, reference_mean=1000.0, **kwargs)
-    assert wide["chosen"] == 2 and all(row["meets_target"] for row in wide["candidates"])
-    narrow = st.panel_size(a, {"b": b}, strata, reference_mean=1.0, **kwargs)
-    assert narrow["chosen"] == 4 and not any(row["meets_target"] for row in narrow["candidates"])
-    errors = [row["standard_error"] for row in wide["candidates"]]
-    assert errors == sorted(errors, reverse=True)
-    # The detectable difference follows from the two variance parts.
-    factor = stats.norm.ppf(0.975) + stats.norm.ppf(0.8)
-    first = wide["candidates"][0]
-    expected = np.sqrt(wide["run_variance_of_difference"] + wide["case_variance_per_case"] / 2)
-    assert first["detectable_difference"] == pytest.approx(factor * expected)
-    middle = st.panel_size(a, {"b": b}, strata, reference_mean=wide["candidates"][1]["detectable_difference"] / 0.02 + 1e-9,
-                           **kwargs)
-    assert middle["chosen"] == 3
-    with pytest.raises(ValueError):
-        st.panel_size(a, {"b": b}, list(range(len(strata))), 10.0, **kwargs)
-
-
-def test_token_statistics_suggest_a_limit():
-    charges = [dict(role="design", completion_tokens=1000 * i, reasoning_tokens=600 * i, max_tokens=32768,
+def test_token_statistics_by_role():
+    charges = [dict(role="design", completion_tokens=1000 * i, reasoning_tokens=600 * i, max_tokens=20000,
                     finish_reason="stop" if i < 20 else "length", seconds=float(i)) for i in range(1, 21)]
-    out = st.token_statistics(charges, factor=1.5)["design"]
+    out = st.token_statistics(charges)["design"]
     assert out["calls"] == 20 and out["truncated_share"] == pytest.approx(0.05)
     assert out["completion_p95"] == pytest.approx(np.percentile([1000 * i for i in range(1, 21)], 95))
-    assert out["suggested_limit"] % 1024 == 0 and out["suggested_limit"] >= 1.5 * out["completion_p95"]
-    assert out["reasoning_share"] == pytest.approx(0.6)
+    assert out["at_limit_share"] == pytest.approx(0.15)  # 18, 19 and 20 thousand of 20 thousand
+    assert out["reasoning_share"] == pytest.approx(0.6) and "suggested_limit" not in out

@@ -1,8 +1,7 @@
 """Registry of the case panels that exist before the protocol lock.
 
 ``configs/panels.json`` lists every case of the development, validation,
-tuning, pilot, generalisation and tiny panels with the hash of its generated
-data. The registry is committed, so a change of the generator, of a
+tuning, generalisation and tiny panels with the hash of its generated data. The registry is committed, so a change of the generator, of a
 dependency or of the platform that alters a single instance is detected
 (``python -m rhca.cli panels --check``). The confirmatory panel is not
 registered: its seeds come from the protocol lock.

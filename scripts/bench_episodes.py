@@ -5,8 +5,8 @@ process and without the episode cache. The table gives the seconds per episode
 and the decision time per event. The figures depend on the machine and on
 what else it runs. Usage:
 
-    python scripts/bench_episodes.py                 # one pilot case per configuration
-    python scripts/bench_episodes.py --panel validation --per-configuration 1
+    python scripts/bench_episodes.py                 # one validation case per configuration
+    python scripts/bench_episodes.py --panel tuning --per-configuration 1
 """
 
 import argparse
@@ -24,7 +24,7 @@ from rhca.study.benchmark import configuration_of, panel  # noqa: E402
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--panel", default="pilot")
+    parser.add_argument("--panel", default="validation")
     parser.add_argument("--per-configuration", type=int, default=1)
     args = parser.parse_args(argv)
 

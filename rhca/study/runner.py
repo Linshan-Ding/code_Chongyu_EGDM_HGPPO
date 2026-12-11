@@ -1,12 +1,13 @@
 """Stages of the study and the execution of design runs.
 
   stage         language model            test panels
-  pilot         provider                  pilot
   confirmatory  provider, needs the lock  confirmatory, generalisation, tiny
-  smoke         offline stub              small pilot cases, tiny
+  smoke         offline stub              small tuning cases, small tiny cases
 
-All stages design on the development and validation panels. A stage keeps
-its files under one root:
+The confirmatory stage is the study. The smoke stage checks the whole
+pipeline offline; the tuning panel stands in for the confirmatory panel,
+which cannot be generated before the lock. All stages design on the
+development and validation panels. A stage keeps its files under one root:
 
   episodes/, locks/                     witnesses shared by all runs of the stage
   design/<method>/run-<index>/          run.json, calls/, records/, result.json
@@ -17,10 +18,13 @@ A design run is identified by (method, index). Its seed derives from the
 namespace of the stage: the name of the root directory, or the hash of the
 protocol lock in the confirmatory stage. A run that is started again resumes
 from its sealed calls and cached episodes, so every command can be repeated
-after an interruption.
+after an interruption. On a cluster the runs are split into shards with a
+fixed assignment (``shard``); every batch job executes the runs of one shard
+at the same time, since a run spends most of its time waiting for answers.
 """
 
 import platform
+import shlex
 import sys
 import time
 import traceback
@@ -41,7 +45,7 @@ from rhca.study import protocol
 from rhca.study.benchmark import panel
 from rhca.util import process_pool, read_json, seed_for, usable_cpus, write_json
 
-STAGES = ("pilot", "confirmatory", "smoke")
+STAGES = ("confirmatory", "smoke")
 DESIGN_PANELS = ("development", "validation")
 
 
@@ -116,10 +120,10 @@ class Stage:
 
 
 def open_stage(name, root=None, *, study=None):
-    """A stage by name. The confirmatory stage needs an approved protocol lock."""
-    if name not in STAGES:
-        raise StudyError(f"unknown stage {name!r}; stages: {', '.join(STAGES)}")
+    """A stage of the study configuration by name. The confirmatory stage needs an approved lock."""
     study = study or raw("study.yaml")
+    if name not in study["stages"]:
+        raise StudyError(f"unknown stage {name!r}; stages: {', '.join(study['stages'])}")
     root = Path(root) if root else ROOT / "runs" / name
     if name == "confirmatory":
         namespace = protocol.require_lock()["lock_hash"]
@@ -223,21 +227,42 @@ def _task(job):
     return method, index, "complete", time.time() - started
 
 
-def workers_per_run(jobs, workers, cpus):
-    """Simulation processes of one design run when ``jobs`` runs execute at the same time."""
-    workers = max(1, int(workers))
-    return workers if jobs <= 1 else max(1, min(workers, cpus // jobs))
+def weight(stage, method):
+    """Relative simulation work of a design run of ``method`` (its simulation budget)."""
+    return stage.method(method)["budget"]["simulated_orders"]
+
+
+def shard(stage, tasks, index, count):
+    """The tasks of shard ``index`` (0 to ``count`` - 1): a fixed, balanced assignment.
+
+    Tasks are taken in decreasing order of their simulation budget, runs of
+    the same index of all methods next to each other, and each goes to the
+    shard with the least work so far (ties to the lowest shard). Every shard
+    so gets a similar amount of simulation and a mix of methods, and the
+    assignment depends only on the configured runs.
+    """
+    if not 0 <= index < count:
+        raise StudyError(f"shard {index} does not exist: shards are numbered from 0 to {count - 1}")
+    position = {task: number for number, task in enumerate(tasks)}
+    order = sorted(tasks, key=lambda task: (-weight(stage, task[0]), task[1], position[task]))
+    loads, members = [0] * count, [[] for _ in range(count)]
+    for task in order:
+        target = min(range(count), key=lambda k: (loads[k], k))
+        loads[target] += weight(stage, task[0])
+        members[target].append(task)
+    return sorted(members[index], key=position.__getitem__)
 
 
 def design(stage, tasks, *, jobs=1, workers=1, concurrency=4, report=print):
     """Execute design runs, ``jobs`` at a time. Returns the list of (method, index, status).
 
-    ``workers`` simulation processes serve each run. With several runs at a
-    time the number is reduced so that all runs together use no more
-    processes than the CPUs this process may use.
+    ``workers`` simulation processes serve each run, at most as many as the
+    CPUs this process may use. A run that uses a language model waits for
+    answers most of the time, so runs at the same time may together have more
+    processes than CPUs.
     """
     jobs = max(1, min(int(jobs), len(tasks) or 1))
-    workers = workers_per_run(jobs, workers, usable_cpus())
+    workers = max(1, min(int(workers), usable_cpus()))
     payload = [(stage.name, str(stage.root), stage.study, method, index, workers, concurrency)
                for method, index in tasks]
     done = []
@@ -281,29 +306,95 @@ def status(stage):
     return rows
 
 
-def slurm_script(stage, *, parallel=16, cpus=2, hours=48, python=None, partition=None):
-    """Text of a Slurm array job that executes every design run of the stage as one task."""
-    count = len(stage.tasks())
-    root = stage.root.resolve()
-    lines = [
-        "#!/bin/bash",
-        f"#SBATCH --job-name=rhca-{stage.name}",
-        f"#SBATCH --array=0-{count - 1}%{parallel}",
+def _sbatch_header(name, *, cpus, memory_gb, hours, log, partition, array=None):
+    lines = ["#!/bin/bash", f"#SBATCH --job-name={name}"]
+    if array:
+        lines.append(f"#SBATCH --array={array}")
+    lines += [
+        "#SBATCH --nodes=1",
+        "#SBATCH --ntasks=1",
         f"#SBATCH --cpus-per-task={cpus}",
+        f"#SBATCH --mem={memory_gb}G",
         f"#SBATCH --time={hours}:00:00",
-        f"#SBATCH --output={root}/slurm/%A_%a.log",
+        f"#SBATCH --output={log}.out",
+        f"#SBATCH --error={log}.err",
     ]
     if partition:
         lines.append(f"#SBATCH --partition={partition}")
-    lines += [
+    return lines
+
+
+def _preamble(stage, python, *, key):
+    variable = stage.study["llm"]["key_file_variable"]
+    check = [
+        f': "${{{variable}:?set {variable} to the path of the key file before sbatch}}"',
+        f'[ -r "${variable}" ] || {{ echo "the key file named by {variable} cannot be read" >&2; exit 2; }}',
+    ] if key else []
+    return [
         "",
-        "# One array task is one design run. A task that is started again resumes its run.",
-        f"# Before submission: mkdir -p {root}/slurm  (Slurm does not create the log directory).",
-        "# The node needs outbound HTTPS to the language-model endpoint, and the variable",
-        f"# {stage.study['llm']['key_file_variable']} must name the key file.",
-        f"cd {ROOT}",
-        f"{python or sys.executable} -m rhca.cli design --stage {stage.name} --root {root} \\",
-        "    --task $SLURM_ARRAY_TASK_ID --workers $SLURM_CPUS_PER_TASK",
+        "set -u",
+        *check,
+        "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1",
+        f"cd {shlex.quote(str(ROOT))}",
+        f"PYTHON={shlex.quote(python or sys.executable)}",
+        f"ROOT={shlex.quote(str(stage.root.resolve()))}",
+    ]
+
+
+def slurm_scripts(stage, *, shards=10, cpus=6, workers=None, memory_gb=24, hours=72, partition=None,
+                  python=None, attempts=8, pause_minutes=20, finish_cpus=40, finish_memory_gb=64,
+                  finish_hours=48):
+    """Texts of two batch scripts: ``design.sbatch`` (a job array) and ``finish.sbatch``.
+
+    Every array task executes the runs of one shard at the same time and
+    starts the design command again while runs are incomplete, so a run that
+    stopped on a provider failure resumes after a pause. The finish job
+    checks that every run is complete, evaluates the test panels with the
+    convergence trajectories, writes the analysis, verifies the stage from
+    its records and packs the results.
+    """
+    tasks = stage.tasks()
+    sizes = [len(shard(stage, tasks, k, shards)) for k in range(shards)]
+    logs = stage.root.resolve() / "slurm"
+    workers = workers or cpus
+    design_lines = _sbatch_header(f"rhca-{stage.name}", cpus=cpus, memory_gb=memory_gb, hours=hours,
+                                  log=logs / "design-%A_%a", partition=partition, array=f"0-{shards - 1}")
+    design_lines += [
+        "",
+        f"# {len(tasks)} design runs in {shards} shards of {min(sizes)} to {max(sizes)} runs. Each array",
+        "# task executes the runs of its shard at the same time (a run waits for the language",
+        f"# model most of the time); each run has up to {workers} simulation processes.",
+        "# Submit from the login node with the key variable set:  sbatch design.sbatch",
+        *_preamble(stage, python, key=not stage.offline),
+        f"for attempt in $(seq 1 {attempts}); do",
+        f'    "$PYTHON" -m rhca.cli design --stage {stage.name} --root "$ROOT" \\',
+        f'        --shard "$SLURM_ARRAY_TASK_ID/{shards}" --jobs 0 --workers {workers}',
+        "    code=$?",
+        '    [ "$code" -eq 0 ] && exit 0',
+        '    [ "$code" -eq 2 ] && exit 2   # the stage cannot be opened (protocol or setup): no retry',
+        f'    [ "$attempt" -lt {attempts} ] && echo "attempt $attempt: runs incomplete, '
+        f'next attempt in {pause_minutes} min" >&2 && sleep {60 * pause_minutes}',
+        "done",
+        "exit 1",
         "",
     ]
-    return "\n".join(lines)
+    finish_lines = _sbatch_header(f"rhca-{stage.name}-finish", cpus=finish_cpus, memory_gb=finish_memory_gb,
+                                  hours=finish_hours, log=logs / "finish-%j", partition=partition)
+    finish_lines += [
+        "",
+        "# After the design array: evaluation, analysis, verification and a packed copy of the results.",
+        "# Submit when `status` shows every run complete, or chain it:",
+        "#   sbatch --dependency=afterany:<array job id> finish.sbatch",
+        "# No language model is asked: the verification replays the sealed answers.",
+        *_preamble(stage, python, key=False),
+        "set -e",
+        f'"$PYTHON" -m rhca.cli status --stage {stage.name} --root "$ROOT" --require-complete',
+        f'"$PYTHON" -m rhca.cli evaluate --stage {stage.name} --root "$ROOT" --trajectories --workers {finish_cpus}',
+        f'"$PYTHON" -m rhca.cli analyze --stage {stage.name} --root "$ROOT"',
+        f'"$PYTHON" -m rhca.cli verify --stage {stage.name} --root "$ROOT" --workers {finish_cpus} || '
+        'echo "verification found problems: see $ROOT/analysis" >&2',
+        f'tar czf "$ROOT/../{stage.name}-results.tar.gz" -C "$ROOT" analysis evaluation design',
+        f'echo "packed: $ROOT/../{stage.name}-results.tar.gz"',
+        "",
+    ]
+    return {"design.sbatch": "\n".join(design_lines), "finish.sbatch": "\n".join(finish_lines)}
