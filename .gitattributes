@@ -1,3 +1,6 @@
 # Preserve byte-based data, source and upstream provenance hashes on every host.
 * -text
+*.json whitespace=cr-at-eol
+*.csv whitespace=cr-at-eol
+*.gz binary
 *.pt filter=lfs diff=lfs merge=lfs -text

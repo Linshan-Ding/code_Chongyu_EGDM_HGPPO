@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "method": "pce-no-replacement-no-wait",
+  "scope": "retrospective",
+  "source": "rhca-adaptive-r2-ad7c8321",
+  "model": "deepseek-flash",
+  "reasoning_effort": "high",
+  "sha256": "c292f29fa162ffe4952699441765d9c6623bf7bc3b56ba37beb1a5af3f833c27",
+  "protocol": "f09f479feda186fed0445b172cd8f3f0fc9087559bf9dbe6b46131ac56f501d2",
+  "panels": {
+    "pilot": {
+      "cases": 156,
+      "runs": 55,
+      "observations": 8580,
+      "methods": {
+        "pce-revised": 10,
+        "pce-random-cases": 10,
+        "eoh": 10,
+        "random-edits": 10,
+        "gphh-10x": 5,
+        "pce-single-agent": 5,
+        "pce-no-replacement-no-wait": 5
+      }
+    },
+    "formal": {
+      "cases": 312,
+      "runs": 60,
+      "observations": 18720,
+      "methods": {
+        "pce-revised": 10,
+        "pce-random-cases": 10,
+        "eoh": 10,
+        "random-edits": 10,
+        "gphh-10x": 5,
+        "pce-single-agent": 5,
+        "pce-no-replacement-no-wait": 10
+      }
+    },
+    "holdout": {
+      "cases": 144,
+      "runs": 60,
+      "observations": 8640,
+      "methods": {
+        "pce-random-cases": 10,
+        "random-edits": 10,
+        "eoh": 10,
+        "pce": 10,
+        "pce-revised": 10,
+        "matched-single": 10
+      }
+    },
+    "confirmatory": {
+      "cases": 144,
+      "runs": 167,
+      "observations": 24048,
+      "methods": {
+        "eoh": 10,
+        "evodr": 10,
+        "gphh": 10,
+        "gphh-10x": 5,
+        "pce": 10,
+        "pce-fixed": 10,
+        "pce-h-only": 5,
+        "pce-high-effort": 5,
+        "pce-population-1": 5,
+        "pce-population-3": 5,
+        "pce-random-cases": 10,
+        "pce-score-only": 10,
+        "pce-single-agent": 5,
+        "pce-u-only": 10,
+        "random-edits": 10,
+        "reevo": 10,
+        "sampling": 10,
+        "Fixed-ATC": 1,
+        "Periodic-ATC": 1,
+        "Urgent-ATC": 1,
+        "RH-ALNS": 3,
+        "Starting program": 1,
+        "pce-revised": 10,
+        "pce-no-replacement-no-wait": 10
+      }
+    },
+    "generalisation": {
+      "cases": 60,
+      "runs": 167,
+      "observations": 10020,
+      "methods": {
+        "eoh": 10,
+        "evodr": 10,
+        "gphh": 10,
+        "gphh-10x": 5,
+        "pce": 10,
+        "pce-fixed": 10,
+        "pce-h-only": 5,
+        "pce-high-effort": 5,
+        "pce-population-1": 5,
+        "pce-population-3": 5,
+        "pce-random-cases": 10,
+        "pce-score-only": 10,
+        "pce-single-agent": 5,
+        "pce-u-only": 10,
+        "random-edits": 10,
+        "reevo": 10,
+        "sampling": 10,
+        "Fixed-ATC": 1,
+        "Periodic-ATC": 1,
+        "Urgent-ATC": 1,
+        "RH-ALNS": 3,
+        "Starting program": 1,
+        "pce-revised": 10,
+        "pce-no-replacement-no-wait": 10
+      }
+    },
+    "tiny": {
+      "cases": 24,
+      "runs": 167,
+      "observations": 4008,
+      "methods": {
+        "eoh": 10,
+        "evodr": 10,
+        "gphh": 10,
+        "gphh-10x": 5,
+        "pce": 10,
+        "pce-fixed": 10,
+        "pce-h-only": 5,
+        "pce-high-effort": 5,
+        "pce-population-1": 5,
+        "pce-population-3": 5,
+        "pce-random-cases": 10,
+        "pce-score-only": 10,
+        "pce-single-agent": 5,
+        "pce-u-only": 10,
+        "random-edits": 10,
+        "reevo": 10,
+        "sampling": 10,
+        "Fixed-ATC": 1,
+        "Periodic-ATC": 1,
+        "Urgent-ATC": 1,
+        "RH-ALNS": 3,
+        "Starting program": 1,
+        "pce-revised": 10,
+        "pce-no-replacement-no-wait": 10
+      }
+    }
+  },
+  "statistics_sha256": "d34975aaf09f2f8627e961059dd8c9ac63b97545d3340fc3b41e23ec40d6fda2",
+  "archives": {
+    "rhca-ds41-high-f09f479feda1-369d3b92": "93853705fcdaa9aac4f8f0da70530c6971c755e27c44929ea51c36dd04451d67",
+    "rhca-redesign-r1-c566edca": "c33b75a843c5bb823d7fdd3ef8f8921e77a26da3883219d6090b2db4abe2385c"
+  },
+  "evidence": {
+    "study": "rhca-adaptive-r2-ad7c8321",
+    "supplement": "pce-no-replacement-ad7c8321",
+    "study_tar_sha256": "bda58f57531570d05a4548af8eb14e196bb310680357fd7ca6e00cae2f76f95f",
+    "control_audit_sha256": "9cf935ca4277ca1fe8c012e224c9391bd692d39e92fb5fbf4bc7f6b099805fc1",
+    "supplement_tar_sha256": {
+      "witness-0.tar": "251b76bd4639bbeeffdf952e26fe646f4b58fbbe7b1d30f01e3da6ebf9253c1a",
+      "witness-1.tar": "849389b2ccad7e0d112545c72302f166c979032d35e218bba3cec2a765ea3903",
+      "witness-2.tar": "2a6e803ae484648b50749cc51595cda765af4a13b2060f7b8f3645390d5559ac",
+      "witness-3.tar": "d4d80cff32f901fee2cb80db06a99f10bb0fea5c299f23ea7253b2999467623b",
+      "witness-4.tar": "7f5ee5b9ea8e083d59c7aa741c447eaf183b43a12eb74957e92e43daf0ef0fc2",
+      "witness-5.tar": "866b30c23d36ae9788526f16c9926552955f211b493332756c442c7efaa00e87"
+    },
+    "supplement_plan_sha256": "fba1ea27ab15b720048a494c33312a9239c0c5d546d7af243494104a851fff45",
+    "prior_analysis_sha256": "12e153c633a32f062e2fbb41fe3ab1080ecccf7c09fb54ab861ed975432094e5",
+    "selected_trajectories": {
+      "pilot": {
+        "study": 780,
+        "supplement": 0,
+        "episodes": 780,
+        "orders": 71500,
+        "events": 574947,
+        "reconfigurations": 62982,
+        "worker": 0,
+        "robot": 0,
+        "detachments": 0,
+        "deferred": 0
+      },
+      "formal": {
+        "study": 2496,
+        "supplement": 624,
+        "episodes": 3120,
+        "orders": 286000,
+        "events": 2310640,
+        "reconfigurations": 256054,
+        "worker": 0,
+        "robot": 0,
+        "detachments": 0,
+        "deferred": 0
+      },
+      "confirmatory": {
+        "study": 0,
+        "supplement": 1440,
+        "episodes": 1440,
+        "orders": 132000,
+        "events": 1065675,
+        "reconfigurations": 116874,
+        "worker": 0,
+        "robot": 0,
+        "detachments": 0,
+        "deferred": 0
+      },
+      "generalisation": {
+        "study": 0,
+        "supplement": 600,
+        "episodes": 600,
+        "orders": 55000,
+        "events": 445033,
+        "reconfigurations": 53479,
+        "worker": 0,
+        "robot": 0,
+        "detachments": 0,
+        "deferred": 0
+      },
+      "tiny": {
+        "study": 0,
+        "supplement": 240,
+        "episodes": 240,
+        "orders": 1440,
+        "events": 5188,
+        "reconfigurations": 359,
+        "worker": 0,
+        "robot": 0,
+        "detachments": 0,
+        "deferred": 0
+      }
+    }
+  }
+}

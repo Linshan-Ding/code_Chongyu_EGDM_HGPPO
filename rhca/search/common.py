@@ -213,6 +213,9 @@ class Run:
             for key in ("completion_tokens", "reasoning_tokens", "content_tokens", "prompt_tokens",
                         "cached_prompt_tokens", "unknown_output_tokens", "output_tokens_charged")
         }
+        if self.client and self.client.identity().get("backend") == "codex-exec":
+            tokens["unknown_output_tokens_is_upper_bound"] = all(
+                c.get("unknown_output_tokens_is_upper_bound", True) for c in self.charges)
         return immutable(self.directory / "result.json", {
             "status": "complete",
             "method": self.method,

@@ -10,7 +10,22 @@ htmlcov/
 /.hpc/
 .venv/
 venv/
-# Experiment runs are written under runs/ and are published separately.
+# Publish the verified study under results/. Keep machine-local archives private.
 /runs/
+/result/
+/outputs/
+/.cleanup-work/
+/.env
+/.env.*
+*.key
+*.pem
+*.ppk
+*.log
+*.sbatch
+/.local/
+/ops/
+*.tar
+*.tar.gz
+*.zip
 *.tmp
 *.temp

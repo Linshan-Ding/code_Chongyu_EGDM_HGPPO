@@ -166,8 +166,8 @@ def markdown(a):
         out += [f"Stop reasons. {stops}.", "",
                 "Output tokens are those of the received answers, which the budget is charged with. Failed "
                 "attempts (all runs together, in the column above) were asked again and are not charged; "
-                f"the tokens they may have generated are at most {_number(unknown, 0)} per run on average "
-                "for any method.", ""]
+                f"the largest method mean of recorded failed-attempt tokens is {_number(unknown, 0)} per run. "
+                "Failed attempts without reported usage are recorded using their requested token budget.", ""]
     table = a["convergence_table"]
     if table["methods"]:
         out += ["## Design-time convergence", "",

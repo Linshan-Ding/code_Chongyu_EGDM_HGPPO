@@ -19,11 +19,13 @@ have billed (status ``unknown``, or ``dispatched`` when a process stopped
 during the request) are listed separately as ``unknown_output_tokens``: the
 completion tokens that the provider reported for the attempt, or its full
 ``max_tokens`` where it reported none. Charged and unknown tokens together are
-an upper bound of the provider's count.
+an upper bound only when the provider enforces the token limit. For Codex,
+unknown usage without a receipt is a budget estimate, not an upper bound.
 """
 
 import hashlib
 import json
+import os
 import random
 import re
 from datetime import datetime, timezone
@@ -97,17 +99,30 @@ class LiveClient:
 
     source = "provider"
 
-    def __init__(self, provider, *, opener=None, pause=sleep):
+    def __init__(self, provider, *, opener=None, pause=sleep, batch_id=None):
         self.provider = provider
         self.opener = opener
         self.pause = pause
+        self.batch_id = batch_id
 
     def identity(self):
-        return {"source": self.source, **self.provider.public()}
+        identity = {"source": self.source, **self.provider.public()}
+        if self.batch_id:
+            identity["batch_id"] = self.batch_id
+            if self.provider.backend == "chat-completions":
+                identity.update(backend=self.provider.backend, returned_model_pattern=self.provider.returned_model)
+        return identity
 
     def complete(self, directory, request):
         p = self.provider
-        previous = len(_attempts(directory))
+        attempts = _attempts(directory)
+        previous = len(attempts)
+        # A killed school process may have a completed reply in the durable
+        # workstation outbox. Reattach to that attempt, never send it twice.
+        resume = (p.backend == "codex-exec" and os.environ.get("RHCA_CODEX_QUEUE")
+                  and attempts and attempts[-1]["status"] == "dispatched")
+        if resume:
+            previous -= 1
         for local in range(p.attempts):
             if local:
                 self.pause(p.retry_seconds[min(local, len(p.retry_seconds)) - 1])
@@ -120,11 +135,22 @@ class LiveClient:
                 "at": _now(),
                 "status": "dispatched",
             }
+            if p.backend == "codex-exec":
+                record["token_limit_enforced_by_provider"] = False
+            if resume and local == 0:
+                record = attempts[-1]
             immutable(path, record)
             try:
-                answer, receipt = chat(p, request["messages"], request["max_tokens"], opener=self.opener)
+                extra = {"queue_context": {"request_hash": request["request_hash"],
+                                          "attempt": number, "client": request["client"],
+                                          **request["context"]}} if p.backend == "codex-exec" else {}
+                answer, receipt = chat(p, request["messages"], request["max_tokens"],
+                                       opener=self.opener, **extra)
                 usage_counts(receipt, request["max_tokens"])
             except (LLMError, ValueError) as exc:
+                if getattr(exc, "pending", False):
+                    # Transport waiting/paused is not a new inference attempt.
+                    raise CallFailed(f"{request['role']}: {exc}") from exc
                 sent = getattr(exc, "sent", True)
                 transient = getattr(exc, "transient", False)
                 usage = getattr(exc, "usage", None)
@@ -135,11 +161,14 @@ class LiveClient:
                     "error": f"{type(exc).__name__}: {exc}"[:300],
                     "reported_at": _now(),
                     **({"completion_tokens": reported}
-                       if type(reported) is int and 0 <= reported <= request["max_tokens"] else {}),
+                       if type(reported) is int and reported >= 0 else {}),
                 })
                 if not transient or local + 1 == p.attempts:
                     raise CallFailed(f"{request['role']}: {exc}") from exc
                 continue
+            if p.backend == "chat-completions" and self.batch_id:
+                receipt = {**receipt, "backend": p.backend, "batch_id": self.batch_id,
+                           "logical_request_hash": request["request_hash"]}
             response = immutable(directory / "response.json", {
                 "request_hash": request["request_hash"],
                 "source": self.source,
@@ -201,7 +230,7 @@ class ReplayClient:
 
 
 def _unknown_tokens(attempts, answered=None):
-    """Output tokens that failed attempts may have generated (upper bound).
+    """Failed-attempt token accounting (only a budget estimate for Codex timeouts).
 
     ``answered`` is the attempt that gave the response; its record may still
     read ``dispatched`` when the process stopped after the response was sealed.
@@ -211,7 +240,7 @@ def _unknown_tokens(attempts, answered=None):
 
 
 def spent(directory):
-    """Output tokens that may have been generated by failed attempts (upper bound)."""
+    """Reported failed usage, or a budget estimate where usage is unknown."""
     return _unknown_tokens(_attempts(directory))
 
 
@@ -244,6 +273,20 @@ def sealed_call(directory, client, role, system, packet, max_tokens, *, context=
         raise ValueError(f"sealed response does not belong to its request: {directory}")
     if not isinstance(response.get("answer"), str):
         raise ValueError(f"sealed response has no answer: {directory}")
+    identity = client.identity()
+    if identity.get("backend") == "codex-exec" or identity.get("batch_id"):
+        receipt = response.get("receipt") or {}
+        fields = ("backend", "endpoint", "authentication", "model", "thinking", "json_output",
+                  "reasoning_effort", "service_tier")
+        if any(receipt.get(key) != identity.get(key) for key in fields):
+            raise ValueError(f"Provider receipt differs from the registered model: {directory}")
+        pattern = identity.get("returned_model_pattern")
+        if pattern and (not receipt.get("request_id") or not re.fullmatch(pattern, receipt.get("returned_model") or "", re.I)):
+            raise ValueError(f"Provider receipt lacks the registered served model or request ID: {directory}")
+        if identity.get("batch_id") and receipt.get("batch_id") != identity["batch_id"]:
+            raise ValueError(f"Provider receipt belongs to another batch: {directory}")
+        if identity.get("batch_id") and receipt.get("logical_request_hash") != request["request_hash"]:
+            raise ValueError(f"Provider receipt belongs to another logical request: {directory}")
     attempts = _attempts(directory)
     unknown = _unknown_tokens(attempts, response.get("attempt"))
     if response["receipt"] is None:
@@ -266,4 +309,9 @@ def sealed_call(directory, client, role, system, packet, max_tokens, *, context=
         "finish_reason": finish,
         "seconds": seconds,
     }
+    if client.identity().get("backend") == "codex-exec":
+        charge["unknown_output_tokens_is_upper_bound"] = not any(
+            a.get("token_limit_enforced_by_provider") is False and "completion_tokens" not in a
+            for a in attempts if a["status"] == "unknown" or
+            (a["status"] == "dispatched" and a["attempt"] != response.get("attempt")))
     return response["answer"], finish, charge

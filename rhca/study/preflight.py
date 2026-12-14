@@ -20,8 +20,8 @@ from filelock import FileLock, Timeout
 
 from rhca.config import ROOT, raw
 from rhca.episode import instance
-from rhca.llm import LiveClient, provider, read_key
-from rhca.llm.transport import probe
+from rhca.llm import LiveClient, provider
+from rhca.llm.transport import authenticate, probe
 from rhca.search import pce
 from rhca.search.common import Run
 from rhca.search.evaluation import Evaluator
@@ -131,11 +131,7 @@ def online_checks(root, workers=1):
     rows, calls = [], []
     p = provider()
 
-    def key():
-        read_key(p)
-        return f"one key in the file named by {p.key_file_variable}"
-
-    _check(rows, "key file", key)
+    _check(rows, "authentication", lambda: authenticate(p))
     if not rows[-1]["ok"]:
         return rows, calls
 

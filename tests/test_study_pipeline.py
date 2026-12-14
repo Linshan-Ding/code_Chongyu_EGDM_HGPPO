@@ -2,6 +2,7 @@
 
 import csv
 import re
+import shlex
 import shutil
 from copy import deepcopy
 from types import SimpleNamespace
@@ -317,7 +318,9 @@ def test_a_stage_with_other_settings_refuses_an_existing_directory(pipeline, pat
 
 def test_provider_stage_without_a_key_stops_and_sends_nothing(tmp_path, patched, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_KEY_FILE", raising=False)
-    stage = runner.open_stage("live", tmp_path / "live", study=small_study())
+    study = small_study()
+    study["methods"]["eoh"]["llm"] = {"backend": "chat-completions", "reasoning_effort": "max"}
+    stage = runner.open_stage("live", tmp_path / "live", study=study)
     assert not stage.offline and stage.namespace == "live"
     status = runner.design(stage, [("eoh", 0)], report=lambda line: None)[0][2]
     assert status.startswith("stopped (") and "DEEPSEEK_KEY_FILE" in status
@@ -363,15 +366,15 @@ def test_slurm_scripts_split_the_runs_into_shards(pipeline, tmp_path, patched):
     design, finish = scripts["design.sbatch"], scripts["finish.sbatch"]
     root = stage.root.resolve()
     for line in ("#SBATCH --array=0-2", "#SBATCH --cpus-per-task=4", "#SBATCH --mem=16G", "#SBATCH --time=12:00:00",
-                 f"#SBATCH --output={root}/slurm/design-%A_%a.out", f"#SBATCH --error={root}/slurm/design-%A_%a.err",
-                 "#SBATCH --partition=cpu", "PYTHON=python3", f"ROOT={root}", "DEEPSEEK_KEY_FILE",
+                 f"#SBATCH --output={root / 'slurm' / 'design-%A_%a'}.out", f"#SBATCH --error={root / 'slurm' / 'design-%A_%a'}.err",
+                 "#SBATCH --partition=cpu", "PYTHON=python3", f"ROOT={shlex.quote(str(root))}", "DEEPSEEK_KEY_FILE:?",
                  '--shard "$SLURM_ARRAY_TASK_ID/3" --jobs 0 --workers 4'):
         assert line in design, line
     for line in ("#SBATCH --cpus-per-task=40", "--require-complete", "evaluate --stage live", "--trajectories",
                  "analyze --stage live", "verify --stage live", "tar czf"):
         assert line in finish, line
     assert "DEEPSEEK_KEY_FILE:?" not in finish
-    assert '[ -r "$DEEPSEEK_KEY_FILE" ] ||' in design
+    assert "RHCA_CODEX_QUEUE" not in design
     assert "DEEPSEEK_KEY_FILE:?" not in runner.slurm_scripts(pipeline.stage)["design.sbatch"]  # offline stage
 
 
