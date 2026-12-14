@@ -1,7 +1,7 @@
 """Streaming transport to an OpenAI-compatible chat-completions endpoint.
 
 The default configuration (configs/study.yaml) addresses DeepSeek-V4.1-Flash
-with thinking enabled at the highest reasoning effort. Responses are streamed
+with thinking enabled at High reasoning effort. Responses are streamed
 so that a long reasoning phase does not hit a read timeout; the last chunk
 carries the token usage. The reasoning text is counted and discarded: records
 keep the final answer and the token counts only.
@@ -43,11 +43,12 @@ class LLMError(RuntimeError):
     answer, where it reported one.
     """
 
-    def __init__(self, message, *, transient=False, sent=True, usage=None):
+    def __init__(self, message, *, transient=False, sent=True, usage=None, pending=False):
         super().__init__(message)
         self.transient = transient
         self.sent = sent
         self.usage = usage
+        self.pending = pending
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -70,16 +71,22 @@ class Provider:
     idle_seconds: float
     attempts: int
     retry_seconds: tuple
+    backend: str = "chat-completions"
+    service_tier: str = "standard"
 
     def public(self):
         """The settings that identify what was asked of the provider."""
-        return {
+        record = {
             "endpoint": self.endpoint,
             "model": self.model,
             "thinking": self.thinking,
             "reasoning_effort": self.reasoning_effort,
             "json_output": self.json_output,
         }
+        if self.backend == "codex-exec":
+            record.update(backend=self.backend, authentication="chatgpt", service_tier=self.service_tier,
+                          token_limit_enforcement="accepted-reply")
+        return record
 
 
 def provider(**overrides):
@@ -108,6 +115,15 @@ def read_key(p):
     return tokens[0].decode("ascii")
 
 
+def authenticate(p):
+    """Check authentication without exposing credentials."""
+    if p.backend == "codex-exec":
+        from rhca.llm.codex import dispatch
+        return dispatch(p, "auth")
+    read_key(p)
+    return f"one key in the file named by {p.key_file_variable}"
+
+
 def _open(p, url, payload, opener):
     request = urllib.request.Request(
         url,
@@ -132,6 +148,9 @@ def _open(p, url, payload, opener):
 
 def model_info(p, *, opener=None):
     """Check that the provider catalog maps the model identifier to the expected model."""
+    if p.backend == "codex-exec":
+        from rhca.llm.codex import dispatch
+        return dispatch(p, "model_info")
     with _open(p, p.models_endpoint, None, opener) as response:
         catalog = json.load(response)
     entry = next((x for x in catalog.get("data", []) if x.get("id") == p.model), {})
@@ -141,12 +160,18 @@ def model_info(p, *, opener=None):
     return {"id": p.model, "name": name}
 
 
-def chat(p, messages, max_tokens, *, opener=None):
+def chat(p, messages, max_tokens, *, opener=None, queue_context=None):
     """Send one streamed request; return (answer text, receipt).
 
     Raises ``LLMError``; ``transient`` tells whether a later attempt may succeed
     and ``sent`` whether the provider may have generated (and billed) tokens.
     """
+    if p.backend == "codex-exec":
+        from rhca.llm.codex import dispatch
+        return tuple(dispatch(p, "chat", messages=messages, max_tokens=max_tokens,
+                              **({"context": queue_context} if queue_context else {})))
+    if p.backend != "chat-completions":
+        raise LLMError(f"Unsupported language-model backend {p.backend!r}", sent=False)
     payload = {
         "model": p.model,
         "messages": messages,

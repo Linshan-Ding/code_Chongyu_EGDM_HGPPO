@@ -22,7 +22,7 @@ problems; the stage is verified when that list is empty.
 
 from rhca import search
 from rhca.episode import prefix_equal, replay
-from rhca.study import evaluation, exact, panels as registry, protocol
+from rhca.study import evaluation, exact, panels as registry, protocol, tuning
 from rhca.study.runner import design_run, open_stage
 from rhca.util import json_digest, process_pool, read_json, write_json
 
@@ -91,6 +91,13 @@ def verify(stage, *, workers=1, causality_cases=2, report=print):
     if stage.name == "confirmatory":
         protocol.require_lock()
     results = stage.results()
+    if stage.name == "confirmatory":
+        missing = set(stage.tasks()) - set(results)
+        counts["design_runs_expected"] = len(stage.tasks())
+        if missing:
+            problems.append(f"incomplete task matrix: {len(missing)} registered design runs missing")
+        if stage.study["llm"].get("backend") == "codex-exec" and not stage.batch_id:
+            problems.append("Codex confirmatory results require an independent batch manifest")
     # -- registered cases -------------------------------------------------
     try:
         counts["registered_cases_checked"] = sum(registry.check(workers)["cases"].values())
@@ -116,8 +123,11 @@ def verify(stage, *, workers=1, causality_cases=2, report=print):
             problems.append(f"panel {name}: the evaluation belongs to other cases")
             continue
         known = {(run["method"], run["index"]): run["program_id"] for run in record["runs"]}
-        if known != {key: value["program_id"] for key, value in results.items()}:
+        if len(known) != len(record["runs"]) or known != {key: value["program_id"] for key, value in results.items()}:
             problems.append(f"panel {name}: the evaluation does not cover the present design runs")
+        expected_rules = {json_digest(desc) for items in tuning.solvers(stage.study).values() for desc in items}
+        if {row["solver"] for row in record["rules"]} != expected_rules:
+            problems.append(f"panel {name}: registered rule baseline coverage is incomplete")
         solvers = {}
         for run in record["runs"]:
             solvers[run["solver"]] = {"program": results[run["method"], run["index"]]["program"]} \
@@ -151,6 +161,29 @@ def verify(stage, *, workers=1, causality_cases=2, report=print):
             if below:
                 problems.append(f"panel tiny: {below} simulated results are below the clairvoyant lower bound")
         report(f"panel {name}: {len(jobs)} schedules replayed")
+    # -- full convergence coverage ---------------------------------------
+    if stage.name == "confirmatory" and panels:
+        name, cases = next(iter(panels.items()))
+        trajectory_path = evaluation.path(stage, name, "trajectories")
+        if not trajectory_path.exists():
+            problems.append("complete convergence trajectories are missing")
+        else:
+            trajectory = read_json(trajectory_path)
+            rows = {(row["method"], row["index"]): row for row in trajectory["runs"]}
+            if (trajectory["panel_sha256"] != json_digest(cases) or set(rows) != set(stage.tasks())
+                    or len(rows) != len(trajectory["runs"])):
+                problems.append("convergence trajectories do not cover the registered cases and task matrix")
+            for key, result in results.items():
+                steps = rows.get(key, {}).get("steps", [])
+                if [{k: v for k, v in step.items() if k != "test_mean_tardiness"} for step in steps] != result["trajectory"]:
+                    problems.append(f"convergence trajectory differs from design record: {key}")
+            # Recompute from cached episode witnesses; no model calls.
+            original = trajectory
+            recomputed = evaluation.trajectories(stage, workers=workers, report=report)
+            if recomputed != original:
+                write_json(trajectory_path, original)
+                problems.append("convergence values differ from the cached simulations")
+            counts["trajectory_runs_checked"] = len(rows)
     # -- causality --------------------------------------------------------
     if panels:
         cases = next(iter(panels.values()))

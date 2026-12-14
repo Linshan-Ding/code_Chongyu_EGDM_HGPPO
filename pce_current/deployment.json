@@ -1,0 +1,23 @@
+{
+  "method": "pce-no-replacement-no-wait",
+  "source_batch": "rhca-adaptive-r2-ad7c8321",
+  "index": 4,
+  "criterion": "Index chosen by the original development and validation objective. Same-event replacement and voluntary waiting are both disabled for deployment.",
+  "solver": "a6945e3d95cb4037bf660f28582012e186453c8f95c8ec9f73c02525f4c8510b",
+  "policy": {
+    "r2": {
+      "window": 4,
+      "forecast": 4,
+      "capacity": 0.62,
+      "flow": 0.1,
+      "buffer": 0.2,
+      "travel": 0.1,
+      "wait": 0.0,
+      "width": 13,
+      "replace": false,
+      "urgency": 1.9,
+      "surge": 0.95
+    },
+    "kernel": "d26638a3f40ebe1d311f07a80d9d451de88ed741431cd269d25a69a04d2f7c71"
+  }
+}

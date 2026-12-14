@@ -10,6 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SIZES = {"S": (4, 7, 5, 4, 35, 3), "M": (6, 12, 8, 7, 80, 5), "L": (8, 18, 12, 10, 160, 8)}
 
 
+@pytest.fixture(autouse=True)
+def no_paid_model_calls(monkeypatch):
+    """Unit tests cannot inherit the real cluster queue or a signed-in Codex CLI."""
+    monkeypatch.delenv("RHCA_CODEX_QUEUE", raising=False)
+    monkeypatch.setenv("RHCA_CODEX_EXECUTABLE", str(ROOT / "tests" / "codex-disabled-during-tests"))
+
+
 @lru_cache(maxsize=1)
 def _golden():
     return json.loads((ROOT / "tests/golden/v1_golden.json").read_text(encoding="utf8"))

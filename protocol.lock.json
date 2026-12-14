@@ -88,5 +88,60 @@
     "commit": "9a3ca8bef40cfea70e8420f3f1ee547afa815bd6",
     "clean": true
   },
-  "amendments": []
+  "amendments": [
+    {
+      "at": "2026-12-11T12:07:05Z",
+      "reason": "User requested on 2026-12-11: replace all research model calls with GPT-6.2 Sol / High / Standard through the signed-in Codex subscription. Use an isolated result root, preserve old DeepSeek records, and record CLI acceptance-budget and failed-usage limitations. This deployment runs validation and one PCE preflight round only.",
+      "changed": {
+        "configs/study.yaml": "a917069bb133a1e1eb4c57d904e91cd9775f8db11d242dc7d9d3db90f89a134f",
+        "docs/protocol.md": "9c6a74f222f1c96df1835bd8a345892ce0aa3b10b50ced08101689aced5f1717",
+        "rhca/llm/calls.py": "315b93328706f0b81363f73968b75e70e62fdacff5be5db82fcdbb56b3964d06",
+        "rhca/llm/codex.py": "ee18735737aee39669566bf0fbe32a370a5cd03e465ad748b559af4e253afe21",
+        "rhca/llm/transport.py": "fbb4a682e9c98006f0cfd2dc097265321fd7344622eedd184ef49ca47f2086ea",
+        "rhca/search/common.py": "9517c09338a5c439d96f823ee6a3764e9ee8a9668eaf610c142babad8a1b05e5",
+        "rhca/study/preflight.py": "f2cf7709b399920fefc54030904fb071f5d4645fd8293e9bfe47a1770b6070e6",
+        "rhca/study/report.py": "8c60853c07f1bb7cc2fc391ebdda545855e8829ad30d943c0b50d37bce396d60",
+        "rhca/study/runner.py": "2edf0e0b17c95f0b620265c69f93caff722877ee7fcd9e1469bcd6cd3cc07519"
+      },
+      "source_sha256": "9b7f1c40d6d7addedd2be1c675fc29a7c8372e3df7f23ca6d958b6238bf4af24",
+      "git": {
+        "commit": "bd2c86a5c59c04085b7d24d7aa0715f9527f2518",
+        "clean": false
+      }
+    },
+    {
+      "at": "2026-12-11T13:19:25Z",
+      "reason": "User explicitly approved full original 10/10/5 study on 2026-12-11. Preserve all locked settings and seeds; use GPT-6.2 Sol / High / Standard subscription only, a new batch and private queue, durable replies and resumable attempt identity; pause/release model jobs on unavailable quota and automatically resume after recovery. Require 140 runs, full trajectories, strict model and batch audit, and verified full archive. No algorithm or per-run budget change.",
+      "changed": {
+        "docs/protocol.md": "a04c4dde73d3a4f085cdd369ff269f0f1e72d5d12f8ed976a3bacd18d8624348",
+        "rhca/llm/calls.py": "82ad9953c1bec551e969a00233c5d65196b0a3617a4c317afe5b25bb616caba8",
+        "rhca/llm/codex.py": "13cb94767c277ee67c0b1ec365ff539f0fecf9350f2e615081d117bafd10abd9",
+        "rhca/llm/quota.py": "93520db596d0d18369e96d80b3686dbdccbdc1a2478afb6c6ae23db0af66050a",
+        "rhca/llm/transport.py": "8c5a97b483f9843dfa53e8df165d7ff33a7b6274f7faab1d24ca5ec951326e6f",
+        "rhca/study/runner.py": "251f12fee08d857436a76a9cd1aa6f7075b3a9132a3dfbdfa7145e9fed978065",
+        "rhca/study/verify.py": "1555b26ee2db32953cfb097ca664daa30de83d6be5934b5a5be4f355085471d3"
+      },
+      "source_sha256": "4109fd9aa67513d5deb98cc5c6eb025a82877d81135518d668686d73423fb316",
+      "git": {
+        "commit": "bd2c86a5c59c04085b7d24d7aa0715f9527f2518",
+        "clean": false
+      }
+    },
+    {
+      "at": "2026-12-12T14:16:53Z",
+      "reason": "User requested stopping and archiving GPT on 2026-12-12 and starting 115 new model-backed designs with official DeepSeek-V4.1-Flash High. Retain original seeds, panels, 10/10/5 repeats, search algorithms, budgets and prompts. Reuse only the 25 verified model-free baselines. Seal the new batch and request identity, check the served model, and audit all final replays and trajectories.",
+      "changed": {
+        "configs/study.yaml": "82b0dc60e8033ff6d70239c6b6bc3ad606a4c5e27f24d953af805fa6ebc3c8e1",
+        "docs/protocol.md": "8bec56d49d8b234a64f031fea3e09bd2bf72f96b9dd614c88f8ac2e381678d34",
+        "rhca/llm/calls.py": "a2a430612df1617538b3e32373be4c2d01b7bd9545ea4be772447e34b526ce26",
+        "rhca/llm/transport.py": "923d978d7d8f4dba252b2498cbfec962bc015352519dc03e72be47708fda75a3",
+        "rhca/study/report.py": "0b91dfa0fc5acc2971c3462381b1112e4920a23e0cd04b3de796276e9dcf5599"
+      },
+      "source_sha256": "f09f479feda186fed0445b172cd8f3f0fc9087559bf9dbe6b46131ac56f501d2",
+      "git": {
+        "commit": "bd2c86a5c59c04085b7d24d7aa0715f9527f2518",
+        "clean": false
+      }
+    }
+  ]
 }

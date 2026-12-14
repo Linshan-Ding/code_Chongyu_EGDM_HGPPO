@@ -109,12 +109,46 @@ class Stage:
     def seed(self, method, index):
         return seed_for(f"{self.namespace}/design/{method}/{index}")
 
+    @property
+    def batch_id(self):
+        path = self.root / "batch.json"
+        if not path.exists():
+            return None
+        batch = read_json(path)
+        if batch["namespace"] != self.namespace or batch["tasks"] != [list(t) for t in self.tasks()]:
+            raise StudyError("batch manifest differs from the locked namespace or task matrix")
+        if batch["source_sha256"] != protocol.source_hash():
+            raise StudyError("batch manifest differs from the deployed source")
+        return batch["batch_id"]
+
+    def client_identity(self, method):
+        entry = self.method(method)
+        if not entry["uses_llm"]:
+            return None
+        if self.offline:
+            return stubs.client().identity()
+        return LiveClient(provider(**entry["llm"]), batch_id=self.batch_id).identity()
+
+    def check_run(self, method, index):
+        """Reject a cached result or replay from another model, seed or batch."""
+        path = self.directory(method, index) / "run.json"
+        if not path.exists():
+            return
+        entry = self.method(method)
+        expected = {"method": method, "seed": self.seed(method, index),
+                    "settings": entry["settings"], "budget": entry["budget"],
+                    "client": self.client_identity(method)}
+        stored = read_json(path)
+        if any(stored.get(key) != value for key, value in expected.items()):
+            raise StudyError(f"{method} {index}: stored run has other settings or differs from the registered model/batch")
+
     def results(self, methods=None):
         """Final records of the complete design runs: {(method, index): record}."""
         out = {}
         for method, index in self.tasks(methods):
             path = self.directory(method, index) / "result.json"
             if path.exists():
+                self.check_run(method, index)
                 out[method, index] = read_json(path)
         return out
 
@@ -168,6 +202,7 @@ def design_run(stage, method, index, *, workers=1, concurrency=4, replay=False):
     except Timeout:
         return None
     try:
+        stage.check_run(method, index)
         result = directory / "result.json"
         if result.exists() and not replay:
             return read_json(result)
@@ -180,7 +215,7 @@ def design_run(stage, method, index, *, workers=1, concurrency=4, replay=False):
         elif stage.offline:
             client = stubs.client()
         else:
-            client = LiveClient(provider(**entry["llm"]))
+            client = LiveClient(provider(**entry["llm"]), batch_id=stage.batch_id)
         evaluator = Evaluator(stage.root, entry["budget"]["simulated_orders"], workers=workers)
         started = time.time()
         note = {"at": _now(), "replay": bool(replay), "source_sha256": protocol.source_hash(),
@@ -330,6 +365,13 @@ def _preamble(stage, python, *, key):
         f': "${{{variable}:?set {variable} to the path of the key file before sbatch}}"',
         f'[ -r "${variable}" ] || {{ echo "the key file named by {variable} cannot be read" >&2; exit 2; }}',
     ] if key else []
+    if key and stage.study["llm"].get("backend") == "codex-exec":
+        check = [
+            'if [ -z "${RHCA_CODEX_QUEUE:-}" ]; then',
+            '  command -v "${RHCA_CODEX_EXECUTABLE:-codex}" >/dev/null || '
+            '{ echo "Codex CLI or RHCA_CODEX_QUEUE is required" >&2; exit 2; }',
+            'fi',
+        ]
     return [
         "",
         "set -u",
@@ -391,8 +433,7 @@ def slurm_scripts(stage, *, shards=10, cpus=6, workers=None, memory_gb=24, hours
         f'"$PYTHON" -m rhca.cli status --stage {stage.name} --root "$ROOT" --require-complete',
         f'"$PYTHON" -m rhca.cli evaluate --stage {stage.name} --root "$ROOT" --trajectories --workers {finish_cpus}',
         f'"$PYTHON" -m rhca.cli analyze --stage {stage.name} --root "$ROOT"',
-        f'"$PYTHON" -m rhca.cli verify --stage {stage.name} --root "$ROOT" --workers {finish_cpus} || '
-        'echo "verification found problems: see $ROOT/analysis" >&2',
+        f'"$PYTHON" -m rhca.cli verify --stage {stage.name} --root "$ROOT" --workers {finish_cpus}',
         f'tar czf "$ROOT/../{stage.name}-results.tar.gz" -C "$ROOT" analysis evaluation design',
         f'echo "packed: $ROOT/../{stage.name}-results.tar.gz"',
         "",

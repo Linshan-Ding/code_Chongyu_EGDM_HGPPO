@@ -98,7 +98,7 @@ def local(server, tmp_path, monkeypatch):
     key_file = tmp_path / "key.txt"
     key_file.write_text(f"{KEY}\n", encoding="utf8")
     monkeypatch.setenv("DEEPSEEK_KEY_FILE", str(key_file))
-    p = provider(endpoint=server.url + "/chat/completions", models_endpoint=server.url + "/models",
+    p = legacy_provider(endpoint=server.url + "/chat/completions", models_endpoint=server.url + "/models",
                  retry_seconds=(0, 0))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     return p, opener
@@ -107,11 +107,19 @@ def local(server, tmp_path, monkeypatch):
 MESSAGES = [{"role": "system", "content": "Answer in JSON."}, {"role": "user", "content": "{}"}]
 
 
-def test_default_provider_is_deepseek_flash_at_max_effort():
+def legacy_provider(**overrides):
+    return provider(**{**dict(backend="chat-completions", model="deepseek-flash", reasoning_effort="max",
+                            catalog_name=r"DeepSeek-V4\.1-Flash(?:-\d{4,8})?",
+                            returned_model=r"deepseek-(?:flash|v4\.1-flash)(?:-\d{4,8})?", attempts=6),
+                       **overrides})
+
+
+def test_default_provider_is_deepseek_v41_flash_high():
     p = provider()
-    assert (p.model, p.thinking, p.reasoning_effort) == ("deepseek-flash", "enabled", "max")
+    assert (p.backend, p.endpoint, p.model, p.thinking, p.reasoning_effort) == (
+        "chat-completions", "https://api.deepseek.com/chat/completions", "deepseek-flash", "enabled", "high")
     assert p.timeout_seconds == 3600 and p.key_file_variable == "DEEPSEEK_KEY_FILE"
-    assert p.attempts == 6 and p.retry_seconds == (10, 30, 60, 120, 300)
+    assert p.attempts == 1
 
 
 def test_streamed_request_and_receipt(server, local):
@@ -132,6 +140,27 @@ def test_streamed_request_and_receipt(server, local):
     assert model_info(p, opener=opener)["name"] == "DeepSeek-V4.1-Flash"
     report = probe(p, opener=opener)
     assert report["catalog"]["id"] == "deepseek-flash" and report["content_tokens"] == 20
+
+
+@pytest.mark.parametrize(("field", "value"), [("batch_id", "other"), ("logical_request_hash", "other"),
+                                             ("reasoning_effort", "max"), ("returned_model", "deepseek-v4-pro")])
+def test_formal_flash_receipt_rejects_other_identity(tmp_path, server, local, field, value):
+    from dataclasses import replace
+    from rhca.util import write_json
+    p, opener = local
+    client = LiveClient(replace(p, reasoning_effort="high"), opener=opener, batch_id="fresh-flash")
+    directory = tmp_path / "formal"
+    args = ("design", "Return JSON", {}, 200)
+    result = sealed_call(directory, client, *args)
+    replay = ReplayClient(client.identity())
+    assert sealed_call(directory, replay, *args) == result
+    assert server.requests[0][1]["reasoning_effort"] == "high"
+    response = read_json(directory / "response.json")
+    response["receipt"][field] = value
+    write_json(directory / "response.json", response)
+    with pytest.raises(ValueError, match="receipt"):
+        sealed_call(directory, replay, *args)
+    assert len(server.requests) == 1
 
 
 def test_transport_errors_are_classified(server, local):
