@@ -66,3 +66,11 @@ tardiness = panel["solvers"][solver]["z"][0]
 原始 17 组自动设计方法见[方法登记](../configs/study.yaml)和[实现入口](../rhca/search/__init__.py)。[规则基线](../rhca/baselines/)、[R1](../pce_rework/)、[历史设计内核](../pce2/)以及[当前执行与核验代码](../pce_current/)独立存放。当前唯一部署程序见[部署参数](../pce_current/deployment.json)。
 
 公开数据足以重放冻结程序并重算排名。原模型收发原文、学校作业记录、连接配置、全量事件缓存和旧打包副本保留在本机。仅持有完整原始档案的维护者使用 `python -m pce_current --publish` 重建公开数据。发布程序会校验既有轨迹，并逐项比较原统计结果与压缩数据的独立复算结果。
+
+## 定稿主方法的四组消融数据
+
+[消融数据包](../results/ablation/measurements.json.gz)只存 A1–A4 的 21,600 条逐例结果，按设计编号 0–9 排列。A0 的 5,400 条配对记录通过 `a0` 引用原数据，合并导出共 27,000 条。计算总记录数时避免重复计入 A0。[清单](../results/ablation/manifest.json)记录原始数据、复算代码及测试面板的指纹。
+
+- `index` 为冻结程序的设计编号，`a0` 为相应程序的内容指纹。`plan` 关联清单中的复算设置，`scores` 按变体和面板保存同序的测量向量，字段含义同上。
+- 现用泛化子集在 `formal` 内。独立面板 `generalisation` 对应历史泛化集。合并逐例数据时同时使用面板、位置和种子，不能只靠算例名。
+- `python -m pce_ablation verify` 核对四组逐例记录并复算统计表。逐例导出、完整重算与历史八组消融的索引见[消融实验说明](current-ablation.md)。

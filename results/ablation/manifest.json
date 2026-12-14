@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "sha256": "3ced6ac0b586596991e549058d8dbdb77a68513d3d0d3d7b805bfd227f74c3ab",
+  "plan": {
+    "study": "c292f29fa162ffe4952699441765d9c6623bf7bc3b56ba37beb1a5af3f833c27",
+    "replay_code": "f87ab2b9d6f6be9f8bb129715317a800ede8cee0dd6a8f0929c9b06ec72914c9",
+    "panels": {
+      "formal": "1a970f4221425e57bb571638c868713d0b763c2c8ed0d4cff84db2778975ca73",
+      "confirmatory": "2893e8153b879c53f4bd5a309f0c9ad9f82a341e435204bc2fbe5adcb8092023",
+      "generalisation": "b6441e38b2644058d6fb44075a485c5773e19157619345d8034f3df40418cf9d",
+      "tiny": "7c1d2ec8b3f989f75e27be0abc7427ad0d72aa4e91e621698f25d4309d312358"
+    },
+    "reference": "A0",
+    "variants": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ],
+    "primary": [
+      "main",
+      "d4",
+      "generalisation"
+    ],
+    "analysis": "variant minus A0, two-sided sign flips by design, Holm across all contrasts"
+  },
+  "designs_per_arm": 10,
+  "reused_A0": 5400,
+  "variant_observations": 21600,
+  "total_observations": 27000,
+  "comparisons": 12
+}

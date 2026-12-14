@@ -8,7 +8,15 @@
 
 [当前结果报告](results/RESULTS.md) · [排名](results/formal-ranking.csv) · [动作核验](results/formal-actions.csv) · [十次设计](results/formal-designs.csv)
 
-在已有 312 个算例上，主方法在主集、D4 和泛化集的平均拖期分别为 13.066、20.806 和 19.436 分钟，三项均排第一。与每项最佳对照相比，仅主集在 18 项比较校正后达到显著。全部 6,180 条主方法轨迹均无接替或主动等待。主方法在查看结果后选定，原预实验的 D4 条件未通过，各方法原搜索和筛选条件仍有差异。这些结果属于回顾性比较。
+在与六组既有对照的 312 例比较中，主方法在主集、D4 和泛化集的平均拖期分别为 13.066、20.806 和 19.436 分钟，三项均排第一。与每项最佳对照相比，仅主集在 18 项比较校正后达到显著。全部 6,180 条主方法轨迹均无接替或主动等待。主方法在查看结果后选定，原预实验的 D4 条件未通过，各方法原搜索和筛选条件仍有差异。这些结果属于回顾性比较。
+
+## 定稿主方法的消融
+
+[四个变体与实验设计](docs/current-ablation.md) · [实验报告](results/ablation/RESULTS.md) · [逐项均值](results/ablation/summary.csv) · [配对检验](results/ablation/contrasts.csv) · [新增逐例数据](results/ablation/measurements.json.gz)
+
+以定稿主方法 A0 的 10 个冻结程序为参照，A1–A4 分别移除短期预测订单、压力权重调节、产能终评项和前瞻仿真。每个变体评估相同的 540 个算例，共 21,600 条变体记录。现用与历史面板分别报告。关闭短期预测或前瞻仿真后，主集、D4 与泛化集的平均拖期均上升。
+
+[原 PCE 的八组消融](docs/current-ablation.md#历史研究与补充分析)保留为历史研究与补充分析，其原始代码、程序和逐例数据保持不变。
 
 ## 离线复核结果
 
@@ -20,6 +28,9 @@ python -m pce_current
 python -m pce_current --replay formal pce-no-replacement-no-wait 1 0
 python -m pce_current --replay formal eoh 0 0
 python -m pce_current --export runs/measurements.csv
+python -m pce_ablation verify
+python -m pce_ablation replay A4 0 formal 32
+python -m pce_ablation export runs/ablation.csv
 ```
 
 [公开数据与字段说明](docs/public-data.md) · [数据清单](results/manifest.json) · [逐例数据与程序](results/study.json.gz)
@@ -43,7 +54,7 @@ python -m pce_current --export runs/measurements.csv
 ## 自检和原始研究流程
 
 ```bash
-python -m pytest -q tests/test_public_results.py tests/test_pce_current.py
+python -m pytest -q tests/test_public_results.py tests/test_pce_current.py tests/test_pce_ablation.py
 python -m pytest -q
 python -m rhca.cli preflight --offline
 ```
