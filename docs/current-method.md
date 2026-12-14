@@ -1,6 +1,6 @@
 # 主方法定稿 · 同时关闭资源接替与主动等待
 
-[当前实现](../pce_current/policy.py) · [默认参数](../pce_current/deployment.json) · [完整结果](../results/RESULTS.md) · [逐组动作核验](../results/formal-actions.csv)
+[当前实现](../pce_current/policy.py) · [默认参数](../pce_current/deployment.json) · [完整结果](../results/RESULTS.md) · [逐组动作核验](../results/formal-actions.csv) · [定稿主方法的消融](current-ablation.md)
 
 当前唯一主方法为 `pce-no-replacement-no-wait`，固定 `replace=False` 和 `wait=0.0`。部署入口、5 次预实验、10 次正式设计以及三套历史面板都采用这两个限制。每次保留该设计的其余参数，旧版本不再参加排名。
 
