@@ -1,0 +1,64 @@
+{
+ "gap_total": 0.5596121905249429,
+ "gap": {
+  "D1": {
+   "cases": 48,
+   "pce": 6.3966308367919655,
+   "rc": 6.296316658894208,
+   "share_of_cases": 0.3333333333333333
+  },
+  "D3": {
+   "cases": 48,
+   "pce": 16.537391936893645,
+   "rc": 16.104557189680186,
+   "share_of_cases": 0.3333333333333333
+  },
+  "D4": {
+   "cases": 48,
+   "pce": 16.81960245805593,
+   "rc": 15.673914811592315,
+   "share_of_cases": 0.3333333333333333
+  }
+ },
+ "d4_share": 0.6824295264123917,
+ "pce_higher_cases": 98,
+ "cases": 144,
+ "coverage_validation": {
+  "n": 78,
+  "rho": -0.046641330955699535,
+  "p_value": 0.6851134621304662
+ },
+ "conditional_children": 1710,
+ "entered_validation": 517,
+ "stopped_in_validation": 369,
+ "promotions": {
+  "unconditional": 14,
+  "conditional": 18,
+  "simplified": 1
+ },
+ "orders": {
+  "pce": 256075.3,
+  "pce-random-cases": 233692.8,
+  "random-edits": 399345.2,
+  "pce-single-agent": 370366.6
+ },
+ "rounds_per_run": {
+  "pce": 31.3,
+  "pce-single-agent": 50.2
+ },
+ "truncated_roles": [],
+ "roles": 14,
+ "r1_leaves": [
+  1,
+  3,
+  3,
+  3,
+  1,
+  1,
+  3,
+  3,
+  1,
+  1
+ ],
+ "r1_truncated": 0
+}

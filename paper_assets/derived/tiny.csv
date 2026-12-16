@@ -1,0 +1,4 @@
+shop,cases,proven,zero,mean_bound,time_limit,runs_checked,case_means_checked,below,least_gap
+T1,12,10,6,0.9424900091514847,,,,,
+T2,12,11,12,8.370222177236751e-17,,,,,
+all,24,21,18,0.47124500457574237,300.0,167,4008,0,-9.547918011776346e-15

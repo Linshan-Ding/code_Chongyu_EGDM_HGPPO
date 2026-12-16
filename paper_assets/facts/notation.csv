@@ -3,101 +3,125 @@ symbol,meaning,defined_in
 K,number of stages,III-A
 k,stage index,III-A
 \mathcal{M}_k,cells of stage k,III-A
+\mathcal{M},set of all cells,III-A
 m,cell index,III-A
+\mathcal{Q},set of resources (workers and robots),III-A
 \mathcal{H},set of workers,III-A
 \mathcal{R},set of robots,III-A
 q,resource index,III-A
-\tau_{q m m'},relocation time of resource q from cell m to cell m',III-A
-\delta,minimum dwell time between reconfigurations,III-A
+h,worker index,III-A
+r,robot index,III-A
+j,order index,III-A
 \mathcal{V},set of products,III-A
 v,product index,III-A
-j,order index,III-A
 v_j,product of order j,III-A
 a_j,release time of order j,III-A
 d_j,due date of order j,III-A
 \mathcal{K}_v,route of product v (increasing subset of stages),III-A
-\mathcal{M},set of all cells,III-A
-\mathcal{Q},set of resources (workers and robots),III-A
-h,worker index,III-A
-r,robot index,III-A
-b_{v k},base processing time of product v at stage k,III-A
-\phi^{\mathrm{H}}_{h k},efficiency of worker h at stage k,III-A
-\phi^{\mathrm{R}}_{r k},efficiency of robot r at stage k,III-A
-\gamma_{h r k},collaboration factor of worker h and robot r at stage k,III-A
+b_{vk},base processing time of product v at stage k,III-A
+\phi^{\mathrm{H}}_{hk},efficiency of worker h at stage k,III-A
+\phi^{\mathrm{R}}_{rk},efficiency of robot r at stage k,III-A
+\gamma_{hrk},collaboration factor of worker h and robot r at stage k,III-A
+W_v,minimum route work of product v,III-A
+\bar{W},mean minimum route work over the products,III-A
+\tau_{qmm'},relocation time of resource q from cell m to cell m',III-A
+\delta,minimum dwell time between reconfigurations,III-A
 \mathcal{J},set of orders of an instance,III-B
-C_j,completion time of order j,III-B
-\bar{T},mean order tardiness of a case,III-B
-o,operation index,III-B
 \mathcal{O},set of operations,III-B
+o,operation index,III-B
 k_o,stage of operation o,III-B
 S_o,start time of operation o,III-B
 m_o,cell of operation o,III-B
 \mu_o,execution mode of operation o,III-B
 p_o,processing time of operation o in its mode,III-B
-x_{q m}(t),configuration indicator of resource q at cell m at time t,III-B
-o_1(j),first operation of order j,III-B
-\prec,route precedence between operations of one order,III-B
 \mathcal{Q}_o,resources of the mode of operation o,III-B
-\mathcal{Q}_k,resources that can serve stage k,III-B
+x_{qm}(t),configuration indicator of resource q at cell m at time t,III-B
+C_j,completion time of order j,III-B
+\bar{T},mean order tardiness of a case,III-B
+\prec,route precedence between operations of one order,III-B
+o_1(j),first operation of order j,III-B
 t_0,time of a reconfiguration,III-B
 \tilde{m},cell index in the move constraint,III-B
-t,event time,III-C
-s_t,state at event time t,III-C
-\alpha_t,composite action at event time t,III-C
-\mathcal{A}(s_t),feasible composite actions at state s_t,III-C
-P,scheduling program,III-C
-L,relocation plan,III-C
-\Sigma,operation starts chosen at an event,III-C
-\boldsymbol{\omega},observable switch features,IV-A
-c,switch condition expression,IV-A
-\ell,leaf of a program,IV-A
-w_\ell,neighbor width of leaf l,IV-A
-\beta_\ell,due-date buffer of leaf l in units of the horizon,IV-A
-\bar{W},mean minimum route work of the products (horizon),IV-A
-z,projected tardiness of a layout,IV-A
-f,projected flow time of a layout,IV-A
-\theta_\ell,margin of leaf l for leaving the anchor plan,IV-A
-\sigma_\ell,number of trial starts of leaf l,IV-A
-P^\star,incumbent program,IV-B
-\Pi,population of programs,IV-B
-\psi,hypothesis of the diagnosis agent,IV-B
-e,edit proposed by the design agent,IV-C
-c_e,condition stated with edit e,IV-C
-P^{\mathrm{u}}_e,unconditional child of edit e,IV-C
-P^{\mathrm{c}}_e,conditional child of edit e,IV-C
-\mathcal{D},ordered case set of a paired comparison,IV-D
-\bar{T}_i,mean tardiness of a program on case i,IV-D
-i,case index,IV-D
-\Delta_{\mathcal{D}},paired mean difference in tardiness on case set D,IV-D
-\mathcal{D}^{\mathrm{dis}},discovery cases of a round,IV-D
-\hat{e},edit forwarded to confirmation,IV-D
-\mathcal{D}^{\mathrm{A}},first confirmation panel of a round,IV-D
-\mathcal{D}^{\mathrm{B}},second confirmation panel of a round,IV-D
-\varepsilon,numerical tolerance of a paired difference,IV-D
-X,child under the eligibility rule,IV-D
-\mathcal{D}^{\mathrm{pro}},promotion cases of a round,IV-D
-P_0,cold program,IV-E
-N,number of design runs,IV-E
-R,number of rounds of a run,IV-E
-n,run index,IV-E
-\nu,round index,IV-E
-\mathcal{D}^{\mathrm{sel}},selection panel,IV-E
-\mathcal{Z},archive of all runs,IV-E
-E,eligible children of a round,IV-E
-\Lambda,promotion lineup of a round,IV-E
-\mathcal{L},candidate relocation plans of an event,IV-E
-L_0,anchor plan of a leaf,IV-E
-L^\ast,chosen relocation plan,IV-E
-\rho,load ratio,V-A
+\mathcal{Q}_k,resources that can serve stage k,III-B
+t,event time,IV-A
+s_t,state at event time t,IV-A
+\alpha_t,composite action at event time t,IV-A
+L,relocation plan,IV-A
+\Sigma,operation starts committed at an event,IV-A
+\mathcal{A}(s_t),feasible composite actions at state s_t,IV-A
+\pi_{\boldsymbol\theta},FARS with parameter vector theta,IV-A
+\boldsymbol\theta,parameter vector of FARS,IV-A
+\Theta,box of parameter bounds,IV-A
+w,forecast window in orders,IV-A
+F,number of forecast orders,IV-A
+B,shortlist width in single moves,IV-A
+\lambda_{\mathrm{c}},clearance weight,IV-A
+\lambda_{\mathrm{f}},flow weight,IV-A
+\beta,due buffer in units of the mean minimum route work,IV-A
+\lambda_\tau,travel weight,IV-A
+\xi,look-ahead parameter of the ATC index,IV-A
+g,gain of the pressure response,IV-A
+\omega,case drawn from the instance generator,IV-A
+\mathcal{G},instance generator,IV-A
+\mathcal{N}_t,the w orders released last before t,IV-B
+\mathcal{N}^-_t,the w orders released before those of N_t,IV-B
+\sigma_v(\mathcal{N}),share of product v in an order set,IV-B
+D_t,mix distance between the two windows,IV-B
+\psi(\mathcal{N}),estimated arrival rate of an order set,IV-B
+a^{\min}_{\mathcal{N}},first release time in an order set,IV-B
+a^{\max}_{\mathcal{N}},last release time in an order set,IV-B
+\Delta_0,prior gap between arrivals,IV-B
+\iota_t,inertia of the blended rate,IV-B
+\hat\psi_t,blended arrival rate,IV-B
+\Delta_t,forecast gap between arrivals,IV-B
+a^{\max}_t,last release time in N_t,IV-B
+i,running index of a forecast order or of a parent,IV-B
+\hat a_i,release time of forecast order i,IV-B
+\hat d_i,due date of forecast order i,IV-B
+A_t,median due-date allowance of the recent orders,IV-B
+\hat v_i,product of forecast order i,IV-B
+n_v(\mathcal{N}),number of orders of product v in an order set,IV-B
+\Delta^{\mathrm{f}}_t,mean inter-arrival gap of the recent window,IV-C
+\Delta^{\mathrm{s}}_t,mean inter-arrival gap of the previous window,IV-C
+\nu_t,rush of arrivals,IV-C
+n^{\mathrm{d}}_t,released unfinished orders due within one mean route work,IV-C
+\chi_t,demand pressure,IV-C
+I_t,intensity of the pressure response,IV-C
+\lambda_{\mathrm{c}}(t),adapted clearance weight,IV-C
+\lambda_\tau(t),adapted travel weight,IV-C
+\beta(t),adapted due buffer,IV-C
+p,processing time of a candidate start in its cell,IV-D
+\varsigma,slack of a candidate start,IV-D
+\bar p,mean processing time of the candidate starts,IV-D
+Z,projected tardiness of a rollout,IV-D
+\Phi,projected flow time of a rollout,IV-D
+\hat C_j,projected completion time of order j,IV-D
+\hat{\mathcal{J}}_t,released unfinished and forecast orders at time t,IV-D
+J(L),cost of relocation plan L,IV-D
+\tau(L),total travel time of the moves of plan L,IV-D
+c_k(L),clearance time of stage k under plan L,IV-D
+c,time variable of the clearance equation,IV-D
+\varphi_m(L),relative speed of cell m under plan L,IV-D
+e_m(L),time until cell m becomes available under plan L,IV-D
+\ell_k,medium-term load of stage k,IV-D
+L^\star,chosen relocation plan,IV-D
+\mathcal{C},candidate starts of an event,IV-D
+z_\omega(\boldsymbol\theta),mean tardiness of FARS with theta on case omega,IV-E
+\bar z,mean tardiness over all development cases,IV-E
+\bar z_{\mathrm{D4}},mean tardiness over the D4 development cases,IV-E
+\bar z_{1.2},mean tardiness over the high-load development cases,IV-E
+\bar e,mean excess over the starting values,IV-E
+\boldsymbol\theta_0,starting values of the parameters,IV-E
+f,score of a parameter vector on the development cases,IV-E
+f^{\mathrm{val}},score on the validation cases,IV-E
+\mathcal{Z},archive of evaluated parameter vectors,IV-E
+\mathcal{P},finalists of a design run,IV-E
+\boldsymbol\theta^\star,parameters returned by a design run,IV-E
+\mathcal{D},development cases,IV-E
+\mathcal{D}^{\mathrm{val}},validation cases,IV-E
+\rho,nominal load of the bottleneck stage,V-A
 \eta,relocation-time multiplier of an instance,V-A
-\kappa_j,due-date allowance factor of order j,V-A
-W_v,minimum route work of product v,V-A
-\xi,ATC look-ahead parameter,V-A
-g,congestion index of the deployed program,V-E
-c_1,first condition of the deployed program,V-E
-c_2,second condition of the deployed program,V-E
-c_3,third condition of the deployed program,V-E
-w,neighbor width of the reached leaf,V-E
-\sigma,number of trial starts of the reached leaf,V-E
-\beta,due-date buffer of the reached leaf,V-E
-\lambda,base arrival rate,S1
+\kappa_j,due-date factor of order j,V-A
+\hat{A}_{12},Vargha-Delaney effect size,V-A
+\Delta,difference of mean tardiness between FARS and a compared method,V-B
+p_{\mathrm{Holm}},Holm-adjusted p-value,V-B

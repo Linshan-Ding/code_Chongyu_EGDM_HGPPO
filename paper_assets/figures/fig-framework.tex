@@ -1,0 +1,112 @@
+% Fig. 2 of the manuscript: FARS and its LLM-guided evolution. Two columns, 181 mm.
+% (a) offline evolution (pce2/search.py:163-287): archive of evaluated parameter vectors, three parents chosen by
+%     complementary criteria with the foci overall, shock and stability, one LLM request per parent with three
+%     proposals, bound and duplicate checks, simulation on the 144 development cases, three generations, finalists on
+%     the 36 validation cases, selection by 0.4 development score + 0.6 validation score.
+% (b) one decision of FARS (pce2/policy.py:348-370): pressure and adapted weights, forecast orders, relocation plans
+%     scored by rollouts, dispatch trials scored by rollouts, composite action checked by the simulator.
+% The LLM tile is the neutral icon of scifig-preamble.tex: the design runs used DeepSeek-V4.1-Flash.
+\documentclass[border=1pt]{standalone}
+\def\neutralagent{}
+\input{scifig-preamble}
+\usepackage{amsmath}
+\tikzset{
+  ptitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt},
+  box/.style={draw, rounded corners=1.6pt, line width=0.55pt, inner sep=1.3pt, font=\scriptsize, align=center,
+              fill=oisky!14},
+  key/.style={box, fill=oiorange!22, line width=0.8pt},
+  llm/.style={box, fill=oiblue!10, line width=0.8pt},
+  sim/.style={box, fill=oigreen!14},
+  chip/.style={draw=oigray, rounded corners=1.1pt, line width=0.4pt, inner sep=1.1pt, font=\scriptsize,
+               align=center, fill=oigray!7},
+  arr/.style={-{Stealth[length=1.6mm]}, line width=0.7pt},
+  back/.style={-{Stealth[length=1.5mm]}, line width=0.55pt, dashed, rounded corners=2pt},
+  thin/.style={line width=0.45pt},
+  lab/.style={font=\scriptsize, inner sep=0.8pt},
+  sep/.style={line width=0.4pt, oigray!60, dash pattern=on 1.5pt off 1.5pt}}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}
+  % ======================= (a) offline evolution =======================
+  \node[ptitle] at (0,0) {(a) Offline: LLM-guided evolution of the parameters $\boldsymbol{\theta}$};
+  % start and archive
+  \node[chip, minimum width=15mm, minimum height=7mm] (start) at (9mm,-10.5mm)
+    {start\\[-1pt]$\boldsymbol{\theta}_0$};
+  \node[box, fill=oigreen!10, minimum width=24mm, minimum height=9.5mm] (arch) at (9mm,-24mm)
+    {archive $\mathcal{Z}$ of evaluated\\[-1pt]$\boldsymbol{\theta}$ with tardiness by\\[-1pt]scenario, load and size};
+  \draw[arr] (start) -- (arch);
+  % three parents
+  \node[chip, text width=21mm, minimum height=5.2mm] (p1) at (38.5mm,-12.5mm) {least score\\[-1pt]\emph{focus: overall}};
+  \node[chip, text width=21mm, minimum height=5.2mm] (p2) at (38.5mm,-24mm) {least D4 mean\\[-1pt]\emph{focus: shock}};
+  \node[chip, text width=21mm, minimum height=5.2mm] (p3) at (38.5mm,-35.5mm)
+    {least mean + 0.4 excess\\[-1pt]\emph{focus: stability}};
+  \node[lab, anchor=south] at (38.5mm,-8.2mm) {three parents};
+  \foreach \p in {p1,p2,p3} \draw[arr] (arch.east) -- (\p.west);
+  % LLM variation operator
+  \node[llm, text width=21mm, minimum height=31mm] (llm) at (66mm,-24mm) {};
+  \pic[scale=1.15] at (66mm,-12.6mm) {llmagent};
+  \node[lab, align=center, text width=21mm] at (66mm,-27.2mm)
+    {\textbf{LLM variation}\\[-0.5pt]\textbf{operator}\\[2pt]one request per\\[-1pt]parent: parent,\\[-1pt]focus, observed\\[-1pt]elites, bounds};
+  \foreach \p in {p1,p2,p3} \draw[arr] (\p.east) -- (\p.east -| llm.west);
+  % proposals, checks and evaluation
+  \node[chip, text width=17mm, minimum height=7mm] (prop) at (88.4mm,-11.4mm)
+    {3 proposals each\\[-1pt]in JSON};
+  \node[box, text width=17mm, minimum height=7mm] (check) at (88.4mm,-24mm) {check bounds,\\[-1pt]integers, duplicates};
+  \node[sim, text width=17mm, minimum height=8mm] (dev) at (88.4mm,-37mm)
+    {simulate on 144\\[-1pt]development cases};
+  \draw[arr] (llm.east |- prop) -- (prop.west);
+  \draw[arr] (prop) -- (check);
+  \draw[arr] (check) -- (dev);
+  \draw[back] (dev.south) -- ++(0,-3.6mm) -| node[lab, fill=white, pos=0.25] {next generation, three in all}
+    (arch.south);
+  % selection after the loop
+  \node[sim, text width=22mm, minimum height=7.2mm] (fin) at (13.5mm,-55mm)
+    {up to 14 finalists on\\[-1pt]36 validation cases};
+  \node[key, text width=30mm, minimum height=7.2mm] (sel) at (51mm,-55mm)
+    {$\boldsymbol{\theta}^\star$ minimizes 0.4 development\\[-1pt]+ 0.6 validation score};
+  \draw[arr] ([xshift=-4mm]arch.south) -- ([xshift=-4mm]arch.south |- fin.north);
+  \draw[arr] (fin) -- (sel);
+  \node[chip, text width=17mm, minimum height=7.2mm] (froz) at (88.4mm,-55mm) {frozen scheduler\\[-1pt]no LLM online};
+  \draw[arr] (sel) -- (froz);
+  % ======================= (b) online decision =======================
+  \draw[sep] (99.2mm,-1mm) -- (99.2mm,-61mm);
+  \begin{scope}[xshift=101.8mm]
+    \node[ptitle] at (0,0) {(b) Online: decision of FARS at one event};
+    \node[box, fill=oigray!8, text width=17mm, minimum height=7mm] (state) at (9.6mm,-10.5mm)
+      {state $s_t$: released\\[-1pt]orders, layout};
+    % pressure and weights
+    \node[key, text width=17mm, minimum height=8mm] (press) at (9.6mm,-24mm)
+      {pressure $\chi_t$ from\\[-1pt]mix, rush and\\[-1pt]due work};
+    \node[box, text width=17mm, minimum height=7mm] (wts) at (9.6mm,-37.6mm)
+      {capacity weight up,\\[-1pt]travel and buffer\\[-1pt]down by $1+I_t$};
+    \draw[arr] (state) -- (press);
+    \draw[arr] (press) -- (wts);
+    % forecast
+    \node[key, text width=17mm, minimum height=8mm] (fc) at (32mm,-10.5mm)
+      {forecast orders\\[-1pt]from recent\\[-1pt]releases};
+    \draw[arr] (state) -- (fc);
+    % relocation plans and dispatch
+    \node[box, text width=20mm, minimum height=7mm] (plans) at (32mm,-24mm)
+      {plans: no move,\\[-1pt]single and paired\\[-1pt]moves};
+    \node[key, text width=20mm, minimum height=8mm] (rl) at (32mm,-37.6mm)
+      {rollout of released\\[-1pt]and forecast orders\\[-1pt]per plan};
+    \draw[arr] (fc) -- (plans);
+    \draw[arr] (plans) -- (rl);
+    \draw[arr] (wts.east) -- (rl.west);
+    \node[box, text width=19mm, minimum height=8mm] (cost) at (56.4mm,-37.6mm)
+      {plan cost: tardiness,\\[-1pt]flow, clearance,\\[-1pt]travel};
+    \draw[arr] (rl) -- (cost);
+    \node[box, text width=19mm, minimum height=8mm] (disp) at (56.4mm,-24mm)
+      {up to 8 ATC starts\\[-1pt]on the chosen layout};
+    \node[key, text width=19mm, minimum height=7mm] (rd) at (56.4mm,-10.5mm)
+      {rollout per start,\\[-1pt]commit the best,\\[-1pt]repeat};
+    \draw[arr] (cost) -- node[lab, fill=white, right=0.5mm, pos=0.45, anchor=west] {$L^\star$} (disp);
+    \draw[arr] (disp) -- (rd);
+    \node[sim, text width=17mm, minimum height=7mm] (act) at (32mm,-55mm)
+      {action $(L^\star,\Sigma)$\\[-1pt]to the simulator};
+    \draw[arr, rounded corners=2pt] (rd.east) -- ++(3.6mm,0) |- (act.east);
+    \draw[back] (act.west) -- (-1.8mm,-55mm) -- node[lab, fill=white, rotate=90, pos=0.42] {next event}
+      (-1.8mm,-10.5mm) -- (state.west);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

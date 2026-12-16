@@ -1,0 +1,18 @@
+method,name,runs,calls,tokens,orders,stopped
+pce,PCE,10,79.5,632664.9,256075.3,language-model budget exhausted 10
+pce-u-only,PCE-U,10,79.7,461758.0,176779.6,language-model budget exhausted 10
+pce-fixed,PCE-F,10,79.5,683784.8,343404.6,language-model budget exhausted 10
+pce-random-cases,PCE-RC,10,79.6,619895.8,233692.8,language-model budget exhausted 10
+pce-score-only,PCE-S,10,79.9,481394.5,215910.4,language-model budget exhausted 10
+pce-h-only,PCE-H,5,79.4,663142.2,188250.2,language-model budget exhausted 5
+pce-single-agent,PCE-SA,5,77.4,804908.8,370366.6,language-model budget exhausted 3; simulation budget exhausted 2
+pce-population-1,PCE-P1,5,79.2,559201.6,250529.0,language-model budget exhausted 5
+pce-population-3,PCE-P3,5,79.8,587490.2,248048.4,language-model budget exhausted 5
+pce-high-effort,PCE-HE,5,79.8,664844.4,258022.0,language-model budget exhausted 5
+eoh,EoH,10,80.0,612694.9,169620.0,language-model budget exhausted 10
+reevo,ReEvo,10,80.0,423036.2,99990.0,language-model budget exhausted 10
+evodr,EvoDR,10,80.0,495108.9,119790.0,language-model budget exhausted 10
+sampling,LLM sampling,10,80.0,1185548.5,119130.0,language-model budget exhausted 10
+gphh,GPHH,10,0.0,0.0,393831.2,simulation budget exhausted 10
+gphh-10x,GPHH-10$\times$,5,0.0,0.0,3975650.4,simulation budget exhausted 5
+random-edits,Random edits,10,0.0,0.0,399345.2,simulation budget exhausted 10

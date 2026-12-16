@@ -1,13 +1,15 @@
 % Fig. 1 of the manuscript: the RHCA scheduling problem. Two columns, 181 mm.
 % (a) system: ordered stages, one to three parallel cells per stage, one worker and one robot per cell at most, relocation
-%     of idle resources into idle cells (configs/env.yaml, data/generator.py);
-% (b) execution modes and processing times (data/schema.py: p_H = b/e_w, p_R = b/e_r, p_HR = gamma * min(p_H, p_R));
-% (c) decision at an event: state -> program -> composite action (environment/state.py: CompositeAction), hard mask,
-%     next event (configs/env.yaml: ORDER_ARRIVAL, OPERATION_FINISH, RELOCATION_FINISH).
+%     of idle resources into idle cells (rhca/sim/masks.py, rhca/problem/generator.py, docs/benchmark.md);
+% (b) execution modes and processing times (docs/benchmark.md 3.1: p_H = b/e_w, p_R = b/e_r, p_HR = gamma * min);
+% (c) decision at an event: state -> scheduler -> composite action (rhca/sim/masks.py: validate_composite_action),
+%     hard mask, next event (order release, operation completion, relocation completion).
 % The layout in (a) is an illustration with the counts of size S (4 stages, 7 cells, 5 workers, 4 robots); it is not a
 % generated instance.
 \documentclass[border=1pt]{standalone}
+\def\neutralagent{}
 \input{scifig-preamble}
+\usepackage{amsmath}
 \usepackage{fontawesome5}
 \pdfmapfile{+fontawesome5.map}
 \colorlet{movecolor}{oipurple!75!black}
@@ -116,7 +118,7 @@
     % state, program, action
     \node[card, fill=oisky!18, minimum width=13mm, minimum height=9mm] (state) at (7.3mm,-23.4mm) {state\\[-0.5pt]$s_t$};
     \node[card, fill=oiorange!25, minimum width=13mm, minimum height=9mm, line width=0.8pt] (prog) at (23.3mm,-23.4mm)
-      {program\\[-0.5pt]$P$};
+      {scheduler\\[-0.5pt]$\pi_{\boldsymbol{\theta}}$};
     \node[card, fill=oigreen!15, minimum width=14.2mm, minimum height=9mm] (act) at (39.3mm,-23.4mm)
       {action\\[-0.5pt]$\alpha_t=(L,\Sigma)$};
     \draw[flow] (ev1.south) -- (state.north);

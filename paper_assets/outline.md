@@ -30,7 +30,7 @@ evolutionary search nor the LLM variation is compared against the starting param
 4. Forecast-Augmented Rollout Scheduler and Its Evolution
 4.1 Event-Driven Decision Process
 4.2 Order Forecast
-4.3 Pressure-Adaptive Cost Weights
+4.3 Cost Weights Under Demand Pressure
 4.4 Rollout Evaluation of Relocations and Starts
 4.5 LLM-Guided Parameter Evolution
 5. Computational Experiments

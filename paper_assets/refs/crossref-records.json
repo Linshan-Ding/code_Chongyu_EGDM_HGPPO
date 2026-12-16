@@ -1812,5 +1812,269 @@
    ],
    "publisher": "Institute for Operations Research and the Management Sciences (INFORMS)"
   }
+ },
+ "batch5": {
+  "bertsekas1997rollout": {
+   "doi": "10.1023/A:1009635226865",
+   "title": "Rollout algorithms for combinatorial optimization",
+   "venue": "J. Heuristics",
+   "year": 1997,
+   "volume": "3",
+   "issue": "3",
+   "page": "245--262",
+   "authors": [
+    "Bertsekas, Dimitri P.",
+    "Tsitsiklis, John N.",
+    "Wu, Cynara"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "bent2004scenario": {
+   "doi": "10.1287/opre.1040.0124",
+   "title": "Scenario-based planning for partially dynamic vehicle routing with stochastic customers",
+   "venue": "Oper. Res.",
+   "year": 2004,
+   "volume": "52",
+   "issue": "6",
+   "page": "977--987",
+   "authors": [
+    "Bent, Russell W.",
+    "Van Hentenryck, Pascal"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "vanhentenryck2006online": {
+   "doi": "10.7551/mitpress/5140.001.0001",
+   "title": "Online Stochastic Combinatorial Optimization",
+   "venue": "MIT Press",
+   "year": 2006,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "authors": [
+    "Van Hentenryck, Pascal",
+    "Bent, Russell"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "powell2019unified": {
+   "doi": "10.1016/j.ejor.2018.07.014",
+   "title": "A unified framework for stochastic optimization",
+   "venue": "Eur. J. Oper. Res.",
+   "year": 2019,
+   "volume": "275",
+   "issue": "3",
+   "page": "795--821",
+   "authors": [
+    "Powell, Warren B."
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "vieira2003rescheduling": {
+   "doi": "10.1023/A:1022235519958",
+   "title": "Rescheduling manufacturing systems: A framework of strategies, policies, and methods",
+   "venue": "J. Sched.",
+   "year": 2003,
+   "volume": "6",
+   "issue": "1",
+   "page": "39--62",
+   "authors": [
+    "Vieira, Guilherme E.",
+    "Herrmann, Jeffrey W.",
+    "Lin, Edward"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "hansen2001cmaes": {
+   "doi": "10.1162/106365601750190398",
+   "title": "Completely derandomized self-adaptation in evolution strategies",
+   "venue": "Evol. Comput.",
+   "year": 2001,
+   "volume": "9",
+   "issue": "2",
+   "page": "159--195",
+   "authors": [
+    "Hansen, Nikolaus",
+    "Ostermeier, Andreas"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "liu2024lmea": {
+   "doi": "10.1109/CEC60901.2024.10611913",
+   "title": "Large language models as evolutionary optimizers",
+   "venue": "Proc. IEEE Congr. Evol. Comput. (CEC)",
+   "year": 2024,
+   "volume": null,
+   "issue": null,
+   "page": "1--8",
+   "authors": [
+    "Liu, Shengcai",
+    "Chen, Caishun",
+    "Qu, Xinghua",
+    "Tang, Ke",
+    "Ong, Yew-Soon"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "liu2024llambo": {
+   "doi": null,
+   "title": "Large language models to enhance {Bayesian} optimization",
+   "venue": "Proc. 12th Int. Conf. Learn. Represent. (ICLR)",
+   "year": 2024,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "authors": [
+    "Liu, Tennison",
+    "Astorga, Nicol{\\'a}s",
+    "Seedat, Nabeel",
+    "van der Schaar, Mihaela"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "zhang2023llmhpo": {
+   "doi": null,
+   "title": "Using large language models for hyperparameter optimization",
+   "venue": "arXiv:2312.04528",
+   "year": 2023,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "authors": [
+    "Zhang, Michael R.",
+    "Desai, Nishkrit",
+    "Bae, Juhan",
+    "Lorraine, Jonathan",
+    "Ba, Jimmy"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "xu2026coee": {
+   "doi": "10.1109/TEVC.2026.3756712",
+   "title": "Large language model-driven cooperative operator ensemble evolution for permutation flow shop scheduling",
+   "venue": "IEEE Trans. Evol. Comput.",
+   "year": 2026,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "authors": [
+    "Xu, Rui",
+    "Liao, Yufan",
+    "Lv, Haoze",
+    "Liu, Shengcai",
+    "Mei, Yi",
+    "Tang, Ke"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "li2026lotstreaming": {
+   "doi": "10.1109/TEVC.2025.3556186",
+   "title": "{LLM}-assisted automatic memetic algorithm for lot-streaming hybrid job shop scheduling with variable sublots",
+   "venue": "IEEE Trans. Evol. Comput.",
+   "year": 2026,
+   "volume": "30",
+   "issue": "4",
+   "page": "1377--1389",
+   "authors": [
+    "Li, Rui",
+    "Wang, Ling",
+    "Sang, Hongyan",
+    "Yao, Lizhong",
+    "Pan, Lijun"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "yu2026lsh": {
+   "doi": "10.1109/TEVC.2026.3655772",
+   "title": "Automated scheduling heuristic generation and evaluation via large language model",
+   "venue": "IEEE Trans. Evol. Comput.",
+   "year": 2026,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "authors": [
+    "Yu, Fei",
+    "Gao, Liang",
+    "Li, Xinyu",
+    "Lu, Chao",
+    "Liu, Qihao"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "han2026instancebias": {
+   "doi": "10.1109/TEVC.2026.3735709",
+   "title": "Parametric knowledge cannot overcome instance bias in {LLM}-based automated algorithm design",
+   "venue": "IEEE Trans. Evol. Comput.",
+   "year": 2026,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "authors": [
+    "Han, Lu",
+    "Wang, Tonghao",
+    "Wang, Handing"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "sobania2025llmgp": {
+   "doi": "10.1109/TEVC.2024.3410873",
+   "title": "A comparison of large language models and genetic programming for program synthesis",
+   "venue": "IEEE Trans. Evol. Comput.",
+   "year": 2025,
+   "volume": "29",
+   "issue": "4",
+   "page": "1434--1448",
+   "authors": [
+    "Sobania, Dominik",
+    "Petke, Justyna",
+    "Briesch, Martin",
+    "Rothlauf, Franz"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "jiang2026editorial": {
+   "doi": "10.1109/TEVC.2026.3704808",
+   "title": "Guest editorial: Evolutionary computation meets large language models",
+   "venue": "IEEE Trans. Evol. Comput.",
+   "year": 2026,
+   "volume": "30",
+   "issue": "4",
+   "page": "1330--1332",
+   "authors": [
+    "Jiang, Min",
+    "Feng, Liang",
+    "Zhang, Qingfu",
+    "Tan, Kay Chen"
+   ],
+   "verified": "OpenAlex record (get_work) and, for IEEE items, api.crossref.org, 2026-12-16"
+  },
+  "vargha2000a12": {
+   "doi": "10.3102/10769986025002101",
+   "title": "A critique and improvement of the {CL} common language effect size statistics of {McGraw} and {Wong}",
+   "venue": "J. Educ. Behav. Stat.",
+   "year": 2000,
+   "volume": "25",
+   "issue": "2",
+   "page": "101--132",
+   "authors": [
+    "Vargha, Andr{\\'a}s",
+    "Delaney, Harold D."
+   ],
+   "verified": "OpenAlex record (get_work), 2026-12-16"
+  },
+  "mann1947test": {
+   "doi": "10.1214/aoms/1177730491",
+   "title": "On a test of whether one of two random variables is stochastically larger than the other",
+   "venue": "Ann. Math. Stat.",
+   "year": 1947,
+   "volume": "18",
+   "issue": "1",
+   "page": "50--60",
+   "authors": [
+    "Mann, H. B.",
+    "Whitney, D. R."
+   ],
+   "verified": "OpenAlex record (get_work), 2026-12-16"
+  }
  }
 }

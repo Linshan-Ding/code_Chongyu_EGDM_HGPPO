@@ -1,0 +1,49 @@
+{
+ "best_control": {
+  "main": "random-edits",
+  "d4": "pce-random-cases",
+  "generalisation": "pce-revised",
+  "unseen": "pce-random-cases",
+  "tight": "eoh",
+  "stress": "pce-random-cases"
+ },
+ "criterion": {
+  "main": {
+   "cases": 72,
+   "fars": 10.673376039051979,
+   "best_control": "gphh-10x",
+   "best_mean": 11.082819631625892,
+   "below": 5,
+   "designs": 5,
+   "passed": true
+  },
+  "d4": {
+   "cases": 48,
+   "fars": 18.84648664814702,
+   "best_control": "pce-revised",
+   "best_mean": 18.476421203300717,
+   "below": 1,
+   "designs": 5,
+   "passed": false
+  },
+  "generalisation": {
+   "cases": 60,
+   "fars": 20.36295582319718,
+   "best_control": "eoh",
+   "best_mean": 20.94900663233867,
+   "below": 5,
+   "designs": 5,
+   "passed": true
+  }
+ },
+ "pilot_usage": {
+  "calls": 9.0,
+  "output_tokens": 39965.4,
+  "simulated_orders": 149572.8
+ },
+ "design_count_controls": 50,
+ "control_episodes": 15600,
+ "control_reconfigurations": 896188,
+ "fars_episodes": 3120,
+ "orders_formal_per_design": 28600
+}
