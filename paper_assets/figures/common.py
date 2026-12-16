@@ -7,26 +7,20 @@ import matplotlib as mpl
 from scifig_style import CYCLE, MM, OI, use_scifig  # noqa: F401
 
 REPO = Path(__file__).resolve().parents[2]
-MAN = REPO / "outputs" / "manuscript"
-ABL = REPO / "outputs" / "pce-ablation-v1"
+RESULTS = REPO / "results"
 DERIVED = REPO / "paper_assets" / "derived"
 COL1, COL2 = 88.0, 181.0            # IEEE column and page widths (88.9 mm, 181.8 mm) less a small margin
 
-PCE, PCET, PCEU, LLM = "pce-incumbent-only", "fixed-pooled", "pce-u-only", "always"
-ARMS = (PCE, PCET, PCEU)
-BASELINES = ("eoh", "evodr", "Urgent-ATC", "Graph-Residual", "Periodic-ATC", "RH-ALNS", "RH-MILP")
-NAME = {PCE: "PCE", PCET: "PCE-T", PCEU: "PCE-U", LLM: "PCE-T+LLM", "eoh": "EoH", "evodr": "EvoDR",
-        "Graph-Residual": "Graph-Residual", "Urgent-ATC": "Urgent-ATC", "Periodic-ATC": "Periodic-ATC",
-        "RH-ALNS": "RH-ALNS", "RH-MILP": "RH-MILP"}
-# One color per method in every figure; PCE is vermilion throughout.
-COLOR = {PCE: OI["vermilion"], PCET: OI["blue"], PCEU: OI["green"], LLM: OI["orange"], "eoh": OI["purple"],
-         "evodr": OI["gray"]}
-LINE = {PCE: "-", PCET: "--", PCEU: ":", LLM: "-.", "eoh": (0, (4, 1.5)), "evodr": (0, (1, 1))}
-MARK = {PCE: "o", PCET: "s", PCEU: "^", LLM: "D", "eoh": "x", "evodr": "+"}
-SEEDS = (101, 211, 307)
-SEED_NAME = {101: "A", 211: "B", 307: "C"}
-SEED_LINE = {101: "-", 211: "--", 307: ":"}
+FARS = "pce-no-replacement-no-wait"
+CONTROLS = ("pce-revised", "pce-random-cases", "eoh", "random-edits", "gphh-10x", "pce-single-agent")
+NAME = {FARS: "FARS", "pce-revised": "PCE-R", "pce-random-cases": "PCE-RC", "eoh": "EoH", "random-edits": "RE",
+        "gphh-10x": "GPHH-10×", "pce-single-agent": "PCE-SA"}
+SETS = ("main", "d4", "generalisation")
+SET_NAME = {"main": "Main set", "d4": "D4 set", "generalisation": "Generalization set"}
+SET_COLOR = {"main": OI["blue"], "d4": OI["vermilion"], "generalisation": OI["green"]}
+SET_MARK = {"main": "o", "d4": "s", "generalisation": "^"}
 SIZE_COLOR = {"S": OI["sky"], "M": OI["blue"], "L": "#0B3C5D"}
+SIZE_MARK = {"S": "o", "M": "s", "L": "^"}
 
 
 def setup(width_mm, height_mm):

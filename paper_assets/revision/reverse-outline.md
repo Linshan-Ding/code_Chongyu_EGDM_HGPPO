@@ -1,79 +1,65 @@
 # Reverse outline (first sentence of every paragraph)
 
-- (main.tex) In reconfigurable human--robot collaborative assembly, workers and robots move between cells while orders arrive, so dyn
 - (1-introduction.tex) \IEEEPARstart{R}{econfigurable} assembly systems follow changing demand by rearranging their resources~ , and human--rob
 - (1-introduction.tex) Existing studies address parts of this problem.
-- (1-introduction.tex) Automated algorithm design replaces this effort by a search over candidate algorithms that are scored on simulated cases
-- (1-introduction.tex) Two properties of this setting limit current LLM-driven design.
-- (1-introduction.tex) This paper studies the dynamic scheduling of reconfigurable human--robot collaborative assembly (RHCA) and proposes pair
+- (1-introduction.tex) Evolutionary computation automates this design.
+- (1-introduction.tex) This paper separates the two tasks.
 - (2-literature.tex) \smallskip
 \parbox{\columnwidth}{\scriptsize For a cited study, a check mark means that its title states the attribute, 
-- (2-literature.tex) Reconfigurable manufacturing systems change their structure to follow demand~ , and matrix structures and line-less mobi
-- (2-literature.tex) A second group schedules reconfigurable systems.
-- (2-literature.tex) Dynamic scheduling reacts to arrivals and disturbances by rescheduling or by dispatching rules~ .
-- (2-literature.tex) A designed heuristic is scored by simulation on a finite sample of cases, so its fitness is both costly and noisy~ .
-- (2-literature.tex) With LLMs, automated algorithm design searches over program text instead of a fixed set of primitives.
-- (2-literature.tex) Table~ summarizes this positioning.
-- (3-problem.tex) Fig.~ (a) shows an RHCA system.
+- (2-literature.tex) Reconfigurable manufacturing systems adjust their capacity and functionality by changing their modules~ .
+- (2-literature.tex) Dynamic scheduling reacts to events such as order arrivals by rescheduling or by online dispatching~ .
+- (2-literature.tex) Lookahead policies choose a decision by simulating its consequences~ .
+- (2-literature.tex) Hyper-heuristics search a space of heuristics instead of solutions~ , and genetic programming is the most studied way to
+- (2-literature.tex) LLMs have entered evolutionary computation as variation operators and as designers of algorithms~ .
+- (2-literature.tex) LLMs also optimize numeric vectors.
+- (3-problem.tex) Fig.~ (a) shows a reconfigurable human--robot collaborative assembly system.
 - (3-problem.tex) Order   requests one unit of a product   from the family  .
 - (3-problem.tex) Resources relocate between cells while production runs.
 - (3-problem.tex) Let   be the orders of an instance and   the set of their operations, with   the stage of operation  .
-- (3-problem.tex) Orders become known at their release times, and a decision at time   uses only the orders with  .
-- (3-problem.tex) A scheduling program   maps each state   to an action  .
-- (4-method.tex) Paired conditional evolution (PCE) is an automated algorithm design method that evolves a scheduling program offline and
-- (4-method.tex) A program is a binary tree whose internal nodes are switches and whose leaves are planners.
-- (4-method.tex) A leaf   decides relocation and dispatching at an event (Fig.~ (c)) and returns a composite action, a relocation plan   
-- (4-method.tex) Two agents generate the edits of a round, as steps 2 and 3 of Fig.~ show.
-- (4-method.tex) The diagnosis agent explains the recent search.
-- (4-method.tex) The design agent turns the hypothesis into edits.
-- (4-method.tex) The two roles return different products.
-- (4-method.tex) An edit   of the design agent changes fields of the active leaf of  , the leaf on the first branch of the tree, and stat
-- (4-method.tex) The pair separates the effect of an edit from that of its condition.
-- (4-method.tex) All comparisons are paired.
-- (4-method.tex) Discovery runs   and all children on \NDiscovery{} short cases   with 8, 16 or 24 orders for the sizes S, M and L.
-- (4-method.tex) If   at every decision state that   visits on the cases of  , then  , and   is eligible under neither  nor  .
-- (4-method.tex) Under the twin test, an admitted condition must therefore be on at some decision states of the confirmation cases and of
-- (4-method.tex) Promotion runs   and a lineup of eligible programs on \NPromotion{} full-size cases  .
-- (4-method.tex) After promotion, the population   becomes the first \NPopulation{} distinct programs of the sequence formed by the new i
-- (4-method.tex) The cost of a round is bounded whatever the agents propose.
-- (4-method.tex) The archive of a run holds the cold program and every program that has entered  .
-- (4-method.tex) Three parts of PCE are specific to the RHCA scheduling problem, namely the program language with its planning leaves, th
-- (5-experiments.tex) All instances of the RHCA scheduling problem come from the generator of Section~ .
-- (5-experiments.tex) Table~ lists the eleven methods.
-- (5-experiments.tex) The results come from two studies on one fixed registry of cases.
+- (4-method.tex) The forecast-augmented rollout scheduler (FARS) decides relocations and operation starts at every event with a fixed dec
+- (4-method.tex) Orders become known at their release times, and a decision at time   uses only the orders with  .
+- (4-method.tex) FARS is a scheduler   that maps each state   to an action in  .
+- (4-method.tex) FARS anticipates the next   orders from the timing and the product mix of the recent releases.
+- (4-method.tex) Three signals of the recent releases indicate demand pressure, namely a change of the product mix, a rush of arrivals an
+- (4-method.tex) A rollout simulates the released unfinished orders and the forecast orders from the current state to completion under a 
+- (4-method.tex) Relocation plans are evaluated only when a reconfiguration is feasible, that is, when the dwell time has passed, coverag
+- (4-method.tex) Operation starts are then chosen on   one at a time.
+- (4-method.tex) The evolutionary algorithm searches   offline with an archive, three parents per generation and the LLM as the variation
+- (4-method.tex) The LLM thus takes the place of the mutation and crossover operators of a conventional evolutionary algorithm.
+- (4-method.tex) The design runs evaluated candidates with two options that the deployed scheduler disables.
+- (5-experiments.tex) All instances come from the generator of Section~ , whose distributions Supplementary Section~ lists.
+- (5-experiments.tex) Every case is a distinct instance.
 - (5-experiments.tex) \smallskip
-\parbox{\textwidth}{\scriptsize   is PCE minus the method,   is adjusted over the ten comparisons of each pan
-- (5-experiments.tex) We report the mean tardiness   in minutes, averaged over the cases of a panel with equal weights.
-- (5-experiments.tex) The deployed program of PCE attained the lowest test mean of the eleven deployed programs, \MeanPCE{} min (Table~ ).
-- (5-experiments.tex) The advantage over the baselines held across sizes and design runs.
-- (5-experiments.tex) The transfer panel keeps the cells and resources of sizes M and L but sets the order counts to \NOrdersTransferM{} and \
+\parbox{\columnwidth}{\scriptsize All methods start from the same public starting point and use the same deve
+- (5-experiments.tex) Table~ lists the compared methods.
+- (5-experiments.tex) Three compared methods are variants of paired conditional evolution (PCE), the program-evolution method of the pre-regis
+- (5-experiments.tex) All LLM-based methods, FARS included, called DeepSeek-V4.1-Flash with thinking enabled and high reasoning effort.
+- (5-experiments.tex) Each of the \NDesignsFARS{} runs of FARS and the \NDesignsControls{} runs of the compared methods was simulated once on 
+- (5-experiments.tex) The comparison is retrospective.
 - (5-experiments.tex) \smallskip
-\parbox{\textwidth}{\scriptsize The rows give the three arrival scenarios, the two load ratios  , the two rel
-- (5-experiments.tex) Table~ gives the test means by factor level.
+\parbox{\columnwidth}{\scriptsize   is the mean of FARS minus that of the method in minutes, with the relativ
+- (5-experiments.tex) FARS had the lowest mean tardiness of the seven methods on each test set (Table~ ), \MainFARS{} min on the main set, \DF
+- (5-experiments.tex) On the D4 set, the differences were negative against every compared method, but every interval included zero and no adju
+- (5-experiments.tex) On the generalization set, FARS was \GenRed{}\% below the best compared method, \GenBestName{}.
+- (5-experiments.tex) Fig.~ compares the case means of FARS with those of the best compared method of each set.
 - (5-experiments.tex) \smallskip
-\parbox{\columnwidth}{\scriptsize Moves per order counts the relocations per order at the two relocation mult
-- (5-experiments.tex) The schedules behind these means were examined in a re-simulation.
-- (5-experiments.tex) The programs also differed in their use of collaboration.
-- (5-experiments.tex) Over the \MechRounds{} rounds of the three runs of PCE, \MechConfirmed{} conditional children reached confirmation, and 
-- (5-experiments.tex) Of the \MechIncOnly{} children that the twin test would have rejected, \MechTied{} had the same confirmation mean as the
-- (5-experiments.tex) The remaining \MechWorse{} children had a higher confirmation mean than their twin.
-- (5-experiments.tex) A replay examined whether these differences exceed the variation between cases.
-- (5-experiments.tex) The replay also counted the decisions at which the new condition of a child was on (Fig.~ (c)).
-- (5-experiments.tex) All \MechNominated{} admitted children were nominated for promotion, \MechPassed{} beat the incumbent on the promotion c
+\parbox{\textwidth}{\scriptsize Means over the design runs of each method, with the factor levels of Section~
+- (5-experiments.tex) Table~ breaks the main-set means down by factor level.
+- (5-experiments.tex) The last two rows of Table~ describe the schedules.
+- (5-experiments.tex) Four ablations switch off one part of FARS in each of the ten evolved schedulers and keep all other parameters.
+- (5-experiments.tex) Without the rollouts (A4), the mean tardiness rose by \NoRolloutMain{} min or \NoRolloutMainPct{}\% on the main set, by 
+- (5-experiments.tex) Without the pressure response (A2), the mean rose by \NoSurgeMain{} min on the main set for \NoSurgeMainWorse{} of the t
+- (5-experiments.tex) Fig.~ places the evolved parameters of the ten runs between their bounds (Supplementary Table~ ).
+- (5-experiments.tex) The compared methods come from an earlier study whose protocol was locked before its test panels were generated (Supplem
+- (5-experiments.tex) These panels were used before FARS existed, so Table~ is descriptive.
 - (5-experiments.tex) \smallskip
-\parbox{\columnwidth}{\scriptsize Test and Transfer give the three-run mean of the per-run frozen programs (m
-- (5-experiments.tex) Table~ and Fig.~ compare the three confirmation rules over their design runs.
-- (5-experiments.tex) These contrasts do not establish that the rule itself lowers the tardiness, for four reasons.
-- (5-experiments.tex) \smallskip
-\parbox{\columnwidth}{\scriptsize Calls count the calls of the two agents.
-- (5-experiments.tex) The rule had a clearer effect on the structure of the evolved programs (Table~ ).
-- (5-experiments.tex) The two agents worked under token limits that were often binding (Supplementary Table~ ).
-- (5-experiments.tex) The deployed program shows how conditional structure accumulated in one run of PCE (Fig.~ ).
-- (5-experiments.tex) The program has \ProgSwitches{} switches and \ProgLeaves{} leaves over \ProgConditions{} conditions, all built on the co
-- (5-experiments.tex) Table~ gives the design cost.
-- (5-experiments.tex) Online, the frozen program needs neither an LLM call nor a solver.
-- (5-experiments.tex) For the operation of an RHCA system, the results carry three messages.
-- (6-conclusion.tex) This paper formulated the RHCA scheduling problem, in which idle workers and robots are relocated between cells while or
-- (6-conclusion.tex) In three design runs, such a test would have rejected \MechIncOnly{} of the \MechBeatInc{} conditional children that PCE
-- (6-conclusion.tex) Three limitations bound these results.
-- (6-conclusion.tex) Three directions follow.
+\parbox{\columnwidth}{\scriptsize Calls and output tokens of the LLM, reasoning included, and simulated order
+- (5-experiments.tex) A design run of FARS made \CallsFARS{} LLM calls and received \TokensFARSk{}k output tokens on average, between \TokensF
+- (5-experiments.tex) The evolved scheduler makes no LLM call.
+- (5-experiments.tex) Comparing relocation plans by rollouts paid off most where relocations were slow.
+- (5-experiments.tex) Short-term order forecasts were worth most when due dates were tight, where removing them (A1 in Fig.~ ) added \NoForeca
+- (5-experiments.tex) The scheduler decides an event within milliseconds and makes no LLM call during production, so the LLM is needed only wh
+- (6-conclusion.tex) This paper formulated the dynamic scheduling of reconfigurable human--robot collaborative assembly as a semi-Markov deci
+- (6-conclusion.tex) In a retrospective comparison on \NDistinct{} test instances with six methods that evolve whole scheduling programs, FAR
+- (6-conclusion.tex) The evidence has several limitations.
+- (6-conclusion.tex) These limits point to the next steps.

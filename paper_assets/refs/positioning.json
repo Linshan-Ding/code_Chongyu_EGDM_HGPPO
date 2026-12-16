@@ -18,24 +18,24 @@
    "block": "Problem"
   },
   {
+   "key": "lookahead",
+   "header": "Rollout or\\\\lookahead",
+   "block": "Policy"
+  },
+  {
    "key": "automated",
    "header": "Automated\\\\design",
-   "block": "Method"
+   "block": "Design"
   },
   {
    "key": "llm",
-   "header": "LLM\\\\variation",
-   "block": "Method"
+   "header": "LLM\\\\guidance",
+   "block": "Design"
   },
   {
-   "key": "efficient",
-   "header": "Costly\\\\evaluation",
-   "block": "Method"
-  },
-  {
-   "key": "conditional",
-   "header": "Conditional\\\\variation",
-   "block": "Method"
+   "key": "parameter",
+   "header": "Parameter\\\\search",
+   "block": "Design"
   }
  ],
  "studies": [
@@ -130,16 +130,26 @@
    }
   },
   {
-   "group": "Genetic programming and algorithm configuration",
-   "citekey": "birattari2002racing",
+   "group": "Online optimization with lookahead",
+   "citekey": "bertsekas1997rollout",
    "attributes": {
-    "automated": {
+    "lookahead": {
      "value": "yes",
-     "evidence": "configuring metaheuristics"
+     "evidence": "Rollout Algorithms for Combinatorial Optimization"
+    }
+   }
+  },
+  {
+   "group": "Online optimization with lookahead",
+   "citekey": "bent2004scenario",
+   "attributes": {
+    "dynamic": {
+     "value": "partial",
+     "evidence": "Partially Dynamic Vehicle Routing with Stochastic Customers"
     },
-    "efficient": {
-     "value": "yes",
-     "evidence": "A racing algorithm"
+    "lookahead": {
+     "value": "partial",
+     "evidence": "Scenario-Based Planning"
     }
    }
   },
@@ -151,9 +161,9 @@
      "value": "yes",
      "evidence": "automatic algorithm configuration"
     },
-    "efficient": {
+    "parameter": {
      "value": "yes",
-     "evidence": "Iterated racing"
+     "evidence": "automatic algorithm configuration"
     }
    }
   },
@@ -168,10 +178,6 @@
     "dynamic": {
      "value": "partial",
      "evidence": "Dispatching Rules"
-    },
-    "efficient": {
-     "value": "yes",
-     "evidence": "Surrogate-Assisted Genetic Programming"
     }
    }
   },
@@ -186,24 +192,6 @@
     "dynamic": {
      "value": "yes",
      "evidence": "for Dynamic Flexible Job Shop Scheduling"
-    },
-    "efficient": {
-     "value": "yes",
-     "evidence": "Surrogate-Assisted"
-    }
-   }
-  },
-  {
-   "group": "Genetic programming and algorithm configuration",
-   "citekey": "zhang2021featsel",
-   "attributes": {
-    "automated": {
-     "value": "yes",
-     "evidence": "Evolving Scheduling Heuristics via Genetic Programming"
-    },
-    "dynamic": {
-     "value": "yes",
-     "evidence": "in Dynamic Flexible Job-Shop Scheduling"
     }
    }
   },
@@ -222,21 +210,7 @@
    }
   },
   {
-   "group": "Algorithm design with LLMs",
-   "citekey": "romera2024funsearch",
-   "attributes": {
-    "automated": {
-     "value": "yes",
-     "evidence": "program search"
-    },
-    "llm": {
-     "value": "yes",
-     "evidence": "with large language models"
-    }
-   }
-  },
-  {
-   "group": "Algorithm design with LLMs",
+   "group": "Evolutionary design with LLMs",
    "citekey": "liu2024eoh",
    "attributes": {
     "automated": {
@@ -250,7 +224,7 @@
    }
   },
   {
-   "group": "Algorithm design with LLMs",
+   "group": "Evolutionary design with LLMs",
    "citekey": "ye2024reevo",
    "attributes": {
     "automated": {
@@ -264,21 +238,59 @@
    }
   },
   {
-   "group": "Algorithm design with LLMs",
-   "citekey": "zheng2025mctsahd",
+   "group": "Evolutionary design with LLMs",
+   "citekey": "liu2024lmea",
    "attributes": {
-    "automated": {
-     "value": "yes",
-     "evidence": "automatic heuristic design"
-    },
     "llm": {
      "value": "yes",
-     "evidence": "LLM-based automatic heuristic design"
+     "evidence": "Large Language Models as Evolutionary Optimizers"
     }
    }
   },
   {
-   "group": "Algorithm design with LLMs",
+   "group": "Evolutionary design with LLMs",
+   "citekey": "zhang2023llmhpo",
+   "attributes": {
+    "llm": {
+     "value": "yes",
+     "evidence": "Using Large Language Models"
+    },
+    "parameter": {
+     "value": "yes",
+     "evidence": "for Hyperparameter Optimization"
+    }
+   }
+  },
+  {
+   "group": "Evolutionary design with LLMs",
+   "citekey": "yu2026lsh",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Automated Scheduling Heuristic Generation"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "via Large Language Model"
+    }
+   }
+  },
+  {
+   "group": "Evolutionary design with LLMs",
+   "citekey": "li2026lotstreaming",
+   "attributes": {
+    "automated": {
+     "value": "yes",
+     "evidence": "Automatic Memetic Algorithm"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "LLM-Assisted"
+    }
+   }
+  },
+  {
+   "group": "Evolutionary design with LLMs",
    "citekey": "huang2026llmdjsp",
    "attributes": {
     "automated": {
@@ -296,7 +308,7 @@
    }
   },
   {
-   "group": "Algorithm design with LLMs",
+   "group": "Evolutionary design with LLMs",
    "citekey": "qiu2026evodr",
    "attributes": {
     "automated": {

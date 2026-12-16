@@ -1,0 +1,8 @@
+method,name,runs,calls,tokens,orders,tokens_min,tokens_max,orders_min,orders_max
+pce-no-replacement-no-wait,FARS,10,9.0,38255.0,146271.6,31040,46080,140328,151884
+pce-revised,PCE-R,10,16.0,96030.0,286134.1,76053,108971,264564,303220
+pce-random-cases,PCE-RC,10,79.6,619895.8,233692.8,,,,
+eoh,EoH,10,80.0,612694.9,169620.0,,,,
+random-edits,Random edits,10,0.0,0.0,399345.2,,,,
+gphh-10x,GPHH-10$\times$,5,0.0,0.0,3975650.4,,,,
+pce-single-agent,PCE-SA,5,77.4,804908.8,370366.6,,,,

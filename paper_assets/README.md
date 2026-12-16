@@ -1,41 +1,17 @@
-# 论文主方法与证据
+# 论文工作区（第三版稿件：FARS）
 
-> 本目录是第一版研究（v1）的论文工作区，原样保留。文中指向 `../agent/`、`../outputs/`、`../reproducibility/` 的链接和各脚本的运行命令都以提交 `1dde96e` 为准；v1 的结果现存于 [`archive/v1/`](../archive/v1/README.md)。第二版（v2）的数据链将在论文轮次重建。
+本目录是当前 IEEE TEVC 稿件的写作工作区。稿件介绍预测增强的推演调度器 FARS（代码 `pce_current.MainPolicy`），以及离线进化其参数的大模型引导进化算法（`pce2/search.py`）。大纲见 [outline.md](outline.md)，事实清单在 `facts/`，衍生数据在 `derived/`，图在 `figures/`，已核实的文献在 `refs/`，修订记录在 `revision/`。
 
-PCE 的进化个体是完整的在线调度程序。三个独立设计种子分别从同一个冷起点运行 30 轮。每项改动共享一个父代和一个启用条件，生成始终执行改动的子代 `U` 和按条件切换的子代 `H`。在位程序 `I` 提供两处筛选的性能基准。比较 `H` 与同一改动的 `U`，能看到添加条件在当前仿真样本上带来的收益或损失。[进化实现](../agent/formal/evolution.py) · [复验与晋升实现](../agent/formal/confirmation.py)
+在代码仓库根目录运行以下命令，从 `results/` 中的公开数据重建衍生数据、表格和数字宏，然后检查稿件。不调用大模型，也不需要未公开的运行目录。
 
-```mermaid
-flowchart TD
-    A[冷起点或上一轮种群] --> B[选择父代和供体]
-    B --> C[DeepSeek 诊断并生成改动与可观察条件]
-    C --> D[编译 U 和 H，检查合法性]
-    D --> E[在相同开发题上运行整场仿真并筛选提案]
-    E --> F[比较两批独立复验题上的合并平均拖期]
-    I[在位程序 I] --> F
-    F --> G[改进 I 的候选有资格进入种群]
-    G --> H[独立晋升题比较被提名者与 I，H 携带匹配 U]
-    H --> J[更新在位程序与种群]
-    J -->|下一轮| B
-    J --> K[归档历轮实际保留的种群成员]
-    K --> L[144 道独立选模题，分别冻结每种子和实际部署程序]
-    L --> M[按当前可见状态决定迁移、布局与派工]
+```bash
+python paper_assets/scripts/derive.py
+PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_tables.py
+python paper_assets/figures/build_all.py
+PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/check.py
 ```
 
-| 步骤 | 算法伪代码 |
-|---|---|
-| 输入 | 冷起点、可执行规则语法、成对开发题、选模题，以及预登记的提案、模型调用和仿真预算。 |
-| 1 | 对每个种子，初始化种群、在位程序和可选程序档案。 |
-| 2 | 每轮选择父代与供体。DeepSeek 生成规则改动与基于可观察状态的条件。将一项提案编译为无条件版本 U 和条件版本 H。按登记上限修复失败提案。 |
-| 3 | 在相同发现题上分别执行各完整程序，保留表现较好的提案。在两批独立复验题上分别比较 U、H 和 I，用逐例成对差的合并均值评估改进。 |
-| 4 | H 的配对运行有效且合并平均拖期优于 I 时，获得候选资格。同时记录 H 减 U 的差值。U 按自身相对 I 的改进获得资格。 |
-| 5 | 在预算内安排独立晋升，H 被提名时携带匹配的 U。对有效提名者检查是否优于 I，从通过者中选择新的在位程序。按种群规则保留成员，将实际入选者纳入选模档案。 |
-| 6 | 完成三条设计链后，对档案及冷起点使用同一组 144 道独立选模题评分。各链分别冻结一个程序，再从三条链的候选并集中冻结一个部署程序。 |
-| 输出 | 一个可执行调度程序。每个事件根据可见订单、工序和资源状态执行程序。实际部署成绩和三个设计种子的平均成绩分别报告。 |
+历史稿件的工作区：
 
-**程序如何被选中。** 主方法 90 轮共有 77 条有效条件子代复验记录，其中 31 条优于在位程序，4 条还优于匹配的 U。其余 27 条中，有 8 条在当轮赢得独立晋升。这些计数来自本方法实际走过的搜索轨迹。[逐候选记录](../outputs/manuscript/conditional-candidates.csv) · [机制汇总](../outputs/manuscript/mechanism.json)
-
-最终条件程序出自种子 101 第 14 轮的局部改动。它在合并复验中比 I 少 1.6859 分钟，比匹配的 U 多 0.3154 分钟。U 赢得当轮晋升，H 进入当轮种群。到独立选模时，H 为 233.9921 分钟，U 为 234.3174 分钟，最终冻结 H。完整程序、对应候选标识和归档内原始轮次路径均可复核。[部署程序](../outputs/manuscript/deployment.json) · [复验、晋升与选模记录](../outputs/manuscript/mechanism.json) · [服务器运行记录包](../reproducibility/pce-ablation-v1/pce-run-records.tar.gz)
-
-当前论文的指标、两项预指定比较、迁移结果及选择时间见[仓库首页](../README.md)。原正式实验及第一版稿件的写作资料集中在[历史版本](formal-v4/README.md)。
-
-当前稿件（IEEE TEVC 第二版）的生成链在本目录。`scripts/` 从归档结果生成表格、数字宏和交叉引用，并检查稿件的一致性与文体。`scripts/overleaf_check.py` 按 Overleaf 的方式在同一目录里编译稿件仓库的全部文档。`scripts/schedule_stats.py` 把部署程序在 288 道测试题上离线复算一遍（不调用语言模型，不改 `outputs/`），核对每题的平均拖期与已发布数值一致，并把搬迁次数、在途时间、执行模式等调度行为统计写入 `derived/schedule-stats.csv`。`templates/` 存放标题页、投稿信和 `.aux` 保护代码的模板。`facts/` 和 `derived/` 存放事实表与衍生数据，`figures/` 存放绘图脚本和图，`refs/` 存放已核实的文献记录，`revision/` 存放修订记录与反向大纲。运行命令见[修订记录](revision/revision-notes.md)。
+- [pce-v2/](pce-v2/) 是第二版稿件（以成对条件进化 PCE 为主方法）的工作区，在提交 `7523a1c` 上原样保留。其中脚本引用的 `outputs/`、`agent/` 等路径以提交 `1dde96e` 为准。
+- [formal-v4/](formal-v4/) 是第一版稿件的工作区。
