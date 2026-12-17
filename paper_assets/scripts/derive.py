@@ -54,6 +54,7 @@ NAMES = {
 RULES = ("Urgent-ATC", "Periodic-ATC", "Fixed-ATC", "RH-ALNS", "Starting program")
 SETS = ("main", "d4", "generalisation")
 SUBSETS = ("unseen", "tight")
+D4_PARTS = ("shared", "stress")  # the D4 set: its 48 cases in the main set and its 48 further cases
 PARAMS = ("window", "forecast", "capacity", "flow", "buffer", "travel", "width", "urgency", "surge")
 START = {"window": 5, "forecast": 2, "capacity": 0.4, "flow": 0.12, "buffer": 0.1, "travel": 0.08, "width": 10,
          "urgency": 2.0, "surge": 0.6}
@@ -88,6 +89,8 @@ def member(case: dict, endpoint: str) -> bool:
         return part in ("main", "stress") and scenario == "D4"
     if endpoint == "generalisation":
         return part in ("tight", "unseen")
+    if endpoint == "shared":  # the D4 cases that the main set and the D4 set share
+        return part == "main" and scenario == "D4"
     return part == endpoint
 
 
@@ -117,7 +120,7 @@ require(len(z[FARS]) == 10 and all(len(z[m]) in (5, 10) for m in CONTROLS), "des
 # ---- 1. ranking on the formal sets and subsets (checked against the released ranking) -------------------------
 released = {(r["panel"], r["method"]): r for r in read_csv(RES / "formal-ranking.csv")}
 rank_rows = []
-for endpoint in SETS + SUBSETS + ("stress",):
+for endpoint in SETS + SUBSETS + D4_PARTS:
     idx = [i for i, c in enumerate(cases) if member(c, endpoint)]
     stats = {}
     for m in (FARS, *CONTROLS):
@@ -127,7 +130,7 @@ for endpoint in SETS + SUBSETS + ("stress",):
     order = sorted(stats, key=lambda m: stats[m][0])
     for m in order:
         mean, sd, med, best, worst, n = stats[m]
-        if endpoint != "stress":  # the 48 D4 cases outside the main set are not a released endpoint
+        if endpoint not in D4_PARTS:  # the two halves of the D4 set are not released endpoints
             rel = released[(endpoint, m)]
             require(abs(float(rel["mean"]) - mean) < 1e-9 and int(rel["cases"]) == len(idx), f"ranking {endpoint} {m}")
         rank_rows.append({"panel": endpoint, "cases": len(idx), "method": m, "name": NAMES[m], "designs": n,
@@ -180,6 +183,9 @@ for m in (FARS, *CONTROLS):
         factor_rows.append({"method": m, "name": NAMES[m], "factor": factor, "level": level, "cases": len(idx),
                             "mean": fmean(fmean(d[i] for i in idx) for d in z[m])})
 write_csv("factors.csv", factor_rows)
+for m in (FARS, *CONTROLS):  # the shared half of the D4 set is the D4 level of the main set
+    level_mean = next(r["mean"] for r in factor_rows if (r["method"], r["factor"], r["level"]) == (m, "scenario", "D4"))
+    require(abs(level_mean - rank[("shared", m)]["mean"]) < 1e-12, f"D4 level of the main set for {m}")
 
 actions = {r["method"]: r for r in read_csv(RES / "formal-actions.csv")}
 behavior_rows = []
@@ -514,7 +520,9 @@ for m in (FARS, "pce-revised"):
 write_csv("dynamics-ends.csv", end_rows)
 
 # ---- 11. scalar summary --------------------------------------------------------------------------------------
-best = {e: min(CONTROLS, key=lambda m: rank[(e, m)]["mean"]) for e in SETS + SUBSETS + ("stress",)}
+best = {e: min(CONTROLS, key=lambda m: rank[(e, m)]["mean"]) for e in SETS + SUBSETS + D4_PARTS}
+reported = [c for c in cases if member(c, "main") or member(c, "generalisation")]
+require(len(reported) + sum(member(c, "stress") for c in cases) == len(cases), "the three sets cover the formal panel")
 summary = {
     "best_control": best,
     "criterion": criterion,
@@ -524,6 +532,9 @@ summary = {
     "control_reconfigurations": sum(int(actions[m]["reconfigurations"]) for m in CONTROLS),
     "fars_episodes": int(actions[FARS]["episodes"]),
     "orders_formal_per_design": sum(c["orders"] for c in cases),
+    # the cases of all three test sets, and those of the main and generalization sets, which the manuscript reports
+    "cases_all_sets": {"cases": len(cases), **{s: sum(c["size"] == s for c in cases) for s in ("S", "M", "L")}},
+    "cases_main_text": {"cases": len(reported), **{s: sum(c["size"] == s for c in reported) for s in ("S", "M", "L")}},
 }
 (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n", encoding="utf-8")
 print("derived:", ", ".join(sorted(p.name for p in OUT.iterdir())))

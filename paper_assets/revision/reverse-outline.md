@@ -38,8 +38,7 @@
 - (5-experiments.tex) The comparison is retrospective.
 - (5-experiments.tex) \smallskip
 \parbox{\columnwidth}{\scriptsize   is the mean of FARS minus that of the method in minutes, with the relativ
-- (5-experiments.tex) FARS attained the lowest mean tardiness of the seven methods on each test set (Table~ ), with \MainFARS{} min on the mai
-- (5-experiments.tex) On the D4 set, the differences were negative against every compared method.
+- (5-experiments.tex) FARS attained the lowest mean tardiness of the seven methods on both test sets (Table~ ), with \MainFARS{} min on the ma
 - (5-experiments.tex) On the generalization set, the mean of FARS was \GenRed{}\% lower than that of the best compared method, \GenBestName{}.
 - (5-experiments.tex) Fig.~ compares the case means of FARS with those of the best compared method of each set.
 - (5-experiments.tex) Fig.~ resolves the main-set comparison by factor level, and Supplementary Table~ lists the underlying means.
@@ -57,6 +56,6 @@
 - (5-experiments.tex) Short-term order forecasts were most valuable when due dates were tight, where their removal (A1 in Fig.~ ) added \NoFor
 - (5-experiments.tex) The scheduler decides an event within milliseconds and operates without LLM inference during production.
 - (6-conclusion.tex) This paper formulated the dynamic scheduling of reconfigurable human--robot collaborative assembly as a semi-Markov deci
-- (6-conclusion.tex) In a retrospective comparison on \NDistinct{} test instances with six methods that evolve complete scheduling programs, 
+- (6-conclusion.tex) In a retrospective comparison on \NTest{} test instances with six methods that evolve complete scheduling programs, FARS
 - (6-conclusion.tex) The evidence has several limitations.
 - (6-conclusion.tex) These limitations indicate directions for future research.

@@ -12,6 +12,8 @@ PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_mar
 PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/check.py
 ```
 
+正文报告主测试集和泛化集，D4 测试集按作者 2026-12-17 的决定只在补充材料第 S5 节报告。`make_tables.py` 的 `REPORTED` 和 `figures/common.py` 的 `REPORTED` 指定正文报告的测试集，补充表 `supp-dfour.tex` 和补充图 `fig-dfour.pdf` 给出 D4 测试集的结果。Holm 校正族仍是公开数据中的 18 项和 12 项检验。
+
 稿件源文件用 `\marked{...}` 包住正文中对 FARS 不利的表述和结果，供作者检查。`main.tex` 照常排印这些内容；`make_marked.py` 由 `main.tex` 生成检查用副本 `main-marked.tex`，其中这些内容排成蓝色。表 V 和表 VI 中的标识由 `make_tables.py` 按规则写入，各检查脚本读取源文件时会先去掉这层包装。
 
 历史稿件的工作区：

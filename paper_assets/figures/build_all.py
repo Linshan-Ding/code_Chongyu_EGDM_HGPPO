@@ -27,9 +27,14 @@ def tex_stale(tex):                                   # TikZ 图:源文件或它
     deps = [HERE / f"{name}.tex" for name in re.findall(r"\\input\{([\w-]+)\}", tex.read_text(encoding="utf-8"))]
     return any(stale(d, pdf) for d in [tex, *(d for d in deps if d.exists())])
 
+def py_deps(py):                                      # 绘图脚本连同它 import 的本目录模块(common、panels、scifig_style):任一个比 PDF 新就重画
+    names = re.findall(r"^\s*(?:from|import)\s+(\w+)", py.read_text(encoding="utf-8"), flags=re.M)
+    local = [HERE / f"{n}.py" for n in dict.fromkeys(names) if (HERE / f"{n}.py").exists()]
+    return [py, *local, *(d for m in local for d in py_deps(m)[1:])]
+
 for py in sorted(HERE.glob("plot_*.py")):             # 路线 A
     pdf = HERE / f"fig-{py.stem[5:]}.pdf"
-    if stale(py, pdf):
+    if any(stale(d, pdf) for d in py_deps(py)):
         run([sys.executable, py.name], py.name)
 for py in sorted(HERE.glob("data_*.py")):             # TikZ 图用到的生成数据:每次都跑,内容不变则不改文件
     run([sys.executable, py.name], py.name)

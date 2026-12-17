@@ -17,16 +17,38 @@ title: LLM-Guided Parameter Evolution for Forecast-Augmented Rollout Scheduling 
 problem name: dynamic scheduling of reconfigurable human--robot collaborative assembly, in the text the RHCA scheduling problem
 
 Evidence boundary, stated in Section V-A and the conclusion: FARS was fixed after the evaluation results were known,
-so every comparison is retrospective; the pilot criterion of the original protocol fails on D4 for FARS; the design
-runs of FARS allowed same-event replacement and voluntary waiting, which the deployed scheduler disables; the compared
-methods differ in representation and budget use; the ablations disable components without re-evolving; neither the
-evolutionary search nor the LLM variation is compared against the starting parameters or against random variation.
+so every comparison is retrospective; the design runs of FARS allowed same-event replacement and voluntary waiting,
+which the deployed scheduler disables; the compared methods differ in representation and budget use; the ablations
+disable components without re-evolving; neither the evolutionary search nor the LLM variation is compared against the
+starting parameters or against random variation. Two further limits are stated in Supplementary Section S5 since the
+decision of 2026-12-17 below: no difference is significant on the D4 set, and the pilot criterion of the earlier
+version fails on the pilot D4 set for FARS.
+
+Test sets of the main text (author's decision of 2026-12-17: "我决定在正文中删除 D4 set，将与其相关的所有表述和结果
+移入补充文件。"): the main text reports the main set and the generalisation set, 264 distinct cases with 88 per size.
+The D4 set (the 48 D4 cases of the main set and 48 extra cases) is reported in Supplementary Section S5 with its table,
+its figure, its ablations, the pilot criterion and the implications. Four things in the main text still refer to it,
+and each has a reason:
+- Section V-A names the set, states in one marked clause that no difference was significant on it, and points to
+  Section S5. The clause is kept because Fig. 5 and Section V-C still show the D4 level of the main set, where FARS
+  has the lowest mean, while FARS has the highest mean of the seven methods on the 48 extra cases. The author may
+  reduce the passage to a bare pointer.
+- The Holm families are the released ones, 18 tests of the comparison and 12 tests of the ablations, both with the
+  tests on the D4 set. The adjusted p-values of the main text are therefore unchanged, and Section V-A, the note of
+  Table V and Section V-D say that the families include the tests on the D4 set. A family of 12 or 8 tests would
+  lower the p-values after the results were known and is not used.
+- The reconfigurations per episode, the decision times and the trajectory audits cover all 312 simulated cases,
+  because the released totals are not resolved by set. Section V-A says so.
+- Section V-A points to Section S5 for the pilot stage of the earlier version.
+The scenario D4 of the main set (Table II, Fig. 5, the 36 configurations) and the D4 term of the score (11) are part
+of the instances and of the method and did not change.
 
 Figure selection (author's instruction of 2026-12-16: data figures that are unfavourable to the main method should
 not be shown): the heatmap of the 36 configurations, whose visual message was the ten configurations without the
 lowest mean, is not a figure. Its numbers are Supplementary Table S9, and Section V-C states the count of 26 of 36
 configurations. The boundary of this rule: a figure may be left out, but no unfavourable result is removed from the
-text, the tables or the supplement, and a figure that is shown is shown whole (all three test sets, all runs).
+text, the tables or the supplement, and a figure that is shown is shown whole (all runs, and both test sets of the
+main text since 2026-12-17; the D4 panels of Figs. 3, 4 and 6 are Supplementary Fig. S1).
 
 Check copy (author's instruction of 2026-12-17: mark the unfavourable statements and results of the main text in
 blue, and keep the unmarked main file): the sources wrap these passages in `\marked{...}`. `main.tex` prints them
@@ -69,16 +91,19 @@ PCE. The headings, the text and the results did not change.
 The acknowledgment of the signed version carries the funding and the AI-use statement from submission.yaml; the
 review copy carries neither (authors' edit of 2026-12-07). The data and code statement closes the abstract.
 
-## Supplementary material (separate PDF, sections S1 to S6)
+## Supplementary material (separate PDF, sections S1 to S7)
 - S1 Instance generator, events and test sets, with the bounds of the tiny cases
 - S2 FARS in detail: parameter bounds and starting values, search objective, prompt, evolved parameters of every run
 - S3 Compared methods: program language, PCE family, EoH, GPHH and random edits; budgets and their use
-- S4 Detailed results: single runs, generalisation subsets, all eighteen contrasts, the pilot stage with its failed
-  D4 criterion, the means at all factor levels with the schedule statistics, the 36 configurations of the main set,
-  ablation subsets and the ablations on the earlier panels
-- S5 The pre-registered study: seventeen methods and four rules on three panels, the diagnosis of PCE, the revised
+- S4 Detailed results: all eighteen contrasts, generalisation subsets and pilot means, the means at all factor levels
+  with the schedule statistics, the 36 configurations of the main set, ablation subsets and the ablations on the
+  earlier panels
+- S5 The D4 set and the pilot criterion: design of the set, comparison with the compared methods (table of the set and
+  its two halves, figure with the design runs, the case means and the ablations), ablations, the pilot criterion that
+  fails on the pilot D4 set, and the implications for the conclusions
+- S6 The pre-registered study: seventeen methods and four rules on three panels, the diagnosis of PCE, the revised
   PCE, and the controller with same-event replacement and its audit
-- S6 Reproducibility: public data and commands, trajectory audits, names in the paper and in the code
+- S7 Reproducibility: public data and commands, trajectory audits, names in the paper and in the code
 
 ## Figures, tables and algorithms
 - Fig. 1 the system and one decision (schematic, two columns), Section III
@@ -88,18 +113,22 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
   stands for an LLM in general; `\def\neutralagent{}` in `figures/fig-framework.tex` draws a neutral tile instead.
   The author confirmed the mark on 2026-12-17 with "保留 ChatGPT 标志", after the note that the design runs used
   another model and that the mark is a trademark of OpenAI
-- Fig. 3 mean tardiness of every design run of the seven methods on the three test sets (two columns), Section V-B
-- Fig. 4 case means of FARS relative to the best compared method of each test set (two columns), Section V-B
+- Fig. 3 mean tardiness of every design run of the seven methods on the main and generalisation sets (two columns),
+  Section V-B
+- Fig. 4 case means of FARS relative to the best compared method of the main and generalisation sets (two columns),
+  Section V-B
 - Fig. 5 reduction in mean tardiness by FARS at every factor level of the main set, Section V-C
-- Fig. 6 ablation effects with 95% intervals, Section V-D
+- Fig. 6 ablation effects with 95% intervals on the main and generalisation sets, Section V-D
 - Fig. 7 evolved parameters of the ten runs relative to the starting values and the bounds, Section V-E
 - Fig. 8 search progress of the 17 methods of the pre-registered study with the final designs of FARS and PCE-R,
   Section V-F
 - Fig. 9 design effort (LLM queries, output tokens, simulated orders) and decision time (two columns), Section V-G
 - Table I positioning, Section II
 - Table II test sets and instance factors, Table III compared methods, Section V-A
-- Table IV mean tardiness on the three test sets, Table V tests against each compared method, Section V-B
+- Table IV mean tardiness on the main and generalisation sets, Table V tests against each compared method on these
+  sets, Section V-B
 - Table VI pre-registered panels, Section V-F
 - The means by factor level with the schedule statistics, the 36 configurations and the exact costs are
-  Supplementary Tables S8, S9, S5 and S15
+  Supplementary Tables S8, S9, S5 and S16
+- The D4 set is Supplementary Table S11 and Supplementary Fig. S1, and its tests are part of Supplementary Table S6
 - Algorithm 1 the LLM-guided evolution of FARS (outer loop) with the decision at one event (inner part), Section IV-E

@@ -17,6 +17,7 @@ CONTROLS = ("pce-revised", "pce-random-cases", "eoh", "random-edits", "gphh-10x"
 NAME = {FARS: "FARS", "pce-revised": "PCE-R", "pce-random-cases": "PCE-RC", "eoh": "EoH", "random-edits": "RE",
         "gphh-10x": "GPHH-10×", "pce-single-agent": "PCE-SA"}
 SETS = ("main", "d4", "generalisation")
+REPORTED = ("main", "generalisation")    # the sets of the manuscript; the D4 set is drawn for the supplement (plot_dfour.py)
 SET_NAME = {"main": "Main set", "d4": "D4 set", "generalisation": "Generalization set"}
 SET_MARK = {"main": "o", "d4": "s", "generalisation": "^"}
 
