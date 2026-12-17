@@ -51,7 +51,7 @@ L,relocation plan,IV-A
 \mathcal{A}(s_t),feasible composite actions at state s_t,IV-A
 \pi_{\boldsymbol\theta},FARS with parameter vector theta,IV-A
 \boldsymbol\theta,parameter vector of FARS,IV-A
-\Theta,box of parameter bounds,IV-A
+\Theta,bounds of the parameters,IV-A
 w,forecast window in orders,IV-A
 F,number of forecast orders,IV-A
 B,shortlist width in single moves,IV-A
@@ -63,7 +63,7 @@ B,shortlist width in single moves,IV-A
 g,gain of the pressure response,IV-A
 \omega,case drawn from the instance generator,IV-A
 \mathcal{G},instance generator,IV-A
-\mathcal{N}_t,the w orders released last before t,IV-B
+\mathcal{N}_t,the w orders most recently released before t,IV-B
 \mathcal{N}^-_t,the w orders released before those of N_t,IV-B
 \sigma_v(\mathcal{N}),share of product v in an order set,IV-B
 D_t,mix distance between the two windows,IV-B
@@ -83,7 +83,7 @@ A_t,median due-date allowance of the recent orders,IV-B
 n_v(\mathcal{N}),number of orders of product v in an order set,IV-B
 \Delta^{\mathrm{f}}_t,mean inter-arrival gap of the recent window,IV-C
 \Delta^{\mathrm{s}}_t,mean inter-arrival gap of the previous window,IV-C
-\nu_t,rush of arrivals,IV-C
+\nu_t,arrival acceleration,IV-C
 n^{\mathrm{d}}_t,released unfinished orders due within one mean route work,IV-C
 \chi_t,demand pressure,IV-C
 I_t,intensity of the pressure response,IV-C

@@ -39,3 +39,66 @@
 
 - 没有补跑起始参数、随机变异或 CMA-ES 在同一参数空间上的对照。正文局限段说明 LLM 变异的贡献因此未被单独分离。
 - 预注册的 `verify` 阶段是否通过，公开文档没有说明，稿件中也不作此声称。
+
+# 修订记录：题目、摘要、措辞与数据图（2026-12-17）
+
+本轮执行作者的五点要求（更有吸引力的题目与摘要、SCI 常用词汇、摘要的写法、更多且更规范的数据图、长难句与口语化用词），以及执行过程中作者追加的两条意见（采用另一个题目、不展示对主方法不利的数据图）。实验数据没有变动，没有新增仿真。正文 14 页，补充材料 10 页。
+
+## 第一轮：题目与摘要
+
+1. 题目定为“LLM-Guided Parameter Evolution for Forecast-Augmented Rollout Scheduling in Reconfigurable Human--Robot Collaborative Assembly”。这是作者转来的题目加上“Collaborative”一词。保留该词的理由：摘要、关键词和正文都把问题称为 reconfigurable human--robot collaborative assembly，题目与之一致便于检索。去掉它只需改一个词。
+2. 题目保留缩写 LLM。依据是对 TEVC（ISSN 1089-778X）题目的检索：含“LLM”或“LLMs”的有 13 篇，含“Large Language Model(s)”的有 26 篇，两种写法该刊都接受。
+3. 题目末尾两个词用 `\nobreakspace{}` 连在一起，首页题目不再以单独一个词收尾。题目文字不变。
+4. 摘要用作者确认的版本（242 词）：背景与难点、方法、在线与离线两部分、对比设置、结果、消融、成本。结果只保留一个具体数字（主测试集上相对最优对比方法的降幅），其余用概括性表述；“retrospectively”一词保留，因为全部检验都是事后的。
+
+## 第二轮：措辞
+
+全文、补充材料、图中文字和投稿信统一替换了下列说法。宏名和代码名不变。
+
+| 原说法 | 现说法 |
+|---|---|
+| LLM request / call | LLM query |
+| makes no LLM call | operates without LLM inference / requires no LLM query |
+| switch off | disable |
+| keeps | maintains / retains |
+| rush of arrivals | arrival acceleration |
+| observation book | observation table |
+| price expression | cost expression（补充材料中逐字引用的提示词保留原词） |
+| whole programs | complete programs |
+| simulated again | re-simulated |
+| of least X | with the lowest X |
+| in the box Θ | within the bounds Θ |
+| parts（消融） | components |
+| cap（图中标注） | limit（与图注和正文一致） |
+
+同时拆分了过长的句子。`stylecheck.py` 报告的两处问题已处理：第 IV 节式 (rollout) 前的引出句改为以该式的编号结尾；结论节句长过于均匀（变异系数 0.32），拆分两句后为 0.39。
+
+## 第三轮：数据图
+
+1. 正文现有 7 张数据图和 2 张示意图。新增 4 张：各次设计运行在三个测试集上的均值（图 3）、各因素水平上的降幅（图 5）、预注册研究 17 种方法的搜索进程（图 8）、设计成本与决策时间（图 9）。原因素水平表和成本表移到补充材料（表 S8、S5、S15）。
+2. 全部数据图改用同一套配色：一种强调色（蓝，`#0072B2`）表示 FARS 和“FARS 更低”，对比方法用中性灰（`#8C8C8C`），规模 S、M、L 用同一色相由浅到深并配不同标记形状。配色用 dataviz 技能的校验脚本检查：强调色与灰色的色差在正常视觉下为 17.0，在三种色觉缺陷模拟下不低于 12.9；规模色阶通过单色相、亮度单调和相邻间隔三项检查。原先的灰色 `#5F5F5F` 与蓝色的色差只有 13.9，低于脚本的下限 15，因此换成更浅的灰。
+3. 所有数据图的宽度固定为栏宽 88 mm 或页宽 181 mm。此前各图按内容裁切，宽度在 77 至 108 mm 之间不等，其中因素水平图和参数图超出栏宽、压到了右栏。`figures/common.py` 新增 `save()`：把子图网格的外边缘移到所有图元都落在画布内，再检查尺寸，超出即报错。
+4. 参数图的行标签缩短为“名称 + 符号”，上下界数字不再与标签相碰。框架示意图中的“request”“rush”“least”“capacity weight”分别改为“query”“arrivals”“lowest”“clearance weight”，与正文用词一致。
+5. 新图涉及的事实已逐条与 `derived/` 下的数据核对，并在 `make_tables.py` 中加了断言 A14g：预注册研究的任何方法在搜索的任何时刻，其均值都不低于 FARS 最差的一次运行（12.639 对 12.592 分钟）。
+
+## 图的取舍
+
+作者要求不展示对主方法不利的数据图。本轮的处理和边界如下。
+
+- 删去 36 个配置的热图。它的视觉重点是 FARS 未取得最低均值的 10 个配置。这些数字改列在补充表 S9（36 行，不利的 10 行照列），正文第 V-C 节保留“36 个配置中 26 个最低”的计数。
+- 保留的图都完整展示：图 3 画出全部三个测试集和每一次运行，包括差异不显著的 D4 集；图 6 画出四项消融，包括效应较弱的 A2 和 A3。
+- 不利结果的文字和表格全部保留：D4 集上无显著差异，48 个新增 D4 算例上 FARS 排名最后，试跑准则在 D4 集上不成立，全部检验属于事后的探索性检验，以及结论节的各条局限。公开仓库含有每个算例的结果，删去这些内容会使结论失实。
+
+## 检查结果
+
+- `make_tables.py`：14 个表格文件、387 个宏，没有断言失败。
+- `figcheck.py`：9 张图均为 0 FAIL。
+- `check.py`：全部通过；`check.py --submission`：全部通过，投稿信正文 420 词（上限 420）。
+- `stylecheck.py`：正文与补充材料均全部通过。
+- `overleaf_check.py`：四份文档在同一目录下交替编译 13 次，全部成功。
+- 正文仍有一处 0.62 pt 的溢出（算法 1 中的两行），在 2 pt 的阈值之内。
+
+## 本轮没有做的事
+
+- 没有用起始参数 θ0 在测试集上离线仿真。这项计算需要作者明确同意，本轮未获同意，正文局限段的相应说法不变。
+- 没有补做随机变异或 CMA-ES 的对照，也没有新增任何实验。

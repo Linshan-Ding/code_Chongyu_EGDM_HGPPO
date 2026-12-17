@@ -291,7 +291,7 @@ for m in CONTROLS:
     macro(f"GenHolm{CTAG[m]}", pv(con[("generalisation", m)]["holm"]))
     macro(f"GenDiff{CTAG[m]}", neg(f2(con[("generalisation", m)]["difference"])))
 
-# ---- Table VI: factor levels of the main set, tardy share and reconfigurations ---------------------------------
+# ---- Supplementary table: factor levels of the main set, tardy share and reconfigurations ----------------------
 levels = [("size", "S", "Size", "S"), ("size", "M", "", "M"), ("size", "L", "", "L"),
           ("scenario", "D1", "Scenario", "D1"), ("scenario", "D3", "", "D3"), ("scenario", "D4", "", "D4"),
           ("load", "0.9", "Load $\\rho$", "0.9"), ("load", "1.2", "", "1.2"),
@@ -311,7 +311,7 @@ lines.append(r"\multicolumn{2}{@{}l}{Tardy orders (\%)} & " +
 lines.append(r"\multicolumn{2}{@{}l}{Reconfigurations} & " +
              " & ".join(f1(behavior[m]["per_episode"]) for m in cols) + r" \\")
 lines += [r"\bottomrule", r"\end{tabular}"]
-write("factors.tex", "\n".join(lines) + "\n")
+write("supp-factors.tex", "\n".join(lines) + "\n")
 claim("A7", all_best, "FARS has the lowest mean at every factor level of the main set")
 claim("A8", max(cols, key=lambda m: float(behavior[m]["per_episode"])) == FARS, "FARS reconfigures most often")
 claim("A9", min(cols, key=lambda m: float(behavior[m]["tardy_main"])) == FARS, "FARS has the lowest tardy share")
@@ -340,7 +340,42 @@ macro("TardyMin", pct(min(100 * float(behavior[m]["tardy_main"]) for m in CONTRO
 macro("TardyMax", pct(max(100 * float(behavior[m]["tardy_main"]) for m in CONTROLS)))
 macro("EventsFARS", f"{float(behavior[FARS]['events_main']):.0f}")
 
-# ---- Fig. 4 numbers: ablation ----------------------------------------------------------------------------------
+# ---- Supplementary table and numbers: the 36 configurations of the main set ----------------------------------------
+config = rows("configurations.csv")
+order = {v: i for i, v in enumerate(("S", "M", "L", "D1", "D3", "D4"))}
+config.sort(key=lambda r: (order[r["size"]], order[r["scenario"]], float(r["load"]), float(r["relocation"])))
+lines = [r"\begin{tabular}{@{}llllrlrr@{}}", r"\toprule",
+         r"Size & Scenario & $\rho$ & $\eta$ & FARS & Best compared & Mean & $\Delta$ (\%) \\", r"\midrule"]
+for i, r in enumerate(config):
+    if i and r["size"] != config[i - 1]["size"]:
+        lines.append(r"\addlinespace")
+    rel = float(r["relative"])
+    lines.append(f"{r['size']} & {r['scenario']} & {float(r['load']):.1f} & {float(r['relocation']):.1f} & "
+                 f"{f2(r[FARS])} & {SHORT[r['best_control']]} & {f2(r[r['best_control']])} & "
+                 f"${'+' if rel > 0 else '-'}{abs(rel):.{2 if abs(rel) < 0.05 else 1}f}$ \\\\")
+lines += [r"\bottomrule", r"\end{tabular}"]
+write("supp-configurations.tex", "\n".join(lines) + "\n")
+claim("A7c", len(config) == 36 and all((r["rank"] == "1") == (float(r["relative"]) < 0) for r in config),
+      "FARS ranks first in a configuration exactly when it is below the best compared method")
+macro("ConfigBest", sum(r["rank"] == "1" for r in config))
+for eta, name in (("0.5", "Fast"), ("2.0", "Slow")):
+    block = [r for r in config if float(r["relocation"]) == float(eta)]
+    claim(f"A7d-{name}", len(block) == 18, "eighteen configurations per relocation multiplier")
+    macro(f"Config{name}Best", sum(r["rank"] == "1" for r in block))
+deficit = sorted((r for r in config if float(r["relative"]) > 0), key=lambda r: -float(r["relative"]))
+macro("ConfigDeficits", len(deficit))
+large = deficit[:3]
+claim("A7e", float(large[2]["relative"]) > 5 * float(deficit[3]["relative"]),
+      "the three largest relative deficits stand apart from the others")
+macro("ConfigDeficitLow", f"{float(large[2]['relative']):.0f}")
+macro("ConfigDeficitHigh", f"{float(large[0]['relative']):.0f}")
+macro("ConfigDeficitRest", f1(deficit[3]["relative"]))
+macro("ConfigDeficitMinutes", f2(max(float(r["difference"]) for r in large)))
+macro("ConfigDeficitBase", f1(max(float(r[r["best_control"]]) for r in large)))
+claim("A7f", all(r["size"] in "ML" for r in large), "the three largest relative deficits are on sizes M and L")
+macro("ConfigGainMax", f"{-min(float(r['relative']) for r in config):.0f}")
+
+# ---- Fig. 6 numbers: ablation ----------------------------------------------------------------------------------
 ARMS = {"A1": "NoForecast", "A2": "NoSurge", "A3": "NoClear", "A4": "NoRollout"}
 for arm, name in ARMS.items():
     for e in SETS:
@@ -367,7 +402,7 @@ claim("A10b", float(ablation[("tight", "A1")]["change"]) > 10 * float(ablation[(
 macro("AblationHolmMin", pv(min(float(ablation[(e, a)]["holm"]) for e in SETS for a in ARMS)))
 macro("NSignVectors", f"{2 ** 10:,}")
 
-# ---- Fig. 5 numbers: evolved parameters --------------------------------------------------------------------------
+# ---- Fig. 7 numbers: evolved parameters --------------------------------------------------------------------------
 START = {"window": 5, "forecast": 2, "capacity": 0.4, "flow": 0.12, "buffer": 0.1, "travel": 0.08, "width": 10,
          "urgency": 2.0, "surge": 0.6}
 vals = {p: [float(d[p]) for d in designs] for p in START}
@@ -413,7 +448,7 @@ for e in SETS:
 macro("PilotDFourRank", sorted((float(pilot[("d4", m)]["mean"]), m) for m in (FARS, *CONTROLS)).index(
     (float(pilot[("d4", FARS)]["mean"]), FARS)) + 1)
 
-# ---- Table VII: pre-registered panels ------------------------------------------------------------------------------
+# ---- Table VI: pre-registered panels -------------------------------------------------------------------------------
 H = {(r["panel"], r["method"]): r for r in hist}
 PANELS = ("old-confirmatory", "old-generalisation", "old-tiny")
 shown = [FARS, "pce-revised", "pce-random-cases", "random-edits", "eoh", "pce-single-agent", "pce", "gphh",
@@ -454,17 +489,33 @@ claim("A14c", all(float(H[(p, FARS)]["mean"]) < float(H[(p, rr)]["mean"]) for p 
                   for rr in ("Urgent-ATC", "Periodic-ATC", "RH-ALNS", "Fixed-ATC", "Starting program")),
       "FARS below every rule and the starting program")
 
-# ---- Table VIII: design and decision cost -------------------------------------------------------------------------
-lines = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
-         r"& \multicolumn{3}{c}{Design run} & \multicolumn{3}{c}{Decision time (s)} \\",
-         r"\cmidrule(lr){2-4}\cmidrule(l){5-7}",
-         r"Method & Calls & Tokens (k) & Orders (k) & S & M & L \\", r"\midrule"]
-for m in (FARS, *CONTROLS):
-    c = costs[m]
-    lines.append(f"{SHORT[m]} & {float(c['calls']):.1f} & {thousands(c['tokens'])} & {thousands(c['orders'])} & " +
-                 " & ".join(f2(decision[(m, s)]["seconds"]) for s in "SML") + r" \\")
-lines += [r"\bottomrule", r"\end{tabular}"]
-write("cost.tex", "\n".join(lines) + "\n")
+# ---- Fig. 8 numbers: search progress in the pre-registered study ---------------------------------------------------
+dyn = rows("dynamics.csv")
+late = {}
+for m in sorted({r["method"] for r in dyn}):
+    mine = [r for r in dyn if r["method"] == m]
+    at = max((r for r in mine if float(r["orders"]) <= 100_000), key=lambda r: float(r["orders"]))
+    late[m] = float(at["test_mean"]) - float(mine[-1]["test_mean"])
+    claim(f"A14d-{m}", abs(float(mine[-1]["test_mean"]) - float(H[(PANELS[0], m)]["mean"])) < 1e-9,
+          "the search curve ends at the test mean of the method")
+online = [m for m in late if m not in ("gphh", "gphh-10x")]   # GPHH selects its output at the end of a run
+claim("A14e", len(late) == 17 and len(online) == 15, "seventeen search curves, fifteen with intermediate outputs")
+macro("DynLateGainMax", f2(max(late[m] for m in online)))
+macro("DynLateGainMin", f2(min(late[m] for m in online)))
+macro("DynGPTen", f3(H[(PANELS[0], "gphh-10x")]["mean"]))
+ends = rows("dynamics-ends.csv")
+fars_end = [float(r["test_mean"]) for r in ends if r["method"] == FARS]
+macro("OldTestFARSMin", f3(min(fars_end)))
+macro("OldTestFARSMax", f3(max(fars_end)))
+claim("A14f", float(H[(PANELS[0], FARS)]["mean"]) < lo, "FARS is below the final mean of each of the 17 methods")
+macro("DynOnline", len(online))
+curve_min = min(float(r["test_mean"]) for r in dyn)
+macro("DynCurveMin", f3(curve_min))
+claim("A14g", curve_min > max(fars_end),
+      "no method mean of the pre-registered study, at any point of its search, is below the worst run of FARS")
+macro("DynRoneOrdersk", f"{sum(float(r['orders']) for r in ends if r['method'] == 'pce-revised') / 10 / 1000:.0f}")
+
+# ---- Fig. 9 numbers: design and decision cost ----------------------------------------------------------------------
 llm = [m for m in CONTROLS if float(costs[m]["calls"]) > 0]
 claim("A15", all(float(costs[FARS]["calls"]) < float(costs[m]["calls"]) and
                  float(costs[FARS]["tokens"]) < float(costs[m]["tokens"]) for m in llm),
@@ -566,9 +617,14 @@ for m in names:
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("supp-preregistered.tex", "\n".join(lines) + "\n")
 
-# S3: design use of every method of the pre-registered study
+# S3: design use of FARS, PCE-R and every method of the pre-registered study
 lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
-         r"Method & Runs & Calls & Tokens (k) & Orders (k) \\", r"\midrule"]
+         r"Method & Runs & Queries & Tokens (k) & Orders (k) \\", r"\midrule"]
+for m in (FARS, "pce-revised"):
+    c = costs[m]
+    lines.append(f"{SHORT[m]} & {c['runs']} & {float(c['calls']):.1f} & {thousands(c['tokens'])} & "
+                 f"{thousands(c['orders'])} \\\\")
+lines.append(r"\midrule")
 for m, c in sorted(costs_all.items(), key=lambda kv: kv[1]["name"]):
     lines.append(f"{HNAME.get(m, c['name'])} & {c['runs']} & {float(c['calls']):.1f} & {thousands(c['tokens'])} & "
                  f"{thousands(c['orders'])} \\\\")

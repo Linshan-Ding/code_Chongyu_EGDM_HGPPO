@@ -2,21 +2,30 @@
 
 status: confirmed (2026-12-16, by the corresponding author: "直接用推荐题目" after the title, the abstract with
 explicit evolutionary framing and the outline below were proposed in the session; the optional offline runs of the
-starting parameters and of random variation were not requested, so the paper states their absence as a limitation)
+starting parameters and of random variation were not requested, so the paper states their absence as a limitation.
+Later on 2026-12-16 the author confirmed the restructured abstract with "选择备选B" and then supplied the present
+title, which the session adopted with the word "Collaborative" retained because the abstract, the keywords and the
+text name the problem that way; the headings below did not change)
 template: IEEEtran journal, double-anonymous review version with a separate supplementary document
 target: IEEE Transactions on Evolutionary Computation (regular paper, at most 14 pages in the review format)
 paper method: FARS, the forecast-augmented rollout scheduler of `pce_current.MainPolicy` (code name
 `pce-no-replacement-no-wait`, `replace=False`, `wait=0.0`), whose parameters an LLM-guided evolutionary algorithm
 (`pce2/search.py`) evolves offline; the earlier program-evolution method PCE appears only as a family of compared
 methods and in the pre-registered study
-title: Large Language Model-Guided Evolution of Parameterized Rollout Schedulers for Reconfigurable Human--Robot Collaborative Assembly
+title: LLM-Guided Parameter Evolution for Forecast-Augmented Rollout Scheduling in Reconfigurable Human--Robot Collaborative Assembly
 problem name: dynamic scheduling of reconfigurable human--robot collaborative assembly, in the text the RHCA scheduling problem
 
 Evidence boundary, stated in Section V-A and the conclusion: FARS was fixed after the evaluation results were known,
 so every comparison is retrospective; the pilot criterion of the original protocol fails on D4 for FARS; the design
 runs of FARS allowed same-event replacement and voluntary waiting, which the deployed scheduler disables; the compared
-methods differ in representation and budget use; the ablations switch mechanisms off without re-evolving; neither the
+methods differ in representation and budget use; the ablations disable components without re-evolving; neither the
 evolutionary search nor the LLM variation is compared against the starting parameters or against random variation.
+
+Figure selection (author's instruction of 2026-12-16: data figures that are unfavourable to the main method should
+not be shown): the heatmap of the 36 configurations, whose visual message was the ten configurations without the
+lowest mean, is not a figure. Its numbers are Supplementary Table S9, and Section V-C states the count of 26 of 36
+configurations. The boundary of this rule: a figure may be left out, but no unfavourable result is removed from the
+text, the tables or the supplement, and a figure that is shown is shown whole (all three test sets, all runs).
 
 ## Sections
 1. Introduction
@@ -56,8 +65,9 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
 - S1 Instance generator, events and test sets, with the bounds of the tiny cases
 - S2 FARS in detail: parameter bounds and starting values, search objective, prompt, evolved parameters of every run
 - S3 Compared methods: program language, PCE family, EoH, GPHH and random edits; budgets and their use
-- S4 Detailed results: single runs, all factor levels, generalisation subsets, all eighteen contrasts, the pilot
-  stage with its failed D4 criterion, ablation subsets and the ablations on the earlier panels
+- S4 Detailed results: single runs, generalisation subsets, all eighteen contrasts, the pilot stage with its failed
+  D4 criterion, the means at all factor levels with the schedule statistics, the 36 configurations of the main set,
+  ablation subsets and the ablations on the earlier panels
 - S5 The pre-registered study: seventeen methods and four rules on three panels, the diagnosis of PCE, the revised
   PCE, and the controller with same-event replacement and its audit
 - S6 Reproducibility: public data and commands, trajectory audits, names in the paper and in the code
@@ -66,13 +76,18 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
 - Fig. 1 the system and one decision (schematic, two columns), Section III
 - Fig. 2 FARS and its evolution: the offline evolutionary loop with the LLM variation operator, and the decision at
   one event (schematic, two columns), Section IV
-- Fig. 3 per-case differences between FARS and each compared method on the three test sets, Section V-B
-- Fig. 4 ablation effects with 95% intervals, Section V-D
-- Fig. 5 evolved parameters of the ten runs relative to the starting values and the bounds, Section V-E
+- Fig. 3 mean tardiness of every design run of the seven methods on the three test sets (two columns), Section V-B
+- Fig. 4 case means of FARS relative to the best compared method of each test set (two columns), Section V-B
+- Fig. 5 reduction in mean tardiness by FARS at every factor level of the main set, Section V-C
+- Fig. 6 ablation effects with 95% intervals, Section V-D
+- Fig. 7 evolved parameters of the ten runs relative to the starting values and the bounds, Section V-E
+- Fig. 8 search progress of the 17 methods of the pre-registered study with the final designs of FARS and PCE-R,
+  Section V-F
+- Fig. 9 design effort (LLM queries, output tokens, simulated orders) and decision time (two columns), Section V-G
 - Table I positioning, Section II
 - Table II test sets and instance factors, Table III compared methods, Section V-A
 - Table IV mean tardiness on the three test sets, Table V tests against each compared method, Section V-B
-- Table VI mean tardiness by factor level and relocations per episode, Section V-C
-- Table VII pre-registered panels, Section V-F
-- Table VIII design and decision cost, Section V-G
+- Table VI pre-registered panels, Section V-F
+- The means by factor level with the schedule statistics, the 36 configurations and the exact costs are
+  Supplementary Tables S8, S9, S5 and S15
 - Algorithm 1 the LLM-guided evolution of FARS (outer loop) with the decision at one event (inner part), Section IV-E

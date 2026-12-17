@@ -1,6 +1,6 @@
 % Fig. 2 of the manuscript: FARS and its LLM-guided evolution. Two columns, 181 mm.
 % (a) offline evolution (pce2/search.py:163-287): archive of evaluated parameter vectors, three parents chosen by
-%     complementary criteria with the foci overall, shock and stability, one LLM request per parent with three
+%     complementary criteria with the foci overall, shock and stability, one LLM query per parent with three
 %     proposals, bound and duplicate checks, simulation on the 144 development cases, three generations, finalists on
 %     the 36 validation cases, selection by 0.4 development score + 0.6 validation score.
 % (b) one decision of FARS (pce2/policy.py:348-370): pressure and adapted weights, forecast orders, relocation plans
@@ -36,17 +36,17 @@
     {archive $\mathcal{Z}$ of evaluated\\[-1pt]$\boldsymbol{\theta}$ with tardiness by\\[-1pt]scenario, load and size};
   \draw[arr] (start) -- (arch);
   % three parents
-  \node[chip, text width=21mm, minimum height=5.2mm] (p1) at (38.5mm,-12.5mm) {least score\\[-1pt]\emph{focus: overall}};
-  \node[chip, text width=21mm, minimum height=5.2mm] (p2) at (38.5mm,-24mm) {least D4 mean\\[-1pt]\emph{focus: shock}};
+  \node[chip, text width=21mm, minimum height=5.2mm] (p1) at (38.5mm,-12.5mm) {lowest score\\[-1pt]\emph{focus: overall}};
+  \node[chip, text width=21mm, minimum height=5.2mm] (p2) at (38.5mm,-24mm) {lowest D4 mean\\[-1pt]\emph{focus: shock}};
   \node[chip, text width=21mm, minimum height=5.2mm] (p3) at (38.5mm,-35.5mm)
-    {least mean + 0.4 excess\\[-1pt]\emph{focus: stability}};
+    {lowest mean + 0.4 excess\\[-1pt]\emph{focus: stability}};
   \node[lab, anchor=south] at (38.5mm,-8.2mm) {three parents};
   \foreach \p in {p1,p2,p3} \draw[arr] (arch.east) -- (\p.west);
   % LLM variation operator
   \node[llm, text width=21mm, minimum height=31mm] (llm) at (66mm,-24mm) {};
   \pic[scale=1.15] at (66mm,-12.6mm) {llmagent};
   \node[lab, align=center, text width=21mm] at (66mm,-27.2mm)
-    {\textbf{LLM variation}\\[-0.5pt]\textbf{operator}\\[2pt]one request per\\[-1pt]parent: parent,\\[-1pt]focus, observed\\[-1pt]elites, bounds};
+    {\textbf{LLM variation}\\[-0.5pt]\textbf{operator}\\[2pt]one query per\\[-1pt]parent: parent,\\[-1pt]focus, observed\\[-1pt]elites, bounds};
   \foreach \p in {p1,p2,p3} \draw[arr] (\p.east) -- (\p.east -| llm.west);
   % proposals, checks and evaluation
   \node[chip, text width=17mm, minimum height=7mm] (prop) at (88.4mm,-11.4mm)
@@ -76,9 +76,9 @@
       {state $s_t$: released\\[-1pt]orders, layout};
     % pressure and weights
     \node[key, text width=17mm, minimum height=8mm] (press) at (9.6mm,-24mm)
-      {pressure $\chi_t$ from\\[-1pt]mix, rush and\\[-1pt]due work};
+      {pressure $\chi_t$ from\\[-1pt]mix, arrivals and\\[-1pt]due work};
     \node[box, text width=17mm, minimum height=7mm] (wts) at (9.6mm,-37.6mm)
-      {capacity weight up,\\[-1pt]travel and buffer\\[-1pt]down by $1+I_t$};
+      {clearance weight up,\\[-1pt]travel and buffer\\[-1pt]down by $1+I_t$};
     \draw[arr] (state) -- (press);
     \draw[arr] (press) -- (wts);
     % forecast
