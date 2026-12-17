@@ -32,6 +32,7 @@ problem name: dynamic scheduling of reconfigurable human--robot collaborative as
 - Provenance: all design runs preceded the restriction of the benchmark to D1 and D3 and used the larger original
   design sets (144 development and 36 validation cases). The paper states this, the score terms that referred to
   the removed scenario, and that no design run was repeated, without reporting any result on the removed cases.
+  The author confirmed on 2026-12-17 that this disclosure stays as written (“保留来源说明”).
 
 Check copy (author's instruction of 2026-12-17: mark the unfavourable statements and results of the main text in
 blue, and keep the unmarked main file): the sources wrap these passages in `\marked{...}`. `main.tex` prints them
