@@ -28,6 +28,13 @@ lowest mean, is not a figure. Its numbers are Supplementary Table S9, and Sectio
 configurations. The boundary of this rule: a figure may be left out, but no unfavourable result is removed from the
 text, the tables or the supplement, and a figure that is shown is shown whole (all three test sets, all runs).
 
+Check copy (author's instruction of 2026-12-17: mark the unfavourable statements and results of the main text in
+blue, and keep the unmarked main file): the sources wrap these passages in `\marked{...}`. `main.tex` prints them
+unchanged, and `main-marked.tex`, written by `scripts/make_marked.py`, prints them in blue. The marks cover results
+in which FARS is not the best method or a difference is not significant, statements that restrict the evidence, weak
+effects of components, qualifiers that restrict a favourable statement, limitations, and the unfavourable results of
+PCE. The headings, the text and the results did not change.
+
 ## Sections
 1. Introduction
 2. Literature Review
@@ -76,7 +83,9 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
 ## Figures, tables and algorithms
 - Fig. 1 the system and one decision (schematic, two columns), Section III
 - Fig. 2 FARS and its evolution: the offline evolutionary loop with the LLM variation operator, and the decision at
-  one event (schematic, two columns), Section IV
+  one event (schematic, two columns), Section IV. Every box carries a pictogram, and the LLM box shows the ChatGPT
+  mark once per query, as the author asked on 2026-12-17. The design runs used DeepSeek-V4.1-Flash, so the mark
+  stands for an LLM in general; `\def\neutralagent{}` in `figures/fig-framework.tex` draws a neutral tile instead
 - Fig. 3 mean tardiness of every design run of the seven methods on the three test sets (two columns), Section V-B
 - Fig. 4 case means of FARS relative to the best compared method of each test set (two columns), Section V-B
 - Fig. 5 reduction in mean tardiness by FARS at every factor level of the main set, Section V-C

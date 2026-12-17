@@ -8,8 +8,11 @@
 python paper_assets/scripts/derive.py
 PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_tables.py
 python paper_assets/figures/build_all.py
+PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_marked.py
 PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/check.py
 ```
+
+稿件源文件用 `\marked{...}` 包住正文中对 FARS 不利的表述和结果，供作者检查。`main.tex` 照常排印这些内容；`make_marked.py` 由 `main.tex` 生成检查用副本 `main-marked.tex`，其中这些内容排成蓝色。表 V 和表 VI 中的标识由 `make_tables.py` 按规则写入，各检查脚本读取源文件时会先去掉这层包装。
 
 历史稿件的工作区：
 

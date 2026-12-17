@@ -106,6 +106,30 @@ def strip_macro(t: str, name: str, nargs: int) -> str:
     return "".join(out)
 
 
+# Wrappers that mark a passage for the authors and print nothing of their own: main-marked.tex prints the argument
+# of \marked{...} in color, and main.tex prints it unchanged. Every check reads the passage without the wrapper.
+TRANSPARENT_MACROS = ("marked",)
+
+
+def unwrap(t: str, names=TRANSPARENT_MACROS) -> str:
+    """Replace \\name{...} by its argument, with balanced braces. Line breaks and all other text stay as they are."""
+    pat = re.compile(r"\\(?:%s)\{" % "|".join(names))
+    while True:
+        m = pat.search(t)
+        if not m:
+            return t
+        depth, k = 1, m.end()
+        while k < len(t) and depth:
+            if t[k] == "\\":                                  # an escaped character, \{ and \} included, is no brace
+                k += 2
+                continue
+            depth += (t[k] == "{") - (t[k] == "}")
+            k += 1
+        if depth:                                             # unbalanced: leave the text to the compiler
+            return t
+        t = t[:m.start()] + t[m.end():k - 1] + t[k:]
+
+
 def prose_of(text: str, marks: bool = False) -> str:
     """Strip everything that legitimately carries semicolons, colons, bold or keywords.
 
@@ -417,7 +441,7 @@ def run_style_checks(sources, style_sources=None, zh: bool = False, baseline=Non
     novelty_hits: list[str] = []
 
     def read_src(p: Path) -> str:
-        t = p.read_text(encoding="utf-8")
+        t = unwrap(p.read_text(encoding="utf-8"))
         return plain_to_texish(t) if p.suffix.lower() in {".md", ".txt"} else t
 
 

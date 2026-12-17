@@ -96,6 +96,11 @@ def thousands(x) -> str:
     return f"{float(x) / 1000:,.0f}"
 
 
+def marked(cell: str) -> str:
+    """A cell that is unfavorable to FARS. main.tex prints it unchanged, and the check copy main-marked.tex in color."""
+    return rf"\marked{{{cell}}}"
+
+
 def write(name: str, body: str) -> None:
     (PAPER / "tables" / name).write_text(HEAD + body, encoding="utf-8")
 
@@ -263,9 +268,13 @@ for e in SETS:
     lines += [r"\midrule", rf"\multicolumn{{6}}{{@{{}}l}}{{\emph{{{SETNAME[e]} set, {cases[e]} cases}}}} \\"]
     for m in CONTROLS:
         c = con[(e, m)]
+        interval, p_holm = f"[{neg(f2(c['low']))}, {neg(f2(c['high']))}]", pv(c["holm"])
+        if float(c["low"]) <= 0 <= float(c["high"]):      # marked for the check copy: the interval includes zero
+            interval = marked(interval)
+        if float(c["holm"]) >= 0.05:                      # marked for the check copy: not significant after adjustment
+            p_holm = marked(p_holm)
         lines.append(f"{SHORT[m]} & {neg(f2(c['difference']))} ({neg(pct(100 * float(c['relative'])))}) & "
-                     f"[{neg(f2(c['low']))}, {neg(f2(c['high']))}] & {pv(c['holm'])} & {f2(c['a12'])} & "
-                     f"{c['better']}/{c['worse']} \\\\")
+                     f"{interval} & {p_holm} & {f2(c['a12'])} & {c['better']}/{c['worse']} \\\\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("tests.tex", "\n".join(lines) + "\n")
 sig = {e: [m for m in CONTROLS if float(con[(e, m)]["holm"]) < 0.05] for e in SETS}
@@ -466,7 +475,9 @@ for m in shown:
         r = H[(p, m)]
         cells.append(f"{f3(r['mean'])} ({r['rank_automated'] or r['rank_all']})" if r["rank_automated"]
                      else f3(r["mean"]))
-    lines.append(f"{HNAME[m]} & " + " & ".join(cells) + r" \\")
+    if m == "pce":                                        # marked for the check copy: the main method of that study
+        cells = [marked(c) for c in cells]
+    lines.append(f"{marked(HNAME[m]) if m == 'pce' else HNAME[m]} & " + " & ".join(cells) + r" \\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("preregistered.tex", "\n".join(lines) + "\n")
 claim("A14", all(H[(p, FARS)]["rank_automated"] == "1" for p in PANELS), "FARS first among automated designs")

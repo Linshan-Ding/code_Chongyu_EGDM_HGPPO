@@ -11,16 +11,20 @@ directory per project. Its compile service builds the command in services/clsi/a
     latexmk -cd -jobname=output -auxdir=$COMPILE_DIR -outdir=$COMPILE_DIR -synctex=1 -interaction=batchmode -f -pdf
             $COMPILE_DIR/<document>
 
-A local build gives every document its own job name, so two failures stay invisible there:
+A local build gives every document its own job name, so three failures stay invisible there:
 
   * a document reads output.aux, output.out and the like as the previously compiled document left them (the .aux
     file of main.tex holds TikZ entries, which stop a document that does not load TikZ);
+  * latexmk keeps the list of the files that the previous compile read. A document that the previous document
+    reads with \\input is on that list, so latexmk finds nothing to do for it and the PDF of the previous document
+    stays in place;
   * a file that git does not track never reaches Overleaf through the GitHub synchronisation.
 
 The script copies the tracked files of the manuscript repository to a temporary folder and compiles the documents
 there with the command above, in an order in which every document follows every other one. Every compile must
-exit cleanly, leave no error and no undefined reference or citation in output.log, and produce the page count of
-the local build. The TeX Live release and the system LatexMk file are those of this machine, not Overleaf's.
+exit cleanly, run LaTeX at least once when the document differs from the previous one, leave no error and no
+undefined reference or citation in output.log, and produce the page count of the local build. The TeX Live release
+and the system LatexMk file are those of this machine, not Overleaf's.
 """
 from __future__ import annotations
 
@@ -143,6 +147,8 @@ for step, doc in enumerate(order, 1):
     elif pages != expected[doc]:
         faults.append(f"{pages} pages, expected {expected[doc]}")
     runs = len(re.findall(r"Run number \d+ of rule", out))
+    if runs == 0 and previous not in (None, doc):
+        faults.append(f"latexmk found nothing to do, so output.pdf is still the PDF of {previous}")
     after = f"after {previous}" if previous else "first build"
     print(f"{step:3d}  {doc:32s} {'FAIL' if faults else 'ok':4s} {pages if pages is not None else '-':>3} pages "
           f"{runs} runs {time.time() - t0:5.1f} s  ({after})")
