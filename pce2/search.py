@@ -9,7 +9,7 @@ from pce2.policy import DEFAULT
 from rhca.search.common import Run, cases_text, task_text
 from rhca.util import immutable, json_digest
 
-FOCI = ("overall", "shock", "stability")
+FOCI = ("overall", "mix", "stability")
 ROUNDS = 3
 SLOTS = 3
 FIELDS = {
@@ -142,7 +142,6 @@ def metrics(values, cases, baseline):
     excess = [max(0.0, a - b) for a, b in zip(values, baseline, strict=True)]
     return {
         "overall": fmean(values),
-        "shock": subset("scenario", "D4"),
         "steady": subset("scenario", "D1"),
         "mix": subset("scenario", "D3"),
         "high_load": subset("load_ratio", 1.2),
@@ -154,7 +153,7 @@ def metrics(values, cases, baseline):
 def score(m):
     return (
         0.5 * m["overall"]
-        + 0.30 * m["shock"]
+        + 0.30 * m["mix"]
         + 0.2 * m["high_load"]
         + 0.15 * m["excess"]
     )
@@ -175,7 +174,7 @@ def fit(ctx):
         elite = sorted(archive, key=lambda pid: (score(archive[pid]), pid))
         objectives = [
             elite[0],
-            min(elite, key=lambda pid: archive[pid]["shock"]),
+            min(elite, key=lambda pid: archive[pid]["mix"]),
             min(
                 elite,
                 key=lambda pid: archive[pid]["overall"] + 0.4 * archive[pid]["excess"],
@@ -244,7 +243,7 @@ def fit(ctx):
             ids[:9]
             + [
                 min(ids, key=lambda pid: archive[pid][field])
-                for field in ("overall", "shock", "S", "M", "L")
+                for field in ("overall", "mix", "S", "M", "L")
             ]
         )
     )

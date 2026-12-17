@@ -3,7 +3,7 @@
 Reads results/formal-cases.csv (case means averaged over the design runs of each method), paper_assets/derived/
 summary.json (best compared method per set, by mean) and derived/contrasts.csv (wins and losses). Blue marks a case
 on which FARS had the lower mean and gray a case on which it had the higher one. The strip at the right of each
-panel counts the cases by their ratio. The D4 set has the same panel in the supplement (plot_dfour.py).
+panel counts the cases by their ratio.
 """
 import json
 

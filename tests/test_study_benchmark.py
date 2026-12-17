@@ -14,7 +14,7 @@ from rhca.study.benchmark import REGISTERED, configuration_of, panel
 from rhca.util import json_digest, read_json
 from tests.conftest import tiny_cases
 
-SIZES = {"development": 144, "validation": 36, "tuning": 36, "generalisation": 60, "tiny": 24}
+SIZES = {"development": 96, "validation": 24, "tuning": 24, "generalisation": 48, "tiny": 24}
 
 
 def test_registered_panels_have_the_designed_sizes():
@@ -32,7 +32,7 @@ def test_main_panels_are_balanced_over_the_configurations():
     chosen = benchmark.calibrated()
     for name, per_configuration in (("development", 4), ("validation", 1), ("tuning", 1)):
         counts = Counter(configuration_of(spec) for spec in panel(name))
-        assert len(counts) == 36 and set(counts.values()) == {per_configuration}
+        assert len(counts) == 24 and set(counts.values()) == {per_configuration}
         assert {load for _, _, load, _ in counts} == set(chosen["loads"])
     orders = {spec["parameters"]["scale"]: spec["parameters"]["instance_parameters"]["J"]
               for spec in panel("development")}
@@ -46,7 +46,7 @@ def test_generalisation_panel_has_unseen_scenarios_and_tighter_due_dates():
     cases = panel("generalisation")
     unseen = [spec for spec in cases if spec["instance_id"].startswith("unseen-")]
     tight = [spec for spec in cases if spec["instance_id"].startswith("tight-")]
-    assert len(unseen) == 24 and len(tight) == 36
+    assert len(unseen) == 24 and len(tight) == 24
     assert {spec["parameters"]["scenario"] for spec in unseen} == {"D2", "D5"}
     low, high = benchmark.calibrated()["due_factor"]
     assert all(spec["parameters"]["due_factor"] == pytest.approx([low - 0.4, high - 0.4]) for spec in tight)
@@ -57,7 +57,7 @@ def test_confirmatory_cases_exist_only_with_a_lock_hash():
         panel("confirmatory")
     first, second = panel("confirmatory", lock_hash="a" * 64), panel("confirmatory", lock_hash="b" * 64)
     per_configuration = benchmark.design()["panels"]["confirmatory"]["cases"]
-    assert len(first) == 36 * per_configuration and per_configuration == 4
+    assert len(first) == 24 * per_configuration and per_configuration == 4
     assert [spec["instance_id"] for spec in first] == [spec["instance_id"] for spec in second]
     assert all(a["seed"] != b["seed"] for a, b in zip(first, second))
     assert not {spec["seed"] for spec in first} & {spec["seed"] for name in SIZES for spec in panel(name)}
@@ -160,7 +160,7 @@ def test_tuned_rules_are_the_best_settings_of_their_grids():
     record = read_json(tuning.PATH)
     grids = tuning.grids()
     assert set(settings) == set(grids) == set(raw("study.yaml")["rules"])
-    assert record["cases"] == 36 and record["panel_sha256"] == json_digest(panel("tuning"))
+    assert record["cases"] == 24 and record["panel_sha256"] == json_digest(panel("tuning"))
     for rule, entry in record["rules"].items():
         assert [item["parameters"] for item in entry["grid"]] == grids[rule]
         best = min(entry["grid"], key=lambda item: item["mean_tardiness"])

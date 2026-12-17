@@ -5,7 +5,7 @@ Verified against commit 7c16454 of the code repository. Numbers are printed only
 
 ## Panels (`agent/formal/protocol.py:98-214`)
 
-- 36 physical settings = 3 sizes x scenarios D1, D3, D4 x load 0.65, 0.95 x relocation multiplier 0.5, 2.0.
+- 24 retained physical settings = 3 sizes x scenarios D1, D3 x load 0.65, 0.95 x relocation multiplier 0.5, 2.0.
 - Per design seed and round: discovery 4 cases, panel A 4 cases, panel B 4 cases, promotion 2 cases; discovery and confirmation cases are shortened to 8, 16 or 24 orders for S, M, L; promotion cases keep full size. Every case is a distinct registered instance (`protocol.py:149-160`, `evolution.py:119-132`).
 - Tuning 36 cases, diagnostic 36 cases, selection 144 cases (4 per setting), blind 288 cases (8 per setting), graph training 108 cases with 12, 24 or 32 orders; transfer 48 cases: M settings with 50 orders and L settings with 100 orders, 2 per setting (`protocol.py:161-182,207-212`).
 - All case seeds are distinct (`protocol.py:120-123,213`).

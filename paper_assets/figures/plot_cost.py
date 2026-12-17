@@ -39,7 +39,7 @@ for k, (ax, (field, label, kind, limits)) in enumerate(zip(axes, PANELS)):
         ax.set_xticks([0, 20, 40, 60, 80])
     if field in CAP:
         ax.axvline(CAP[field], color=INK, lw=0.6, ls=(0, (3, 2)), zorder=1)
-        ax.text(CAP[field] + 3 if kind == "linear" else CAP[field] * 1.22, 0.5, "limit", ha="left", va="center",
+        ax.text(CAP[field] + 3 if kind == "linear" else CAP[field] * 1.65, 0.5, "limit", ha="left", va="center",
                 fontsize=7.5, bbox=WHITE, zorder=3)
     ax.set_xlabel(label)
     panel_label(ax, f"({'abc'[k]})", loc="lower right")

@@ -9,16 +9,9 @@ import pytest
 
 from pce2 import archive, diagnostics
 from pce2.panels import CONTROLS, METHOD
-from pce2.shocks import segments
 from pce2.study import OFF, STATIC
 from rhca.util import write_json
 
-
-def test_cohorts_use_arrival_index():
-    orders = [[i, 1, 1 + i, i] for i in range(101)]
-    assert segments(list(reversed(orders)), [0.33, 0.67]) == [16, 49.5, 83.5]
-    with pytest.raises(ValueError, match="order IDs"):
-        segments([orders[0]] * 4, [0.33, 0.67])
 
 
 def test_descriptive_best_control_fixed_per_subset():
@@ -31,8 +24,8 @@ def test_descriptive_best_control_fixed_per_subset():
             "relocation": 0.5,
         }
         for part, scenario in (
-            ("main", "D4"),
-            ("stress", "D4"),
+            ("main", "D1"),
+            ("main", "D3"),
             ("tight", "D3"),
             ("unseen", "D5"),
         )
@@ -44,11 +37,11 @@ def test_descriptive_best_control_fixed_per_subset():
     groups["eoh"] = [{"z": [12, 2] * 4}]
     groups[OFF] = [{"z": [0, 0] * 4}]
     summaries = {r["subset"]: r for r in diagnostics.subgroups(groups, cases)}
-    assert summaries["d4"]["best_control"] == "pce-revised"
-    assert summaries["d4"]["difference"] == -2
-    assert summaries["d4"]["better"] == 2
-    assert summaries["d4"]["worse"] == 2
-    assert summaries["d4/load/1.2"]["best_control"] == "eoh"
+    assert summaries["main"]["best_control"] == "pce-revised"
+    assert summaries["main"]["difference"] == -2
+    assert summaries["main"]["better"] == 2
+    assert summaries["main"]["worse"] == 2
+    assert summaries["main/load/1.2"]["best_control"] == "eoh"
     assert summaries["generalisation"]["cases"] == 4
 
 

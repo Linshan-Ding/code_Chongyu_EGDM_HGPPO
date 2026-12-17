@@ -6,6 +6,7 @@ import json
 import math
 from collections import Counter
 from pathlib import Path
+from statistics import fmean
 
 from pce2.engine import require, run
 from pce2.panels import CONTROLS, REPS
@@ -156,6 +157,8 @@ def verify(data):
             "Checkpoint or design mismatch",
         )
         checked.add(design)
+    if "checkpoint_scores" in data:
+        verify_checkpoints(data)
     deployed = read_json(DEPLOYMENT)
     require(
         deployed["method"] == METHOD
@@ -163,6 +166,26 @@ def verify(data):
         and deployed["policy"] == data["programs"][deployed["solver"]],
         "Deployment mismatch",
     )
+
+
+def verify_checkpoints(data):
+    """Match the released search curves to the case scores of each distinct checkpoint."""
+    scores = data["checkpoint_scores"]
+    block = data["panels"]["confirmatory"]
+    required = set()
+    for record in data["designs"]:
+        for step in record["trajectory"]:
+            key = record["checkpoints"][step["program"]]
+            required.add(key)
+            row = scores.get(key, [])
+            require(
+                len(row) == len(block["cases"])
+                and all(math.isfinite(z) and z >= 0 for z in row)
+                and fmean(row) == step["test_mean_tardiness"]
+                and (key not in block["solvers"] or row == block["solvers"][key]["z"]),
+                "Invalid checkpoint scores",
+            )
+    require(set(scores) == required, "Unexpected checkpoint")
 
 
 def grouped(panel, include=None):
@@ -174,7 +197,7 @@ def grouped(panel, include=None):
 
 
 def statistics(data):
-    """Recompute the active ranking and all 18 exploratory contrasts from raw scores."""
+    """Recompute the active ranking and all 12 exploratory contrasts from raw scores."""
     results = {}
     for phase in REPS:
         block = data["panels"][phase]

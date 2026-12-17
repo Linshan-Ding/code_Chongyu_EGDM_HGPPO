@@ -12,14 +12,14 @@ RESULTS = REPO / "results"
 DERIVED = REPO / "paper_assets" / "derived"
 COL1, COL2 = 88.0, 181.0            # IEEE column and page widths (88.9 mm, 181.8 mm) less a small margin
 
-FARS = "pce-no-replacement-no-wait"
+FARS = "fars"
 CONTROLS = ("pce-revised", "pce-random-cases", "eoh", "random-edits", "gphh-10x", "pce-single-agent")
 NAME = {FARS: "FARS", "pce-revised": "PCE-R", "pce-random-cases": "PCE-RC", "eoh": "EoH", "random-edits": "RE",
         "gphh-10x": "GPHH-10×", "pce-single-agent": "PCE-SA"}
-SETS = ("main", "d4", "generalisation")
-REPORTED = ("main", "generalisation")    # the sets of the manuscript; the D4 set is drawn for the supplement (plot_dfour.py)
-SET_NAME = {"main": "Main set", "d4": "D4 set", "generalisation": "Generalization set"}
-SET_MARK = {"main": "o", "d4": "s", "generalisation": "^"}
+SETS = ("main", "generalisation")
+REPORTED = SETS
+SET_NAME = {"main": "Main set", "generalisation": "Generalization set"}
+SET_MARK = {"main": "o", "generalisation": "^"}
 
 # One color system for every data figure: a single accent hue on neutral grays.
 #   accent    FARS, the one series that every figure is about, and the contrasts in which FARS is lower

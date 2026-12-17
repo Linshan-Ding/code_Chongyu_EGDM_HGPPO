@@ -1,5 +1,5 @@
 method,name,runs,calls,tokens,orders,tokens_min,tokens_max,orders_min,orders_max
-pce-no-replacement-no-wait,FARS,10,9.0,38255.0,146271.6,31040,46080,140328,151884
+fars,FARS,10,9.0,38255.0,146271.6,31040,46080,140328,151884
 pce-revised,PCE-R,10,16.0,96030.0,286134.1,76053,108971,264564,303220
 pce-random-cases,PCE-RC,10,79.6,619895.8,233692.8,,,,
 eoh,EoH,10,80.0,612694.9,169620.0,,,,

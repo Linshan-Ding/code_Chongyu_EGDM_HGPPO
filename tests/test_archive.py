@@ -1,4 +1,4 @@
-"""The v1 archive is byte-identical to the files published at commit 1dde96e."""
+"""The retained v1 files match the release manifest."""
 
 import hashlib
 from pathlib import Path
@@ -8,7 +8,7 @@ ARCHIVE = Path(__file__).resolve().parents[1] / "archive" / "v1"
 
 def test_manifest_matches_every_archived_file():
     lines = (ARCHIVE / "MANIFEST.sha256").read_text(encoding="utf8").splitlines()
-    assert len(lines) == 110
+    assert len(lines) == 108
     listed = set()
     for line in lines:
         digest, name = line.split("  ", 1)

@@ -22,7 +22,7 @@ def _bottleneck_utilisation(case):
     return float(np.max(work / cells) / span)
 
 
-@pytest.mark.parametrize("scenario", ["D1", "D2", "D3", "D4", "D5"])
+@pytest.mark.parametrize("scenario", ["D1", "D2", "D3", "D5"])
 @pytest.mark.parametrize("load", [0.7, 0.9])
 def test_bottleneck_definition_hits_the_requested_utilisation(scenario, load):
     # Many orders make the realised arrival process close to its expectation.

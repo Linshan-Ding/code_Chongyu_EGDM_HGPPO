@@ -29,12 +29,5 @@
   },
   "local_preview": {
     "search-curves.png": "b825b4980a7a332d99d73dff356a88f5e4a78372f0512ab709dc53bbe81e5b14"
-  },
-  "run_records": {
-    "file": "pce-run-records.tar.gz",
-    "sha256": "7a1d16248dfa0cce9e4d2bfdbd75c3133b27cba71b1d6c037ec8bd7676e83e09",
-    "source_archive_sha256": "6f9dcf8ede161bf5a334861595246276b210960143dc061c082102ae069dcafc",
-    "regular_files": 17464,
-    "public_archive_ownership": "Tar member uid and gid set to zero, owner and group names omitted. Member paths and file contents match the returned source archive."
   }
 }

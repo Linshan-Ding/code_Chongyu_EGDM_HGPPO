@@ -1,14 +1,12 @@
 # Facts: FARS and its LLM-guided evolution (Sections IV and S2)
 
-Verified against commit 8785969 of the code repository. Files read: `pce2/policy.py`, `pce2/search.py`,
+Implementation references for the current publication. Files read: `pce2/policy.py`, `pce2/search.py`,
 `pce_current/policy.py`, `pce_current/deployment.json`, `pce_ablation/policy.py`, `rhca/dsl/rollout.py`,
 `rhca/dsl/shop.py`, `rhca/search/common.py`, `docs/current-method.md`, `docs/pce-r2.md`, `results/study.json.gz`.
 
 ## Names
 
-- FARS = `pce_current.MainPolicy` = method `pce-no-replacement-no-wait`; it subclasses `pce2.policy.Responsive` and
-  fixes `replace=False`, `wait=0.0`, checked when the parameters are loaded and at every action
-  (`pce_current/policy.py:8-10, 18-25, 37-56`).
+- FARS uses `pce_current.MainPolicy`, derived from `pce2.policy.Responsive`. Its public identifier is `fars`.
 - The design runs that produced the ten parameter vectors are the batch `rhca-adaptive-r2-ad7c8321`, code method
   `pce-r2` (`pce_current/deployment.json`, `pce2/panels.py:12`).
 
@@ -111,13 +109,17 @@ Verified against commit 8785969 of the code repository. Files read: `pce2/policy
 
 ## Offline LLM-guided evolution (`pce2/search.py:163-287`)
 
+The current implementation uses the retained generator settings. Search objectives below describe future runs.
+The public results use the frozen choices and recorded budgets from the original design runs. The reduced panels
+were not used to select those choices.
+
 - Starting point: the start values (DEFAULT), evaluated on the development and validation cases
   (`pce2/search.py:166-172`).
-- Fitness on the development cases (144 short cases): metrics overall, shock (D4), steady, mix, high load (rho 1.2), S,
+- Fitness on the development cases (96 short cases): metrics overall, steady (D1), mix (D3), high load (rho 1.2), S,
   M, L means, excess = mean over cases of max(0, z - z of the start values) (`pce2/search.py:134-151`).
-  score = 0.5 overall + 0.30 shock + 0.2 high_load + 0.15 excess (`pce2/search.py:154-160`).
-- Generations: 3 (ROUNDS); in each, three parents chosen from the archive: least score, least shock mean, least
-  overall + 0.4 excess (`pce2/search.py:175-183`). Foci overall, shock, stability (`pce2/search.py:12`).
+  score = 0.5 overall + 0.30 mix + 0.2 high_load + 0.15 excess (`pce2/search.py:154-160`).
+- Generations: 3 (ROUNDS); in each, three selections with possible repeats from the archive: least score, least mix mean, least
+  overall + 0.4 excess (`pce2/search.py:175-183`). Foci overall, mix, stability (`pce2/search.py:12`).
 - Observation book: the unique members of the three best by score and the three parents, each with its parameter
   values and metric minutes (`pce2/search.py:184-187`).
 - One LLM request per parent: system text = task description and design-case description + the instruction TASK;
@@ -132,8 +134,8 @@ Verified against commit 8785969 of the code repository. Files read: `pce2/policy
 - New candidates are evaluated on all development cases and added to the archive; survival = archive membership, the
   archive is never truncated (`pce2/search.py:220-222`).
 - After the three generations: at least 6 distinct LLM candidates required (`pce2/search.py:240`); finalists = the nine
-  best by score plus the best by overall, shock, S, M and L (at most 14) (`pce2/search.py:241-250`); finalists are
-  evaluated on the 36 validation cases (excess relative to the start values on validation) and the output minimises
+  best by score plus the best by overall, mix, S, M and L (at most 14) (`pce2/search.py:241-250`); finalists are
+  evaluated on the 24 validation cases (excess relative to the start values on validation) and the output minimises
   0.4 development score + 0.6 validation score (`pce2/search.py:251-259`). The start values are not a finalist.
 - LLM: DeepSeek-V4.1-Flash through the official `deepseek-flash` interface with thinking enabled and reasoning effort
   High (`docs/pce-r2.md` Offline design, AGENTS.md). Budget caps per run 80 calls, 3.2 million output tokens,
@@ -154,5 +156,7 @@ Verified against commit 8785969 of the code repository. Files read: `pce2/policy
 - A0 = FARS. A1 forecast = 0 (no forecast orders). A2 surge = 0 (no pressure adaptation). A3 capacity = 0 (no
   clearance term). A4 no rollouts: every rollout returns (0, 0), so layouts are compared by clearance and travel only
   and dispatch takes the first feasible start in ATC order.
-- Each ablation runs the frozen parameters of the ten designs with one mechanism switched off; no re-evolution. Every
-  trajectory passes the action audit (no replacement, no detachment, no deferral) (`pce_ablation/policy.py:57-72`).
+- A1 to A4 each intervene on one online mechanism in each frozen program.
+- A5 draws bounded integer and real parameters independently and uniformly. For each of the ten design pairs,
+  the simulation budget matches the observed FARS charge. The archive contains the sampler seed, number of draws,
+  shortlist, winner and parameters. A5 used zero LLM calls. See `pce_ablation/design.py` and `results/ablation/random-search.json`.

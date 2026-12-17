@@ -19,7 +19,7 @@ Verified against commit 7c16454 of the code repository, with the cited files unc
 ## Orders
 
 - Arrivals are Poisson with base rate lambda = rho * min(|M|, |H| + |R|) / mean minimum route work (`data/generator.py:298-300`). rho is the load ratio (0.65 or 0.95).
-- Scenario D1: stationary arrivals, uniform product mix. D3: dominant product switches from product 0 to product 1 at the middle of the order sequence, dominant share 0.70. D4: arrival-rate multipliers 1.00, 1.75, 1.25 and dominant products 0, 1, 2 over the three thirds of the order sequence (`data/generator.py:_sample_dynamic_orders`, `configs/instance.yaml`).
+- Scenario D1: stationary arrivals, uniform product mix. D3: dominant product switches from product 0 to product 1 at the middle of the order sequence, dominant share 0.70.
 - Due date d_j = a_j + kappa_j * W_v, kappa_j ~ U[1.7, 2.1] (medium tightness), W_v the minimum route work content of the product (`data/generator.py:318-326`).
 - The formal study sets every order weight to 1 (`agent/formal/simulation.py:63`), and the objective is the case mean of max(0, C_j - d_j) in minutes (`agent/formal/protocol.py:217-229`).
 - Only released orders are observable (`configs/env.yaml` expose_unreleased_orders_to_policy: false).

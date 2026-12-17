@@ -150,7 +150,7 @@ class AssemblyInstance:
             raise ValueError("instance_id must not be empty")
         if self.scale not in {"S", "M", "L", "XL"}:
             raise ValueError(f"invalid scale={self.scale!r}")
-        if self.scenario not in {"D1", "D2", "D3", "D4", "D5"}:
+        if self.scenario not in {"D1", "D2", "D3", "D5"}:
             raise ValueError(f"invalid scenario={self.scenario!r}")
         if self.num_stages <= 0:
             raise ValueError("num_stages must be positive")

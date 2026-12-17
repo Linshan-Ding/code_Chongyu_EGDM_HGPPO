@@ -6,6 +6,8 @@ import pytest
 
 from pce2 import policy
 from pce2.panels import mask
+from pce_ablation.design import SELECTIONS, selected
+from rhca.util import read_json
 from pce_ablation.analysis import exact_paired, matrices, report
 from pce_ablation.policy import EDITS, POLICIES, VARIANTS, causal, settings, simulate
 from pce_ablation.results import check_trial, load, replay
@@ -50,14 +52,15 @@ def test_no_rollouts_in_both_decisions_and_parent_keeps_its_rollouts(monkeypatch
     assert POLICIES["A4"] is not POLICIES["A0"]
 
 
-def test_four_components():
-    assert VARIANTS == ("A1", "A2", "A3", "A4")
+def test_four_components_and_random_search():
+    assert VARIANTS == ("A1", "A2", "A3", "A4", "A5")
     assert EDITS == {
         "A0": {},
         "A1": {"forecast": 0},
         "A2": {"surge": 0.0},
         "A3": {"capacity": 0.0},
         "A4": {},
+        "A5": {},
     }
 
 
@@ -65,7 +68,7 @@ def test_future_changed_without_changing_actions_and_a0_replays(context):
     data, panels, _ = context
     p, key = original(data, 0)
     block = data["panels"]["formal"]
-    j = mask(block["cases"], "d4")[0]
+    j = mask(block["cases"], "main")[0]
     case = panels["formal"][j]
     result = simulate("A0", p, case)["row"]
     assert result["trace"] == block["solvers"][key]["trace"][j]
@@ -77,18 +80,20 @@ def test_future_changed_without_changing_actions_and_a0_replays(context):
 def test_masking_and_panel_identity(context):
     data, panels, _ = context
     cases = [case for key in TEST for case in panels[key]]
-    assert len({case["seed"] for case in cases}) == len(cases) == 540
-    assert len({case["instance_id"] for case in cases}) == 480
-    main, shock, shifted = (
-        set(mask(data["panels"]["formal"]["cases"], s))
-        for s in ("main", "d4", "generalisation")
+    assert len({case["seed"] for case in cases}) == len(cases) == 360
+    assert len({case["instance_id"] for case in cases}) == (
+        len(cases) - len(panels["generalisation"])
     )
-    assert (len(main), len(shock), len(shifted)) == (144, 96, 120)
-    assert len(main & shock) == 48 and len(main | shock | shifted) == 312
+    main, shifted = (
+        set(mask(data["panels"]["formal"]["cases"], s))
+        for s in ("main", "generalisation")
+    )
+    assert len(main) == len(shifted) == 96
+    assert main.isdisjoint(shifted) and len(main | shifted) == 192
     key = original(data, 0)[1]
     saved = {p: data["panels"][p]["solvers"][key] for p in TEST}
     fixture = {"a0": key, "scores": {a: saved for a in EDITS if a != "A0"}}
-    for endpoint, n in (("generalisation", 120), ("old-generalisation", 60)):
+    for endpoint, n in (("generalisation", 96), ("old-generalisation", 48)):
         z, labels = matrices([fixture], data, endpoint)
         assert len(labels) == n and z["A0"].shape == (1, n)
 
@@ -111,7 +116,7 @@ def test_complete_public_results_and_tables():
             for panels in t["scores"].values()
             for v in panels.values()
         )
-        == 21600
+        == 18000
     )
     first = deepcopy(records[0])
     first["scores"]["unknown"] = {}
@@ -143,7 +148,7 @@ def test_historical_ablation_cohorts_remain_available(context):
             runs = [r for r in panel["runs"] if r["method"] == method]
             assert [r["index"] for r in runs] == list(range(n))
             observations += sum(len(panel["solvers"][r["solver"]]["z"]) for r in runs)
-    assert observations == 13680
+    assert observations == 10080
 
 
 @pytest.mark.slow
@@ -155,3 +160,17 @@ def test_paired_replays():
             for panel in TEST:
                 j = 32 + index if panel == "formal" else index
                 replay(records, study, index, arm, panel, j)
+
+
+def test_random_search_identity_and_charges(context):
+    data, _, _ = context
+    selections = read_json(SELECTIONS)
+    assert sum(v["budget"]["candidates"] for v in selections) == 262
+    assert sum(v["budget"]["finalists"] for v in selections) == 93
+    for i, usage in enumerate(data["design_usage"]["formal"]):
+        program = selected(i, usage)
+        assert program != original(data, i)[0]
+        assert program == selections[i]["program"]
+        assert program["replace"] is False and program["wait"] == 0
+        with pytest.raises(ValueError, match="budget"):
+            selected(i, usage | {"simulated_orders": usage["simulated_orders"] + 1})

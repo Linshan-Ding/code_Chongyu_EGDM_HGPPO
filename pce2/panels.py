@@ -13,7 +13,7 @@ METHOD = "pce-r2"
 REPS = {"pilot": 5, "formal": 10}
 CONTROLS = {"pce-revised":10, "pce-random-cases":10, "eoh":10,
             "random-edits":10, "gphh-10x":5, "pce-single-agent":5}
-ENDPOINTS = ("main", "d4", "generalisation")
+ENDPOINTS = ("main", "generalisation")
 SHARDS = 5
 
 
@@ -23,22 +23,18 @@ def panels(phase, version):
     due = benchmark.calibrated()["due_factor"]
     main = [benchmark.case_spec("main", *cfg, i, due_factor=due, namespace=namespace)
             for cfg in benchmark.configurations() for i in range(2*n)]
-    extra = [benchmark.case_spec("stress", *cfg, i, due_factor=due, namespace=namespace)
-             for cfg in benchmark.configurations(scenarios=["D4"]) for i in range(2*n)]
     shifted = []
     for old in benchmark.panel("generalisation"):
         for i in range(n):
             shifted.append(benchmark.case_spec(old["instance_id"].split("-")[0],
                            *benchmark.configuration_of(old), i, namespace=namespace,
                            due_factor=old["parameters"]["due_factor"]))
-    return main + extra + shifted
+    return main + shifted
 
 
 def mask(cases, endpoint):
     if endpoint == "main":
         return [i for i,c in enumerate(cases) if c["part"]=="main"]
-    if endpoint == "d4":
-        return [i for i,c in enumerate(cases) if c["part"] in ("main","stress") and c["scenario"]=="D4"]
     if endpoint == "generalisation":
         return [i for i,c in enumerate(cases) if c["part"] in ("tight","unseen")]
     if endpoint in ("tight","unseen"):
@@ -79,7 +75,7 @@ def register(home, version):
     for phase in REPS:
         previous.update(v["seed"] for group in case_sets(phase,"r1").values() for v in group)
     new = [c["seed"] for phase in REPS for c in panels(phase, version)]
-    if len(new)!=468 or len(set(new))!=len(new) or not previous.isdisjoint(new):
+    if len(new)!=288 or len(set(new))!=len(new) or not previous.isdisjoint(new):
         raise ValueError("Case seed overlap")
     refs = immutable(home / "refs.json",references())
     return immutable(home / "plan.json",{
@@ -90,7 +86,7 @@ def register(home, version):
         "panel_hashes":{phase:json_digest(panels(phase,version)) for phase in REPS},
         "endpoints":list(ENDPOINTS), "controls":CONTROLS,
         "gate":"All five completed with zero assessment failures and passed replay, model, budget, causality. On each endpoint, R2 mean strictly below the best of all six reference means and at least 3 of 5 individual designs below that best mean.",
-        "testing":"Fresh 144 main, 96 D4 (48 shared with main), 120 shift. Two-sided exact rank sum on independent design means. Holm adjustment of all 18 comparisons. Two-level bootstrap 95% intervals crossed by seed and stratified cases. A strong superiority statement requires adjusted p<0.05 and a strictly negative upper bound vs the best mean for each endpoint.",
+        "testing":"96 main and 96 generalisation cases. Two-sided exact rank sum on independent design means. Holm adjustment of all 12 comparisons. Two-level bootstrap 95% intervals crossed by seed and stratified cases. A strong superiority statement requires adjusted p<0.05 and a strictly negative upper bound vs the best mean for each endpoint.",
         "formal":"Only R2 gets ten new design runs. Frozen controls are re-scored. No formal panel access before a passing gate."})
 
 

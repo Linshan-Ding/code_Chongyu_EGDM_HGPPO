@@ -94,7 +94,7 @@ class InstanceGenerator:
             len(due_factor) == 2 and 0.0 < float(due_factor[0]) <= float(due_factor[1])
         ):
             raise ValueError("due_factor must be an increasing pair of positive numbers")
-        if scenario not in {"D1", "D2", "D3", "D4", "D5"}:
+        if scenario not in {"D1", "D2", "D3", "D5"}:
             raise ValueError(f"unknown scenario {scenario!r}")
 
         rng = np.random.default_rng(seed)
@@ -627,13 +627,8 @@ class InstanceGenerator:
         d2_end = float(c.d2_burst_end_ratio)
         d3_switch = float(c.d3_mix_switch_ratio)
         d3_sequence = [int(x) for x in c.d3_dominant_product_sequence]
-        d4_changes = [float(x) for x in c.d4_change_ratios]
-        d4_rates = [float(x) for x in c.d4_arrival_rate_multipliers]
-        d4_sequence = [int(x) for x in c.d4_dominant_product_sequence]
         if len(d3_sequence) != 2:
             raise ValueError("D3 implementation choices require two dominant products")
-        if len(d4_changes) != 2 or len(d4_rates) != 3 or len(d4_sequence) != 3:
-            raise ValueError("D4 implementation choices require 2 change ratios and 3 rate/mix segments")
         d2_multiplier = float(
             rng.uniform(float(c.d2_burst_multiplier[0]), float(c.d2_burst_multiplier[1]))
         )
@@ -653,9 +648,6 @@ class InstanceGenerator:
             "d2_burst_window": [d2_start, d2_end],
             "d3_mix_switch_ratio": d3_switch,
             "d3_dominant_product_sequence": d3_sequence,
-            "d4_change_ratios": d4_changes,
-            "d4_arrival_rate_multipliers": d4_rates,
-            "d4_dominant_product_sequence": d4_sequence,
             "d5_urgent_index_window": [urgent_start, urgent_end],
             "d5_urgent_arrival_rate_multiplier": urgent_rate_multiplier,
             "d5_urgent_dominant_product": int(c.d5_urgent_dominant_product),
@@ -668,13 +660,6 @@ class InstanceGenerator:
             rate_multiplier = 1.0
             if scenario == "D2" and d2_start <= frac <= d2_end:
                 rate_multiplier = d2_multiplier
-            elif scenario == "D4":
-                if frac < d4_changes[0]:
-                    rate_multiplier = d4_rates[0]
-                elif frac < d4_changes[1]:
-                    rate_multiplier = d4_rates[1]
-                else:
-                    rate_multiplier = d4_rates[2]
             elif scenario == "D5" and urgent[j]:
                 rate_multiplier = urgent_rate_multiplier
 
@@ -683,14 +668,6 @@ class InstanceGenerator:
             elif scenario == "D3":
                 dominant = d3_sequence[0] if frac < d3_switch else d3_sequence[1]
                 dominant = min(dominant, num_products - 1)
-                probs = _dominant_probabilities(num_products, dominant, dominant_share)
-            elif scenario == "D4":
-                if frac < d4_changes[0]:
-                    dominant = min(d4_sequence[0], num_products - 1)
-                elif frac < d4_changes[1]:
-                    dominant = min(d4_sequence[1], num_products - 1)
-                else:
-                    dominant = min(d4_sequence[2], num_products - 1)
                 probs = _dominant_probabilities(num_products, dominant, dominant_share)
             else:  # D5
                 if urgent[j]:

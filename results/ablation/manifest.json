@@ -1,32 +1,34 @@
 {
   "schema": 1,
-  "sha256": "3ced6ac0b586596991e549058d8dbdb77a68513d3d0d3d7b805bfd227f74c3ab",
+  "sha256": "0526840eb89b67214c3315211ad5b9b7cae2fb4b197975d111d6c433a57e5948",
   "plan": {
-    "study": "c292f29fa162ffe4952699441765d9c6623bf7bc3b56ba37beb1a5af3f833c27",
-    "replay_code": "f87ab2b9d6f6be9f8bb129715317a800ede8cee0dd6a8f0929c9b06ec72914c9",
+    "study": "93ff5e66d9a66ef8f5fdb13956e9e3436f55adc68d0572a87500bddf2ab0cf1a",
+    "replay_code": "3e734bfb0d857f9dd00d5ebd19527e3f30595b6b36ef0d3769e3eae8fde8e034",
     "panels": {
-      "formal": "1a970f4221425e57bb571638c868713d0b763c2c8ed0d4cff84db2778975ca73",
-      "confirmatory": "2893e8153b879c53f4bd5a309f0c9ad9f82a341e435204bc2fbe5adcb8092023",
-      "generalisation": "b6441e38b2644058d6fb44075a485c5773e19157619345d8034f3df40418cf9d",
+      "formal": "4a95a577a96e76ef921ad158b413545c0e7b0131dd579ff114b85eb144357fa3",
+      "confirmatory": "d7a5cdb062fabf711640e766a697e61e1f8a23d81f3797cb60e3d0ae6a557952",
+      "generalisation": "eb78b3d85bee1d4bac4ac3a303f43be811467ebdadb8680f05563e17c6759e5a",
       "tiny": "7c1d2ec8b3f989f75e27be0abc7427ad0d72aa4e91e621698f25d4309d312358"
     },
     "reference": "A0",
+    "random_search_sha256": "7e5c5312ed0ebbd2921feb34b957ad1a31c0004843105831225ff922b3bdc7e5",
     "variants": [
       "A1",
       "A2",
       "A3",
-      "A4"
+      "A4",
+      "A5"
     ],
     "primary": [
       "main",
-      "d4",
       "generalisation"
     ],
     "analysis": "variant minus A0, two-sided sign flips by design, Holm across all contrasts"
   },
   "designs_per_arm": 10,
-  "reused_A0": 5400,
-  "variant_observations": 21600,
-  "total_observations": 27000,
-  "comparisons": 12
+  "matched_simulated_orders": 1462716,
+  "reused_A0": 3600,
+  "variant_observations": 18000,
+  "total_observations": 21600,
+  "comparisons": 10
 }

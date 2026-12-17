@@ -142,6 +142,28 @@
         "commit": "bd2c86a5c59c04085b7d24d7aa0715f9527f2518",
         "clean": false
       }
+    },
+    {
+      "at": "2026-12-17T09:01:53Z",
+      "reason": "Restrict the public study to retained cases and refresh the instance metadata, panel registry and rule tuning. Original design budgets and seed namespace remain frozen. Results are retrospective.",
+      "changed": {
+        "configs/benchmark.yaml": "473ebffd4c249dc878948e26f48603f47b6fcf0bf352d290cec64ea3b6999bf4",
+        "configs/calibration.json": "ca5830082644d3ffc62b77c887fc34e0d3aff74656ac1d46ab2445df477a0e12",
+        "configs/instance.yaml": "16d544b097bbf0cfe47e763bb443fdb67cc21e6d5adf0aa89ef002ff077671fa",
+        "configs/panels.json": "fdb161db6bfc4b29143125c7e9d55e0e00f5c439060600e875d5843b846fd3d5",
+        "configs/tiny_bounds.json": "e4ff2291846edb86f782904a5de0edcde80223e477181de7bf4d8c1b8845d81e",
+        "configs/tuned_rules.json": "9bd5dbd788a9a6dcc7ce83c6b58720247217ff9ebf46fa4a56e0e7a1ba6cf8fa",
+        "docs/protocol.md": "3a5e42f0d883120bd058e0aa8f4d90b7bdf28497370e36c4b9a6c73f3fda4f37",
+        "rhca/problem/generator.py": "91e534df3ddd2867e39f7ba45adcbf80e6088c0010a0d3a1392e3970d00e4ea1",
+        "rhca/problem/schema.py": "03c73d919417a931b6927236eb06dbe7316eb2ff27db517fa73543fd587429cc",
+        "rhca/search/common.py": "93f352fb95c5755a772c5f9820aff4582baaa2249b31ef84172ed1e249a86625",
+        "rhca/study/benchmark.py": "c1a0972f32b304ed25c73102bdcf98eff87cf6b2ae9ec98621c64de24a59e452"
+      },
+      "source_sha256": "c22674adc9b86d933a4275f9bfe806baf3a64078f3a34470b987f7653c3a2b0a",
+      "git": {
+        "commit": "9cd693f145a097ae454d4612990664ac61d4947d",
+        "clean": false
+      }
     }
   ]
 }

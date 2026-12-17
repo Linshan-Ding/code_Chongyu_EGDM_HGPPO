@@ -35,7 +35,6 @@ SCENARIOS = {
     "D1": "steady arrivals and a fixed product mix",
     "D2": "an arrival burst in the middle of the horizon",
     "D3": "the dominant product type switches at mid-horizon",
-    "D4": "the arrival rate and the dominant product type change twice",
     "D5": "a batch of urgent orders arrives in the middle of the horizon",
 }
 

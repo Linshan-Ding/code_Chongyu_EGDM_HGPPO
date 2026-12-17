@@ -26,7 +26,7 @@ Read at commit 13b7419 of the code repository. Between 7c16454 and 13b7419, `git
 
 ## Public repository (data and code statement; checked 2026-12-07)
 
-- `https://github.com/Linshan-Ding/code_Chongyu_EGDM_HGPPO` is public, its default branch is `main` (commit 0029340
+- `https://github.com/Linshan-Ding/code_Chongyu_FRAS_LLM` is public, its default branch is `main` (commit 0029340
   on 2026-12-07), it has no license file and its README is in Chinese (GitHub REST API and
   `git ls-tree -r origin/main`).
 - `main` holds the code (`agent/`, `environment/`, `data/` with `data/generator.py`, `scripts/`, `reproducibility/`,

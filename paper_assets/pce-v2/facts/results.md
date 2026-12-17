@@ -110,7 +110,7 @@ and `design-budgets.csv`. A reply is cut exactly when it ends at its output cap 
 - [A59] The best baseline is EoH at eight of the ten factor levels and Urgent-ATC at scenario D1 and at the fast relocation.
 - [A60] PCE has the lowest mean of all eleven programs at every factor level except size S.
 - [A61] The relative gap of PCE to the best baseline is largest at size S and falls with the size, while the absolute gap grows with the size.
-- [A65] For every method, the mean tardiness is higher at the high load ratio, at the slow relocation and in scenario D4 than in D3 than in D1.
+- [A65] For every method, the mean tardiness is higher at the high load ratio, at the slow relocation and in scenario D3 than in D1.
 - [A62] Each of the 15 runs of PCE, PCE-T, PCE-U and of the first-study PCE-T and PCE-T+LLM has a lower test mean than every run of EoH, EvoDR and Graph-Residual.
 - [A63] The program frozen from run B of PCE wraps the leaf frozen from run A of the first-study PCE-T in a switch that is on in every state, and both have the same test and transfer means.
 - [A64] On the transfer panel, the runs of the PCE variants and of EoH overlap.

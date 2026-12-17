@@ -28,13 +28,13 @@ for compared in (False, True):                      # the compared methods of Se
         ax.scatter([x[-1]], [y[-1]], s=5, color=CONTEXT if compared else CONTEXT_LIGHT, zorder=3 if compared else 2,
                    linewidths=0)
 WHITE = dict(facecolor="white", edgecolor="none", pad=0.8)
-for m, color, marker, size, label, dx, ha in ((FARS, ACCENT, "D", 24, "FARS", 0.80, "right"),
+for m, color, marker, size, label, dx, ha in ((FARS, ACCENT, "D", 24, "FARS", 0.58, "right"),
                                               ("pce-revised", CONTEXT, "s", 17, "PCE-R", 1.22, "left")):
     x = np.array([float(r["orders"]) for r in ends if r["method"] == m])
     y = np.array([float(r["test_mean"]) for r in ends if r["method"] == m])
     ax.plot([x.mean(), x.mean()], [y.min(), y.max()], color=color, lw=1.1, solid_capstyle="butt", zorder=4)
     ax.scatter([x.mean()], [y.mean()], s=size, marker=marker, color=color, edgecolors="white", linewidths=0.6, zorder=5)
-    ax.text(x.mean() * dx, y.mean() if m == FARS else 12.1, label, ha=ha, va="center", fontsize=8, bbox=WHITE,
+    ax.text(x.mean() * dx, y.mean() + 0.15 if m == FARS else 10.84, label, ha=ha, va="center", fontsize=8, bbox=WHITE,
             zorder=6)
 last = [r for r in curve if r["method"] == "gphh-10x"][-1]
 ax.text(float(last["orders"]) * 0.86, float(last["test_mean"]) - 0.08, "GPHH-10\u00d7", ha="right", va="top",
@@ -44,7 +44,7 @@ ax.text(2.9e3, float(first["test_mean"]) + 0.07, "starting program", ha="left", 
         bbox=dict(facecolor="white", edgecolor="none", pad=0.5), zorder=4)
 ax.set_xscale("log")
 ax.set_xlim(2.5e3, 6e6)
-ax.set_ylim(11.0, 15.25)
+ax.set_ylim(9.55, 12.8)
 ax.set_xlabel("Simulated orders of a design run")
 ax.set_ylabel("Mean tardiness on the test panel (min)")
 ax.minorticks_off()

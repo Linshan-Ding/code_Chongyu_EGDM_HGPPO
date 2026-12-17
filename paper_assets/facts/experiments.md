@@ -1,32 +1,19 @@
-# Facts: experimental design (Sections V-A, S1, S3, S4 and S5)
+# FARS experiments and data sources
 
-Verified against commit 8785969 of the code repository. Files read: `pce2/panels.py`, `pce2/search.py`,
-`pce_rework/panels.py`, `rhca/study/benchmark.py`, `configs/benchmark.yaml`, `configs/calibration.json`,
-`docs/protocol.md`, `docs/pce-rework.md`, `docs/pce-r2.md`, `docs/pce-r2-fairness.md`, `docs/current-method.md`,
-`docs/current-ablation.md`, `results/RESULTS.md`, `results/*.csv`, `results/study.json.gz`,
-`results/ablation/RESULTS.md`, `results/ablation/*.csv`.
+## Cases
 
-## Design-time cases (`configs/benchmark.yaml` panels, `rhca/study/benchmark.py:99-135`)
+The current generator combines three sizes (S, M, L), two demand patterns (D1, D3), two loads (0.9, 1.2) and two
+relocation multipliers (0.5, 2.0). This gives 24 configurations. The development panel contains four short cases
+per configuration. The validation and tuning panels each contain one full case per configuration. The load and due
+date settings are inherited. The rule grid was evaluated again on the retained tuning panel.
 
-- 36 configurations: size S, M, L x scenario D1, D3, D4 x load 0.9, 1.2 x relocation multiplier 0.5, 2.0.
-- Development: 4 short cases per configuration, 144 cases, 14/32/40 orders for S/M/L. Validation: 1 full case per
-  configuration, 36 cases. Tuning (rules only): 36 cases.
-- Calibration used rule baselines only: loads 0.9 and 1.2, due factor U[1.5, 1.9], reference rule Urgent-ATC with
-  k = 4, short-case lengths 14/32/40 (`configs/calibration.json` chosen); tardy shares at the two loads 29.3% and
-  53.6% (`docs/benchmark.md` section 5).
+The formal comparison in `results/study.json.gz` uses 192 distinct cases, 64 per size. The main set has four
+replicates per configuration. The generalization set has 48 cases under unseen demand patterns D2 and D5 and
+48 under tighter due dates on D1 and D3. Its due factor ranges from 1.1 to 1.5 for tight due dates and from
+1.5 to 1.9 for unseen demand. The pilot uses separate seeds and half the formal counts.
 
-## Test sets of the formal stage (`pce2/panels.py:20-46`)
-
-- Seeds from the namespace `rhca-v2/adaptive/reserved-final`, disjoint from every earlier panel, design pool and the
-  R1 holdout (`pce2/panels.py:22, 76-83`; 468 new seeds for pilot and formal together).
-- main: 4 cases per configuration, 144 cases (2n with n = 2).
-- D4: the 48 D4 cases of main plus 48 extra D4 cases (part `stress`), 96 cases.
-- generalisation: 2 cases per configuration of the old generalisation panel: unseen D2 and D5 with the main due
-  factor (24 configurations x 2 = 48 cases) and tight due factor U[1.1, 1.5] on D1, D3, D4 (36 x 2 = 72 cases), 120.
-- Distinct cases 144 + 48 + 120 = 312; 104 per size. Without the 48 extra D4 cases: 144 + 120 = 264; 88 per size.
-- Reporting (author's decision of 2026-12-17): the main text reports main and generalisation; the D4 endpoint is
-  reported in Supplementary Section S5. The Holm families below keep all three endpoints.
-- Pilot stage: the same construction with n = 1: main 72, D4 48 (24 shared), generalisation 60; 156 distinct cases.
+The policies were selected before this retrospective change in reporting scope. Preserve the original design
+costs. Do not infer them by multiplying the current panel sizes by the number of search candidates.
 
 ## Evaluated designs (`pce2/panels.py:13-15`, `docs/pce-r2.md`)
 
@@ -50,46 +37,30 @@ Verified against commit 8785969 of the code repository. Files read: `pce2/panels
   - GPHH-10x: strongly typed tree genetic programming (Nguyen, Mei and Zhang 2017 framework), population 200 for the
     10x budget (40 at 1x), elitism 2, tournament 4, crossover 0.80, mutation 0.15, new batch of 12 short cases per
     generation, final choice on validation; no LLM; ten times the simulation budget.
-- Why these six (descriptive, from the old confirmatory means in `results/historical-designs.csv`): R1 and, of the 17
-  methods of the pre-registered study, the two strongest PCE variants (random cases 12.692, single agent 12.907), the
-  strongest external LLM method (EoH 12.880), the strongest method without an LLM (random edits 12.744) and GPHH with
-  ten times the simulation budget. The selection rule itself is not written in the code; the paper states the list.
+- The comparator list is inherited. No method was added to or removed from the six baselines on the basis of the revised results.
 - LLM of the PCE family, R1 and EoH: DeepSeek-V4.1-Flash High in the re-run batch of 2026-12-12 (AGENTS.md,
   `docs/protocol.md` section 5); the same model as the FARS design runs.
 - Budget caps per design run: 80 calls, 3.2 million output tokens, 400,000 simulated orders; methods without an LLM are
   limited by simulated orders only, GPHH-10x by ten times as many (`docs/protocol.md` section 5).
 
-## Pilot criterion (`pce2/panels.py:92`; reported in Supplementary Section S5-D)
+## Statistical units
 
-- All five pilot designs complete and verified; on each endpoint the mean strictly below the best of the six control
-  means and at least 3 of 5 designs below that best mean. Checked retrospectively for FARS: main 5/5, D4 1/5,
-  generalisation 5/5; D4 pilot mean 18.846 vs R1 18.476 (`docs/current-method.md`, `results/pilot-ranking.csv`).
-- The criterion was passed by the replacement-enabled scheduler R2; the current FARS was fixed afterwards, so the
-  formal comparison is retrospective (`docs/current-method.md`).
+A case score averages tardiness in minutes across its orders. An independent design averages the case scores
+within the test set. Each design has the same weight. The 12 FARS comparisons use two-sided exact Mann–Whitney
+tests over design means with Holm correction. Pointwise intervals use 20,000 bootstrap samples of designs and
+paired cases within strata. Intervals and rank tests target different statistics.
 
-## Statistics (`pce2/panels.py:93`, `results/formal-contrasts.csv`, `results/ablation/RESULTS.md`)
+A1 to A4 share the corresponding FARS program. A5 pairs by actual simulation budget. The ten ablation contrasts
+use exact two-sided sign flips over the ten paired design means with a separate Holm correction. Unseen demand
+and tight deadlines are descriptive subgroups only. Selection of policy and case scope followed inspection of
+results. No correction accounts for this selection.
 
-- Unit = design run; per design the mean over the cases of an endpoint.
-- Main comparison: two-sided exact Mann-Whitney test on design means; Holm adjustment over 18 tests (3 endpoints x 6
-  controls); Vargha-Delaney A12; difference of means with a two-level bootstrap (designs and cases within
-  configuration, cases shared by the two methods), 20,000 resamples; case wins, ties and losses of the design-averaged
-  case values.
-- Ablation: paired by design; per design the mean of the case differences; exact sign-flip test over the 2^10 = 1,024
-  sign vectors; Holm over 12 tests (4 arms x 3 endpoints); two-level bootstrap (`results/ablation/RESULTS.md`).
-- Every test is exploratory; the adjustment does not cover the selection of FARS after the results were seen
-  (`results/formal-contrasts.csv` column exploratory = True, `docs/current-method.md`).
+## Coverage
 
-## Audits (`results/formal-actions.csv`, `docs/current-method.md`, `docs/pce-r2-fairness.md`)
+The formal archive contains 1,920 FARS and 9,600 baseline trajectories. The A5 selection log accounts for 262
+random draws and 93 finalists. The two stages also evaluated the starting parameters. The combined charge
+matches the FARS total of 1,462,716 simulated orders.
 
-- 3,120 FARS trajectories and 15,600 control trajectories on the 312 cases: no same-event replacement of a worker or a
-  robot; FARS deferral count 0 on all panels; controls continue dispatching while a legal start exists.
-- All methods share the simulator, objective, order visibility and all constraints; the simulator accepts the same
-  actions for every method in the same state. The policy spaces are not nested: the program language has switches
-  and priority expressions, FARS has its own move enumeration (`docs/pce-r2-fairness.md` Conclusion).
-- Every recorded action sequence is replayed through the simulator, and prefixes are checked to be unchanged when
-  future orders are altered (`docs/pce-r2.md`, `pce2/panels.py:128-131`).
-
-## Historical panels (`results/historical-designs.csv`, `results/historical-cases.csv`)
-
-- old-confirmatory 144, old-generalisation 60, old-tiny 24 cases of the pre-registered study; 17 automated design
-  methods, R1, FARS and four rules. These panels were seen before FARS existed; descriptive only.
+Historical panels have 96 test cases, 48 generalization cases and 24 tiny cases. Historical methods and eight
+prior PCE ablations are listed separately in [the ablation notes](../../docs/current-ablation.md). The R1 holdout
+has 96 cases. Checkpoint trajectories use case scores from the retained historical test set.

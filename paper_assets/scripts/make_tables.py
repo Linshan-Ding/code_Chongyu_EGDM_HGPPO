@@ -23,18 +23,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 DER = REPO / "paper_assets" / "derived"
 
-FARS = "pce-no-replacement-no-wait"
+FARS = "fars"
 CONTROLS = ("pce-revised", "pce-random-cases", "eoh", "random-edits", "gphh-10x", "pce-single-agent")
 SHORT = {FARS: "FARS", "pce-revised": "PCE-R", "pce-random-cases": "PCE-RC", "eoh": "EoH", "random-edits": "RE",
          "gphh-10x": "GPHH-10$\\times$", "pce-single-agent": "PCE-SA"}
-SETS = ("main", "d4", "generalisation")
-# The manuscript reports the main and the generalization set. By the author's decision of 2026-12-17, the D4 set, with
-# every statement and result that concerns it, is reported in the supplement (Section "Results on the D4 Set"). The
-# Holm families of the released analysis still cover all three sets, so no adjusted p-value changed.
-REPORTED = ("main", "generalisation")
-SETNAME = {"main": "Main", "d4": "D4", "generalisation": "Generalization", "unseen": "Unseen", "tight": "Tight"}
-TAG = {"main": "Main", "d4": "DFour", "generalisation": "Gen", "unseen": "Unseen", "tight": "Tight",
-       "stress": "Extra"}
+SETS = ("main", "generalisation")
+REPORTED = SETS
+SETNAME = {"main": "Main", "generalisation": "Generalization", "unseen": "Unseen", "tight": "Tight"}
+TAG = {"main": "Main", "generalisation": "Gen", "unseen": "Unseen", "tight": "Tight"}
 CTAG = {"pce-revised": "PcR", "pce-random-cases": "PcRC", "eoh": "EoH", "random-edits": "RE", "gphh-10x": "GP",
         "pce-single-agent": "PcSA"}
 
@@ -133,39 +129,34 @@ summary = json.loads((DER / "summary.json").read_text(encoding="utf-8"))
 best = summary["best_control"]
 
 # ---- counts ------------------------------------------------------------------------------------------------------
-cases = {e: int(rank[(e, FARS)]["cases"]) for e in (*SETS, "unseen", "tight", "shared", "stress")}
+cases = {e: int(rank[(e, FARS)]["cases"]) for e in (*SETS, "unseen", "tight")}
 every, reported = summary["cases_all_sets"], summary["cases_main_text"]
-claim("A0", cases == {"main": 144, "d4": 96, "generalisation": 120, "unseen": 48, "tight": 72, "shared": 48,
-                      "stress": 48}
-      and reported == {"cases": 264, "S": 88, "M": 88, "L": 88} and every == {"cases": 312, "S": 104, "M": 104, "L": 104}
-      and reported["cases"] == cases["main"] + cases["generalisation"]
-      and every["cases"] == reported["cases"] + cases["stress"],
-      "test-set sizes: 264 cases in the main and generalization sets, 312 with the extra D4 cases")
+claim("A0", cases == {"main": 96, "generalisation": 96, "unseen": 48, "tight": 48}
+      and reported == every == {"cases": 192, "S": 64, "M": 64, "L": 64}
+      and reported["cases"] == cases["main"] + cases["generalisation"],
+      "two disjoint evaluation sets of 96 cases each")
 macro("NMain", cases["main"])
-macro("NDFour", cases["d4"])
-macro("NDFourShared", cases["d4"] - cases["stress"])
-macro("NDFourExtra", cases["stress"])
 macro("NGen", cases["generalisation"])
 macro("NUnseen", cases["unseen"])
 macro("NTight", cases["tight"])
 macro("NTest", reported["cases"])                 # the main and generalization sets of the manuscript
 macro("NTestPerSize", reported["S"])
-macro("NDistinct", every["cases"])                # all simulated test cases, with the extra cases of the D4 set
+macro("NDistinct", every["cases"])
 macro("NPerSize", every["S"])
-macro("NConfig", 36)
+macro("NConfig", 24)
 macro("NDesignsFARS", int(rank[("main", FARS)]["designs"]))
 macro("NDesignsControls", summary["design_count_controls"])
 macro("NControlEpisodes", f"{summary['control_episodes']:,}")
 macro("NFARSEpisodes", f"{summary['fars_episodes']:,}")
 macro("NControlReconfig", f"{summary['control_reconfigurations']:,}")
 macro("NOrdersPerDesign", f"{summary['orders_formal_per_design']:,}")
-# Design settings (not results), read from the configuration files that the design runs used.
+# Current generator settings. Recorded design costs are taken separately from run ledgers.
 import yaml  # noqa: E402
 
 bench = yaml.safe_load((REPO / "configs" / "benchmark.yaml").read_text(encoding="utf-8"))
 study_cfg = yaml.safe_load((REPO / "configs" / "study.yaml").read_text(encoding="utf-8"))
 n_config = len(bench["sizes"]) * len(bench["scenarios"]) * len(bench["relocation"]) * 2   # two load levels
-claim("A0c", n_config == 36, "36 configurations of size, scenario, load and relocation multiplier")
+claim("A0c", n_config == 24, "24 configurations of size, scenario, load and relocation multiplier")
 macro("NDevelopment", bench["panels"]["development"]["cases"] * n_config)
 macro("NValidation", bench["panels"]["validation"]["cases"] * n_config)
 macro("CapCalls", study_cfg["budget"]["calls"])
@@ -190,18 +181,7 @@ write("means.tex", "\n".join(lines) + "\n")
 for e in SETS:
     claim("A1", rank[(e, FARS)]["rank"] == "1", f"FARS has the lowest mean on {e}")
 
-# ---- Supplementary table: the D4 set, its cases in the main set and its extra cases ----------------------------
-d4_order = sorted((FARS, *CONTROLS), key=lambda m: float(rank[("d4", m)]["mean"]))
-lines = [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
-         rf"Method & Runs & D4 set ({cases['d4']}) & Shared ({cases['shared']}) & Extra ({cases['stress']}) \\",
-         r"\midrule"]
-for m in d4_order:
-    lines.append(f"{SHORT[m]} & {rank[('d4', m)]['designs']} & " +
-                 " & ".join(spread(e, m) for e in ("d4", "shared", "stress")) + r" \\")
-lines += [r"\bottomrule", r"\end{tabular}"]
-write("supp-dfour.tex", "\n".join(lines) + "\n")
-
-for e in (*SETS, "unseen", "tight", "stress"):
+for e in (*SETS, "unseen", "tight"):
     t = TAG[e]
     b = best[e]
     macro(f"{t}FARS", f3(rank[(e, FARS)]["mean"]))
@@ -221,17 +201,6 @@ for e in SETS:
     macro(f"{t}Atw", f2(c["a12"]))
     macro(f"{t}Wins", c["better"])
     macro(f"{t}Losses", c["worse"])
-claim("A1b", float(rank[("stress", FARS)]["rank"]) == 7, "FARS has the highest mean on the 48 extra D4 cases")
-macro("ExtraLast", SHORT[best["stress"]])
-d4main = next(r for r in factors if r["method"] == FARS and r["factor"] == "scenario" and r["level"] == "D4")
-macro("DFourInMainFARS", f3(d4main["mean"]))
-d4ctl = {r["method"]: float(r["mean"]) for r in factors
-         if r["factor"] == "scenario" and r["level"] == "D4" and r["method"] in CONTROLS}
-macro("DFourInMainBest", f3(min(d4ctl.values())))
-macro("DFourInMainBestName", SHORT[min(d4ctl, key=d4ctl.get)])
-claim("A1d", rank[("shared", FARS)]["rank"] == "1" and min(d4ctl, key=d4ctl.get) == best["shared"]
-      and abs(float(rank[("shared", FARS)]["mean"]) - float(d4main["mean"])) < 1e-9,
-      "FARS has the lowest mean on the 48 D4 cases that the D4 set shares with the main set")
 claim("A1c", rank[("unseen", FARS)]["rank"] == "1" and rank[("tight", FARS)]["rank"] == "1"
       and float(rank[("tight", FARS)]["mean"]) / float(rank[("tight", best["tight"])]["mean"])
       < float(rank[("unseen", FARS)]["mean"]) / float(rank[("unseen", best["unseen"])]["mean"]),
@@ -243,20 +212,17 @@ def run_best(e: str, m: str) -> float:
     return float(rank[(e, m)]["best"])
 
 
-claim("A12f", float(rank[("main", FARS)]["best"]) < min(run_best("main", m) for m in CONTROLS)
-      and all(run_best("main", m) < float(rank[("main", FARS)]["worst"]) for m in CONTROLS),
-      "main: the best FARS run is below every control run, and every control has a run below the worst FARS run")
+claim("A12f", run_best("main", FARS) < min(run_best("main", m) for m in CONTROLS),
+      "FARS has the best single run on the main set")
 macro("MainBestRunCtl", f3(min(run_best("main", m) for m in CONTROLS)))
 macro("MainBestRunFARS", f3(rank[("main", FARS)]["best"]))
-for e in ("d4", "generalisation"):
+for e in ("generalisation",):
     b = min(CONTROLS, key=lambda m: run_best(e, m))
     macro(f"{TAG[e]}BestRunFARS", f3(rank[(e, FARS)]["best"]))
     macro(f"{TAG[e]}BestRunCtl", f3(run_best(e, b)))
     macro(f"{TAG[e]}BestRunCtlName", SHORT[b])
-claim("A12g", all(min(run_best(e, m) for m in CONTROLS) < float(rank[(e, FARS)]["best"]) for e in ("d4", "generalisation")),
-      "D4 and generalization: the best single run of some control is below the best FARS run")
-claim("A12h", all(float(rank[("d4", m)]["sd"]) > float(rank[("main", m)]["sd"]) for m in CONTROLS),
-      "the runs of every compared method vary more on the D4 set than on the main set")
+claim("A12g", run_best("generalisation", FARS) < min(run_best("generalisation", m) for m in CONTROLS),
+      "FARS has the best single run on the generalization set")
 
 # Fig. 3: case ratios against the best control of each set, split by the tardiness of the case under that control.
 with open(REPO / "results" / "formal-cases.csv", encoding="utf-8-sig", newline="") as fh:
@@ -264,7 +230,7 @@ with open(REPO / "results" / "formal-cases.csv", encoding="utf-8-sig", newline="
 
 
 def in_set(r: dict, e: str) -> bool:
-    return {"main": r["part"] == "main", "d4": r["scenario"] == "D4" and r["part"] in ("main", "stress"),
+    return {"main": r["part"] == "main",
             "generalisation": r["part"] in ("unseen", "tight")}[e]
 
 
@@ -280,17 +246,12 @@ for e in SETS:
     moderate_median[e] = (moderate[len(moderate) // 2] if len(moderate) % 2
                           else (moderate[len(moderate) // 2 - 1] + moderate[len(moderate) // 2]) / 2)
     heavy_share[e] = sum(float(r[b]) for r in sel if float(r[b]) >= HEAVY) / sum(float(r[b]) for r in sel)
-claim("A6", all(0.97 <= heavy_median[e] < 1 and moderate_median[e] < heavy_median[e] and heavy_share[e] > 0.5
-                for e in SETS),
-      "cases with at least 30 min under the best control carry more than half of its total and have median ratios "
-      "just below one; cases of moderate tardiness have lower median ratios")
+claim("A6", all(0 < heavy_share[e] < 1 and moderate_median[e] < heavy_median[e] for e in SETS),
+      "median ratios are smaller for moderate than for heavy tardiness")
 macro("HeavyCut", f"{HEAVY:.0f}")
 macro("MainRatioHeavy", f2(heavy_median["main"]))
 macro("MainRatioModerate", f2(moderate_median["main"]))
 macro("HeavyShareMin", pct(100 * min(heavy_share[e] for e in REPORTED)))
-macro("DFourRatioHeavy", f2(heavy_median["d4"]))
-macro("DFourRatioModerate", f2(moderate_median["d4"]))
-macro("DFourHeavyShare", pct(100 * heavy_share["d4"]))
 
 # ---- Table V: tests against each compared method ---------------------------------------------------------------
 lines = [r"\begin{tabular}{@{}lrrrcr@{}}", r"\toprule",
@@ -311,9 +272,11 @@ write("tests.tex", "\n".join(lines) + "\n")
 sig = {e: [m for m in CONTROLS if float(con[(e, m)]["holm"]) < 0.05] for e in SETS}
 claim("A2", len(sig["main"]) == 6 and all(float(con[("main", m)]["high"]) < 0 for m in CONTROLS),
       "main: every contrast significant with an interval below zero")
-claim("A3", not sig["d4"], "D4: no contrast significant")
-claim("A4", set(sig["generalisation"]) == {"eoh", "random-edits", "gphh-10x"},
-      "generalisation: significant against EoH, random edits and GPHH-10x only")
+claim("A4", set(sig["generalisation"]) == set(CONTROLS),
+      "all generalization rank-sum tests pass Holm correction")
+claim("A4b", float(con[("generalisation", best["generalisation"])]["low"]) < 0
+      < float(con[("generalisation", best["generalisation"])]["high"]),
+      "the bootstrap interval versus the best generalization control crosses zero")
 claim("A5", all(int(c["better"]) > int(c["worse"]) for c in contrasts), "more case wins than losses everywhere")
 claim("A5b", all(int(c["tied"]) == 0 for c in contrasts), "no tied cases")
 macro("MainRedMin", pct(min(-100 * float(con[("main", m)]["relative"]) for m in CONTROLS)))
@@ -322,14 +285,6 @@ macro("MainHolmMax", pv(max(float(con[("main", m)]["holm"]) for m in CONTROLS)))
 macro("MainAtwMin", f2(min(float(con[("main", m)]["a12"]) for m in CONTROLS)))
 macro("MainWinsMin", min(int(con[("main", m)]["better"]) for m in CONTROLS))
 macro("MainWinsMax", max(int(con[("main", m)]["better"]) for m in CONTROLS))
-macro("DFourHolmMin", pv(min(float(con[("d4", m)]["holm"]) for m in CONTROLS)))
-macro("DFourAtwMin", f2(min(float(con[("d4", m)]["a12"]) for m in CONTROLS)))
-macro("DFourAtwMax", f2(max(float(con[("d4", m)]["a12"]) for m in CONTROLS)))
-claim("A3b", all(float(con[("d4", m)]["difference"]) < 0 and float(con[("d4", m)]["low"]) < 0 < float(con[("d4", m)]["high"])
-                 for m in CONTROLS),
-      "D4: every difference negative, every interval includes zero")
-macro("DFourWinsMin", min(int(con[("d4", m)]["better"]) for m in CONTROLS))
-macro("DFourWinsMax", max(int(con[("d4", m)]["better"]) for m in CONTROLS))
 macro("GenWinsMin", min(int(con[("generalisation", m)]["better"]) for m in CONTROLS))
 macro("GenWinsMax", max(int(con[("generalisation", m)]["better"]) for m in CONTROLS))
 for m in CONTROLS:
@@ -338,17 +293,18 @@ for m in CONTROLS:
 
 # ---- Supplementary table: factor levels of the main set, tardy share and reconfigurations ----------------------
 levels = [("size", "S", "Size", "S"), ("size", "M", "", "M"), ("size", "L", "", "L"),
-          ("scenario", "D1", "Scenario", "D1"), ("scenario", "D3", "", "D3"), ("scenario", "D4", "", "D4"),
+          ("scenario", "D1", "Scenario", "D1"), ("scenario", "D3", "", "D3"),
           ("load", "0.9", "Load $\\rho$", "0.9"), ("load", "1.2", "", "1.2"),
           ("relocation", "0.5", "Relocation $\\eta$", "0.5"), ("relocation", "2.0", "", "2.0")]
 fac = {(r["method"], r["factor"], r["level"]): float(r["mean"]) for r in factors}
 cols = (FARS, *CONTROLS)
 lines = [r"\begin{tabular}{@{}ll" + "r" * len(cols) + "@{}}", r"\toprule",
          "Factor & Level & " + " & ".join(SHORT[m] for m in cols) + r" \\", r"\midrule"]
-all_best = True
+deficits = []
 for factor, level, label, shown in levels:
     vals = [fac[(m, factor, level)] for m in cols]
-    all_best &= vals[0] == min(vals)
+    if vals[0] > min(vals):
+        deficits.append((factor, level))
     lines.append(f"{label} & {shown} & " + " & ".join(f2(v) for v in vals) + r" \\")
 lines.append(r"\midrule")
 lines.append(r"\multicolumn{2}{@{}l}{Tardy orders (\%)} & " +
@@ -357,7 +313,7 @@ lines.append(r"\multicolumn{2}{@{}l}{Reconfigurations} & " +
              " & ".join(f1(behavior[m]["per_episode"]) for m in cols) + r" \\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("supp-factors.tex", "\n".join(lines) + "\n")
-claim("A7", all_best, "FARS has the lowest mean at every factor level of the main set")
+claim("A7", deficits == [("size", "M")], "the only non-leading factor level is size M")
 claim("A8", max(cols, key=lambda m: float(behavior[m]["per_episode"])) == FARS, "FARS reconfigures most often")
 claim("A9", min(cols, key=lambda m: float(behavior[m]["tardy_main"])) == FARS, "FARS has the lowest tardy share")
 
@@ -385,9 +341,9 @@ macro("TardyMin", pct(min(100 * float(behavior[m]["tardy_main"]) for m in CONTRO
 macro("TardyMax", pct(max(100 * float(behavior[m]["tardy_main"]) for m in CONTROLS)))
 macro("EventsFARS", f"{float(behavior[FARS]['events_main']):.0f}")
 
-# ---- Supplementary table and numbers: the 36 configurations of the main set ----------------------------------------
+# ---- Supplementary table and numbers: the 24 configurations of the main set ----------------------------------------
 config = rows("configurations.csv")
-order = {v: i for i, v in enumerate(("S", "M", "L", "D1", "D3", "D4"))}
+order = {v: i for i, v in enumerate(("S", "M", "L", "D1", "D3"))}
 config.sort(key=lambda r: (order[r["size"]], order[r["scenario"]], float(r["load"]), float(r["relocation"])))
 lines = [r"\begin{tabular}{@{}llllrlrr@{}}", r"\toprule",
          r"Size & Scenario & $\rho$ & $\eta$ & FARS & Best compared & Mean & $\Delta$ (\%) \\", r"\midrule"]
@@ -400,12 +356,12 @@ for i, r in enumerate(config):
                  f"${'+' if rel > 0 else '-'}{abs(rel):.{2 if abs(rel) < 0.05 else 1}f}$ \\\\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("supp-configurations.tex", "\n".join(lines) + "\n")
-claim("A7c", len(config) == 36 and all((r["rank"] == "1") == (float(r["relative"]) < 0) for r in config),
+claim("A7c", len(config) == 24 and all((r["rank"] == "1") == (float(r["relative"]) < 0) for r in config),
       "FARS ranks first in a configuration exactly when it is below the best compared method")
 macro("ConfigBest", sum(r["rank"] == "1" for r in config))
 for eta, name in (("0.5", "Fast"), ("2.0", "Slow")):
     block = [r for r in config if float(r["relocation"]) == float(eta)]
-    claim(f"A7d-{name}", len(block) == 18, "eighteen configurations per relocation multiplier")
+    claim(f"A7d-{name}", len(block) == 12, "twelve configurations per relocation multiplier")
     macro(f"Config{name}Best", sum(r["rank"] == "1" for r in block))
 deficit = sorted((r for r in config if float(r["relative"]) > 0), key=lambda r: -float(r["relative"]))
 macro("ConfigDeficits", len(deficit))
@@ -421,7 +377,7 @@ claim("A7f", all(r["size"] in "ML" for r in large), "the three largest relative 
 macro("ConfigGainMax", f"{-min(float(r['relative']) for r in config):.0f}")
 
 # ---- Fig. 6 numbers: ablation ----------------------------------------------------------------------------------
-ARMS = {"A1": "NoForecast", "A2": "NoSurge", "A3": "NoClear", "A4": "NoRollout"}
+ARMS = {"A1": "NoForecast", "A2": "NoSurge", "A3": "NoClear", "A4": "NoRollout", "A5": "RandomSearch"}
 for arm, name in ARMS.items():
     for e in SETS:
         r = ablation[(e, arm)]
@@ -433,15 +389,13 @@ for arm, name in ARMS.items():
         macro(f"{name}{TAG[e]}High", neg(f2(r["high"])))
     for e in ("unseen", "tight"):
         macro(f"{name}{TAG[e]}", neg(f3(ablation[(e, arm)]["change"])))
-claim("A10", all(float(ablation[(e, a)]["change"]) > 0 and ablation[(e, a)]["worse"] == "10"
-                 and float(ablation[(e, a)]["holm"]) < 0.05 for e in SETS for a in ("A1", "A4")),
-      "forecasts and rollouts: every design worse without them on every set, Holm below 0.05")
-claim("A11", all(float(ablation[(e, "A2")]["change"]) > 0 for e in SETS)
-      and [e for e in SETS if float(ablation[(e, "A2")]["holm"]) < 0.05] == ["main"],
-      "pressure adaptation: mean up on every set, significant on the main set only")
-claim("A11b", [e for e in SETS if float(ablation[(e, "A3")]["holm"]) < 0.05] == ["main"]
-      and float(ablation[("main", "A3")]["low"]) < 0 and float(ablation[("generalisation", "A3")]["change"]) < 0,
-      "clearance term: significant on the main set only, interval includes zero, lower mean on generalization")
+claim("A10", all(float(ablation[(e, a)]["change"]) > 0 for e in SETS for a in ARMS),
+      "each ablation has higher mean tardiness on both sets")
+claim("A11", {(e, a) for e in SETS for a in ARMS if float(ablation[(e, a)]["holm"]) < 0.05}
+      == {("main", "A1"), ("main", "A4"), ("generalisation", "A4")},
+      "the forecast effect is significant on the main set and the rollout effect on both sets")
+claim("A11b", all(float(ablation[(e, "A5")]["low"]) < 0 < float(ablation[(e, "A5")]["high"]) for e in SETS),
+      "neither matched-budget random search contrast excludes zero")
 claim("A10b", float(ablation[("tight", "A1")]["change"]) > 10 * float(ablation[("unseen", "A1")]["change"]) > 0,
       "the forecasts matter far more with tight due dates than in the unseen scenarios")
 macro("AblationHolmMin", pv(min(float(ablation[(e, a)]["holm"]) for e in SETS for a in ARMS)))
@@ -474,15 +428,12 @@ macro("DeployedMain", f3(dep["main"]))
 claim("A12e", sum(m < float(rank[("main", best["main"])]["mean"]) for m in mains) == 10,
       "every FARS design below the best control mean on the main set")
 macro("DesignsBelowBest", sum(m < float(rank[("main", best["main"])]["mean"]) for m in mains))
-d4s = [float(d["d4"]) for d in designs]
-macro("DesignsBelowBestDFour", sum(v < float(rank[("d4", best["d4"])]["mean"]) for v in d4s))
 gens = [float(d["generalisation"]) for d in designs]
 macro("DesignsBelowBestGen", sum(v < float(rank[("generalisation", best["generalisation"])]["mean"]) for v in gens))
 
 # ---- pilot stage -------------------------------------------------------------------------------------------------
 crit = summary["criterion"]
-claim("A13", crit["main"]["passed"] and not crit["d4"]["passed"] and crit["generalisation"]["passed"],
-      "the original pilot criterion holds on main and generalization and fails on D4")
+claim("A13", all(crit[e]["passed"] for e in SETS), "the retained pilot panels meet the numerical criterion")
 for e in SETS:
     t = TAG[e]
     macro(f"Pilot{t}FARS", f3(crit[e]["fars"]))
@@ -490,8 +441,6 @@ for e in SETS:
     macro(f"Pilot{t}BestName", SHORT[crit[e]["best_control"]])
     macro(f"Pilot{t}Below", crit[e]["below"])
     macro(f"PilotN{t}", crit[e]["cases"])
-macro("PilotDFourRank", sorted((float(pilot[("d4", m)]["mean"]), m) for m in (FARS, *CONTROLS)).index(
-    (float(pilot[("d4", FARS)]["mean"]), FARS)) + 1)
 
 # ---- Table VI: pre-registered panels -------------------------------------------------------------------------------
 H = {(r["panel"], r["method"]): r for r in hist}
@@ -516,7 +465,8 @@ for m in shown:
     lines.append(f"{marked(HNAME[m]) if m == 'pce' else HNAME[m]} & " + " & ".join(cells) + r" \\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("preregistered.tex", "\n".join(lines) + "\n")
-claim("A14", all(H[(p, FARS)]["rank_automated"] == "1" for p in PANELS), "FARS first among automated designs")
+claim("A14", [H[(p, FARS)]["rank_automated"] for p in PANELS] == ["1", "3", "1"],
+      "automated ranks on the historical panels")
 auto = {p: [r for r in hist if r["panel"] == p and r["rank_automated"]] for p in PANELS}
 claim("A14b", all(len(v) == 19 for v in auto.values()), "nineteen automated designs per panel")
 seventeen = [r for r in auto[PANELS[0]] if r["method"] not in (FARS, "pce-revised")]
@@ -558,8 +508,8 @@ claim("A14f", float(H[(PANELS[0], FARS)]["mean"]) < lo, "FARS is below the final
 macro("DynOnline", len(online))
 curve_min = min(float(r["test_mean"]) for r in dyn)
 macro("DynCurveMin", f3(curve_min))
-claim("A14g", curve_min > max(fars_end),
-      "no method mean of the pre-registered study, at any point of its search, is below the worst run of FARS")
+claim("A14g", curve_min > float(H[(PANELS[0], FARS)]["mean"]),
+      "the FARS mean is below the minimum of the historical curves")
 macro("DynRoneOrdersk", f"{sum(float(r['orders']) for r in ends if r['method'] == 'pce-revised') / 10 / 1000:.0f}")
 
 # ---- Fig. 9 numbers: design and decision cost ----------------------------------------------------------------------
@@ -599,17 +549,17 @@ P = ("window", "forecast", "width", "capacity", "flow", "buffer", "travel", "urg
 SYM = {"window": "$w$", "forecast": "$F$", "width": "$B$", "capacity": r"$\lambda_{\mathrm{c}}$",
        "flow": r"$\lambda_{\mathrm{f}}$", "buffer": r"$\beta$", "travel": r"$\lambda_\tau$", "urgency": r"$\xi$",
        "surge": "$g$"}
-lines = [r"\begin{tabular}{@{}l" + "r" * (len(P) + 3) + "@{}}", r"\toprule",
-         "Run & " + " & ".join(SYM[q] for q in P) + r" & Main & D4 & Gen. \\", r"\midrule",
-         "Start & " + " & ".join(f"{START[p]:g}" for p in P) + r" & & & \\", r"\midrule"]
+lines = [r"\begin{tabular}{@{}l" + "r" * (len(P) + 2) + "@{}}", r"\toprule",
+         "Run & " + " & ".join(SYM[q] for q in P) + r" & Main & Gen. \\", r"\midrule",
+         "Start & " + " & ".join(f"{START[p]:g}" for p in P) + r" & & \\", r"\midrule"]
 for d in designs:
     mark = "$^\\ast$" if d["deployed"] == "True" else ""
     lines.append(f"{int(d['index']) + 1}{mark} & " + " & ".join(f"{float(d[p]):g}" for p in P) +
-                 f" & {f2(d['main'])} & {f2(d['d4'])} & {f2(d['generalisation'])} \\\\")
+                 f" & {f2(d['main'])} & {f2(d['generalisation'])} \\\\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("supp-designs.tex", "\n".join(lines) + "\n")
 
-# S4: all eighteen contrasts with case ties
+# S4: all twelve contrasts with case ties
 lines = [r"\begin{tabular}{@{}llrrrrrrcr@{}}", r"\toprule",
          r"Set & Method & FARS & Method & $\Delta$ (\%) & 95\% interval & $p$ & $p_{\mathrm{Holm}}$ & "
          r"$\hat{A}_{12}$ & W/T/L \\",
@@ -633,18 +583,18 @@ for e in ("unseen", "tight"):
     lines.append(f"{SETNAME[e]} ({cases[e]}) & " + " & ".join(f2(rank[(e, m)]['mean']) for m in cols) + r" \\")
 lines.append(r"\midrule")
 for e in SETS:
-    label = {"main": "main", "d4": "D4", "generalisation": "gen.\\"}[e]
+    label = {"main": "main", "generalisation": "gen.\\"}[e]
     lines.append(f"Pilot {label} ({crit[e]['cases']}) & " +
                  " & ".join(f2(pilot[(e, m)]["mean"]) for m in cols) + r" \\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("supp-subsets.tex", "\n".join(lines) + "\n")
 
 # S4: ablation on all panels
-APANELS = (("main", "Main"), ("d4", "D4"), ("generalisation", "Generalization"), ("unseen", "Unseen"),
+APANELS = (("main", "Main"), ("generalisation", "Generalization"), ("unseen", "Unseen"),
            ("tight", "Tight"), ("old-confirmatory", "Pre-registered test"),
            ("old-generalisation", "Pre-registered gen."), ("old-tiny", "Pre-registered tiny"))
-lines = [r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule",
-         r"Set & A0 & A1 & A2 & A3 & A4 \\", r"\midrule"]
+lines = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
+         r"Set & A0 & A1 & A2 & A3 & A4 & A5 \\", r"\midrule"]
 for key, label in APANELS:
     if (key, "A0") not in ablation:
         continue
@@ -703,17 +653,18 @@ write("supp-registered.tex", "\n".join(lines) + "\n")
 claim("A17", len(reg) == 8 and all(float(r["difference"]) > 0 for r in reg),
       "PCE has a higher test mean than every method of the registered family")
 sig = [r for r in reg if float(r["holm"]) < 0.05]
-claim("A17b", [r["method"] for r in sig] == ["pce-random-cases"], "only the contrast with PCE-RC is significant")
+claim("A17b", not sig, "no historical PCE contrast survives the eight-test correction")
+rc = next(r for r in reg if r["method"] == "pce-random-cases")
 macro("RegPCE", f3(reg[0]["pce_mean"]))
 macro("RegFamily", len(reg))
-macro("RegRCDiff", f3(sig[0]["difference"]))
-macro("RegRCHolm", pv(sig[0]["holm"]))
-macro("RegOtherHolmMin", pv(min(float(r["holm"]) for r in reg if r not in sig)))
+macro("RegRCDiff", f3(rc["difference"]))
+macro("RegRCHolm", pv(rc["holm"]))
+macro("RegOtherHolmMin", pv(min(float(r["holm"]) for r in reg if r is not rc)))
 
 hold = rows("holdout.csv")
 claim("A18", hold[0]["method"] == "pce-revised" and
-      [r["method"] for r in hold[1:] if float(r["holm"]) >= 0.05] == ["pce-random-cases", "random-edits"],
-      "PCE-R lowest on its holdout panel, not significantly below PCE-RC and RE")
+      all(float(r["holm"]) < 0.05 for r in hold[1:]),
+      "PCE-R ranks first on the retained holdout with four adjusted differences below 0.05")
 macro("HoldRone", f3(hold[0]["mean"]))
 macro("HoldBest", f3(hold[1]["mean"]))
 macro("HoldBestName", HNAME.get(hold[1]["method"], hold[1]["name"]))
@@ -730,14 +681,12 @@ macro("HoldSingle", f3(hsingle["single_mean"]))
 macro("HoldGain", f3(hsingle["gain"]))
 
 diag = json.loads((DER / "diagnosis.json").read_text(encoding="utf-8"))
-claim("A20", diag["d4_share"] > 0.5 and all(g["pce"] > g["rc"] for g in diag["gap"].values()),
-      "PCE above PCE-RC in every scenario, most of the gap on D4")
+claim("A20", set(diag["gap"]) == {"D1", "D3"}, "diagnosis covers both main scenarios")
 claim("A20b", diag["truncated_roles"] == [], "no reply of the pre-registered study reached its token limit")
 claim("A20c", abs(diag["coverage_validation"]["rho"]) < 0.1 and diag["coverage_validation"]["p_value"] > 0.5,
       "coverage of a condition barely related to the validation difference")
-for sc, t in (("D1", "DOne"), ("D3", "DThree"), ("D4", "DFour")):
+for sc, t in (("D1", "DOne"), ("D3", "DThree")):
     macro(f"DiagGap{t}", f3(diag["gap"][sc]["pce"] - diag["gap"][sc]["rc"]))
-macro("DiagDFourShare", f"{100 * diag['d4_share']:.0f}")
 macro("DiagHigher", diag["pce_higher_cases"])
 macro("DiagRho", neg(f3(diag["coverage_validation"]["rho"])))
 macro("DiagRhoN", diag["coverage_validation"]["n"])

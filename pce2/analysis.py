@@ -27,7 +27,6 @@ LABELS = {
 }
 TITLES = {
     "main": "常规面板",
-    "d4": "D4 双重冲击",
     "generalisation": "泛化面板",
     "unseen": "未见场景",
     "tight": "紧交期",

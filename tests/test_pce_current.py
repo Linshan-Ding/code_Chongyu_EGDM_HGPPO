@@ -97,7 +97,6 @@ def test_actions_match_sealed_disabled_variant_on_known_replacement_case():
 def synthetic_pilot():
     cases = [
         {"part": "main", "scenario": "D1"},
-        {"part": "stress", "scenario": "D4"},
         {"part": "unseen", "scenario": "D2"},
         {"part": "tight", "scenario": "D1"},
     ]
@@ -111,11 +110,11 @@ def synthetic_pilot():
 def test_gate_rechecks_both_conditions_and_requires_all_designs():
     groups, cases = synthetic_pilot()
     assert pilot_gate(panels(groups, cases))["passed"]
-    for d4 in ([5, 5, 10, 10, 10], [9, 9, 9, 15, 15]):
-        for row, value in zip(groups[METHOD], d4, strict=True):
-            row["z"][1] = value
+    for values in ([5, 5, 10, 10, 10], [9, 9, 9, 15, 15]):
+        for row, value in zip(groups[METHOD], values, strict=True):
+            row["z"][0] = value
         gate = pilot_gate(panels(groups, cases))
-        assert not gate["passed"] and not gate["criteria"]["d4"]
+        assert not gate["passed"] and not gate["criteria"]["main"]
     groups[METHOD].pop()
     with pytest.raises(ValueError, match="five pilot"):
         pilot_gate(panels(groups, cases))
@@ -221,6 +220,6 @@ def test_cannot_substitute_a_different_archived_result():
     for block in prior.values():
         block["scores"][OFF] = block["scores"].pop(METHOD)
     check_previous(current, prior)
-    prior["d4"]["scores"][OFF]["mean"] += 1
+    prior["main"]["scores"][OFF]["mean"] += 1
     with pytest.raises(ValueError, match="archived"):
         check_previous(current, prior)

@@ -96,7 +96,7 @@ def tiny_cases(panel, orders, replicates=1):
         case_spec(panel, "S", scenario, load, relocation, index, due_factor=[1.5, 1.9],
                   orders=orders, namespace="rhca-tests")
         for scenario, load, relocation, index in product(
-            ("D1", "D3", "D4"), (0.9, 1.2), (0.5, 2.0), range(replicates))
+            ("D1", "D3", "D2"), (0.9, 1.2), (0.5, 2.0), range(replicates))
     ]
 
 

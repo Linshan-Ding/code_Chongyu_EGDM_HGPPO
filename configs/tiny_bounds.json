@@ -4,7 +4,7 @@
   "cases": [
     {
       "instance_id": "tiny-T1-D1-090-050-00",
-      "data_sha256": "bdb647cd6328358c147f6ef729cdc9bdb4e3688bad6b3fc4b5e2aaf8a392fd4d",
+      "data_sha256": "b6fe528938d769bb1684ca4f1952d2739f0af280d7e6fd7025e133a7cb926124",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0,
@@ -14,7 +14,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-090-050-01",
-      "data_sha256": "2eaa39b2e573ed0eb5a71d1fd92c4ec1341a9ee99b4505110194a7f60ca1cb12",
+      "data_sha256": "d56609c3936c16d9958b8a273e4bd370815f06aef57bdff7073163c51be9ca37",
       "orders": 6,
       "operations": 12,
       "lower_bound": 4.815381530563614,
@@ -24,7 +24,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-090-050-02",
-      "data_sha256": "9ec67c3a40d72b7cb445b4aa462a6f44210de874a76278c58a13e30b0a0ac4ab",
+      "data_sha256": "ce3dda872514b5382de744534190ef54ed2d5748eca075a524a2a2146b617687",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0,
@@ -34,7 +34,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-090-200-00",
-      "data_sha256": "942decaaf5c9f8c6586706f19bb1aa8d3f9ea0f27c540d124f491c46fabadc47",
+      "data_sha256": "69a68ae458cb0d86db8d98647e0b8d99312f2400c3dfaf88ecc56a0fb6c41a58",
       "orders": 6,
       "operations": 12,
       "lower_bound": 2.4689463258266326,
@@ -44,7 +44,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-090-200-01",
-      "data_sha256": "e17f72da204acb5c93146d69d75ad48a6bf201f962fa61ab12d59646c763b4e4",
+      "data_sha256": "49117b5aa3188a48f910ac573d741dcaf6a8268c0e72b969f0c7281445eaa1b1",
       "orders": 6,
       "operations": 12,
       "lower_bound": 1.1380528670591399,
@@ -54,7 +54,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-090-200-02",
-      "data_sha256": "59f3dae67bd89348434aba30b49953a64a6a9fc73fe485877eeab30de3800da7",
+      "data_sha256": "a2d37f064772e8b0b25a71cc229247653bbb3b285d6f673ec40a79074436422d",
       "orders": 6,
       "operations": 12,
       "lower_bound": 2.7767669280438056,
@@ -64,7 +64,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-120-050-00",
-      "data_sha256": "c8b892077b8d2f2bdcd3505d4d4dd2aa8d70ece38caef334e674fc94cb6fbb83",
+      "data_sha256": "0062f7964746a150cc23c84bb1be67367ba44481fc09a0d176acdcfdbbe40969",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0,
@@ -74,7 +74,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-120-050-01",
-      "data_sha256": "085467b12cb9f01ddc3cd063873aeef881115b0982b437eeb7826e43bca2fbe6",
+      "data_sha256": "93fa914d66d10b5b551568e7a515287e5d4c1c77375b22361aa659b4d88f6b60",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0,
@@ -84,7 +84,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-120-050-02",
-      "data_sha256": "217bfb454a06b34a859e9680489240802cfe9e83b72ff6067aca5c9b74843609",
+      "data_sha256": "3f34ea0c1eef090bc61f8c4bb75188093b5f5c4134938f2c2438ed6c543ba84a",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0,
@@ -94,7 +94,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-120-200-00",
-      "data_sha256": "51fa34a25d916215a6eff167e6a186530438d0cfec784f78c6c2008c25def25f",
+      "data_sha256": "c191169c50c50a4165168cbc98f4977261b4ab65159c78ff94dca09c4419c546",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0,
@@ -104,7 +104,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-120-200-01",
-      "data_sha256": "289e393371ecb64bb4d229aa4d5b2df72883dd1109f772a1bb2bb670885700fc",
+      "data_sha256": "4d1be30a0c3f72c852eb44053ad8f03fa3a163b2a84d0e431489692713315b9c",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.0810170445529342,
@@ -114,7 +114,7 @@
     },
     {
       "instance_id": "tiny-T1-D1-120-200-02",
-      "data_sha256": "95d521425d2270b309c9b0a19e1ca11de69a2f7247ff8d1a7c272b144d7e0fe1",
+      "data_sha256": "b473e5d06bd5f6ddb8f391521221626a75d97f646dda4ddbca3e65407a3fca5f",
       "orders": 6,
       "operations": 12,
       "lower_bound": 0.029715413771690416,
@@ -124,7 +124,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-090-050-00",
-      "data_sha256": "2ea31e3850941160e4ff7d8528ecfb2633dc21afedaf52d5bc6c0005cf310097",
+      "data_sha256": "e649be151aad92373f7b6278239de3803a8c63691eece8eeda6ef6dbcc53609e",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -134,7 +134,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-090-050-01",
-      "data_sha256": "4f3cc7b8233c2e416c28e905df271729a46794f537346af487140261ffcba35e",
+      "data_sha256": "08e6533c6c9d06746695158e759da5639fad976c450bc0fe0aeb4112c3c80bf3",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -144,7 +144,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-090-050-02",
-      "data_sha256": "e251bccc6717fcdc3171c36fe431dda6c3d0bc2b564cda4e7f36b9538f50d9f1",
+      "data_sha256": "4b3030c61b58784d824114b8a95f8a42a8b31d081e02f01809ccfb978cea8560",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -154,7 +154,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-090-200-00",
-      "data_sha256": "6d2e9dd2a33a2be9829adaeb91964469f29ae395dc37f4c1ae2ee5bed9ff0788",
+      "data_sha256": "f30ecda96614fbf0a7b6d3f85d52ac3659e79c0bcb81c11dfbb3418c82a95802",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -164,7 +164,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-090-200-01",
-      "data_sha256": "19e425430a1c7b7406e28df5b50fd05cdeee12a869b5b271ae6fa937bf1a44e7",
+      "data_sha256": "584a60ce6857e30a5687b395e0761d35dfd7f43b2ed884b7c924d72241565020",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -174,7 +174,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-090-200-02",
-      "data_sha256": "df42b0c72b5161b48479ffc7f695c5fafd45d366dc5a1669498a4e556cc31e30",
+      "data_sha256": "dd2d8fa07059bf1d41bc389187f4cbbda1f89ad36bc3ce8be12213d5c4e42838",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -184,7 +184,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-120-050-00",
-      "data_sha256": "74fbad0d880d2cc58c0d7b27ab9b1c427b23195d6e7e091c67b96b8df726f8ad",
+      "data_sha256": "94a750fcf011890f4e3e7a85e6976aff526885a7247327e582f185b6e1fb20c3",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -194,7 +194,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-120-050-01",
-      "data_sha256": "7f3b4211d8f2374de3f7098f536f6ebe8b3a57cded1c57a0e56fd79c6592c719",
+      "data_sha256": "9677a9162885d86e9a3a6f8cf345e69c37fabfaf2f0520c1f19ae5e18f4db9e0",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -204,7 +204,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-120-050-02",
-      "data_sha256": "ab91586a2ee4330880d93a202c8d757884e7347a8fc7a6e2b971b0066c38ae13",
+      "data_sha256": "f90cc3d71c9c0d624a9481ad9fb4156e69c6e8afd41ae26541d1a9761aba9a30",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -214,7 +214,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-120-200-00",
-      "data_sha256": "8056dcf75f1aff730b09b1af565ff380f63615b433fec6bb23a8c50e642dd7ee",
+      "data_sha256": "0ab66cde1bd8096ea04a4b42cea16b65bb4fd1d29e8cb525015ffe276bb520f5",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -224,7 +224,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-120-200-01",
-      "data_sha256": "5caadd769794b68f29f9b8a568463b484e1bd63cd2f0c54748a738e9f4383bdf",
+      "data_sha256": "778cec59900ea191c75fd07fd25b061065a66aee84876f8b6c0abdac278b2506",
       "orders": 6,
       "operations": 18,
       "lower_bound": 0.0,
@@ -234,7 +234,7 @@
     },
     {
       "instance_id": "tiny-T2-D1-120-200-02",
-      "data_sha256": "927c408e6899f4a81ed73b696afc747bc30e7951624019695ac520e24f61a22e",
+      "data_sha256": "2d694312bd391d92e9ba0c57e15625e65745d661aa36b7a161f01d18ac7876c7",
       "orders": 6,
       "operations": 18,
       "lower_bound": 1.00442666126841e-15,

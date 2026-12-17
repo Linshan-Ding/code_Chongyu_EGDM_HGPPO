@@ -27,7 +27,7 @@ def design_digest():
 
 
 def calibration_is_current():
-    """Whether configs/calibration.json was produced from the present design."""
+    """Whether the chosen settings are registered for the present design."""
     return read_json(CONFIGS / "calibration.json").get("design_sha256") == design_digest()
 
 

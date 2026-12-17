@@ -6,6 +6,7 @@ from pathlib import Path
 
 from pce2.engine import require
 from pce2.panels import ENDPOINTS, design_seed, mask
+from pce_ablation.design import SELECTIONS, selected
 from pce_ablation.policy import EDITS, VARIANTS, causal, settings, simulate
 from pce_current.dataset import DATA, METHOD, OLD, PUBLIC, load, specs
 from rhca.config import ROOT
@@ -43,6 +44,8 @@ def source():
         "pce2/fairness.py",
         "pce_current/policy.py",
         "pce_ablation/policy.py",
+        "pce_ablation/design.py",
+        "pce2/search.py",
         "pce_ablation/runner.py",
     ]
     return json_digest({p: file_hash(ROOT / p) for p in paths})
@@ -53,7 +56,7 @@ def inputs():
     panels = specs()
     test = [c for p in TEST for c in panels[p]]
     require(
-        len(test) == len({c["seed"] for c in test}) == 540,
+        len(test) == len({c["seed"] for c in test}) == 360,
         "Wrong case count or repeated seed",
     )
     plan = {
@@ -61,6 +64,7 @@ def inputs():
         "replay_code": source(),
         "panels": {p: json_digest(panels[p]) for p in TEST},
         "reference": "A0",
+        "random_search_sha256": file_hash(SELECTIONS),
         "variants": list(VARIANTS),
         "primary": list(ENDPOINTS),
         "analysis": "variant minus A0, two-sided sign flips by design, Holm across all contrasts",
@@ -77,14 +81,21 @@ def original(data, index):
     return data["programs"][run["solver"]]["r2"], run["solver"]
 
 
+def parameters(data, index, arm, parent):
+    if arm == "A5":
+        return selected(index, data["design_usage"]["formal"][index])
+    return parent
+
+
 def pilot(folder, data, panels, plan):
-    """Check a small shock case and replay the reference and all variants."""
+    """Check a small main case and replay the reference and all variants."""
     block = data["panels"]["formal"]
-    j = mask(block["cases"], "d4")[0]
+    j = mask(block["cases"], "main")[0]
     spec = panels["formal"][j]
-    p, solver = original(data, 0)
+    parent, solver = original(data, 0)
     results = {}
     for arm in EDITS:
+        p = parameters(data, 0, arm, parent)
         desc = {"arm": arm, "program": settings(arm, p), "plan": json_digest(plan)}
         count = causal(arm, p, spec)
         run = simulate(arm, p, spec)
@@ -120,10 +131,10 @@ def task(arm, parent, spec):
     return {k: row[k] for k in FIELDS}
 
 
-def evaluate(pool, root, plan_id, cases, parent):
-    """Record by position, never by display ID (two panels share 60 names)."""
+def evaluate(pool, root, plan_id, cases, programs):
+    """Record by position, never by display ID (two panels share display names)."""
     path = root / "test.json.gz"
-    tag = json_digest([plan_id, parent, cases])
+    tag = json_digest([plan_id, programs, cases])
     rows = [[None] * len(cases) for _ in VARIANTS]
     if path.exists():
         checkpoint = packed_read(path)
@@ -134,7 +145,7 @@ def evaluate(pool, root, plan_id, cases, parent):
     ]
     pending.sort(key=lambda ij: -orders_of(cases[ij[1]]))
     work = {
-        pool.submit(task, VARIANTS[i], parent, cases[j]): (i, j) for i, j in pending
+        pool.submit(task, VARIANTS[i], programs[i], cases[j]): (i, j) for i, j in pending
     }
     for n, future in enumerate(as_completed(work), 1):
         i, j = work[future]
@@ -151,7 +162,8 @@ def run_index(root, index, pool, data, panels, plan):
     plan_id = json_digest(plan)
 
     cases = [c for name in TEST for c in panels[name]]
-    raw = evaluate(pool, folder, plan_id, cases, parent)
+    programs = [parameters(data, index, arm, parent) for arm in VARIANTS]
+    raw = evaluate(pool, folder, plan_id, cases, programs)
     scores = {}
     for arm, row in zip(VARIANTS, raw, strict=True):
         offset = 0

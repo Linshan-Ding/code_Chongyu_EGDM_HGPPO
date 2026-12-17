@@ -1,71 +1,64 @@
 method,name,factor,level,cases,mean
-pce-no-replacement-no-wait,FARS,size,S,48,8.89062807183041
-pce-no-replacement-no-wait,FARS,size,M,48,12.758125090763711
-pce-no-replacement-no-wait,FARS,size,L,48,17.549483006361328
-pce-no-replacement-no-wait,FARS,scenario,D1,48,10.840782580905888
-pce-no-replacement-no-wait,FARS,scenario,D3,48,7.370610907477913
-pce-no-replacement-no-wait,FARS,scenario,D4,48,20.986842680571648
-pce-no-replacement-no-wait,FARS,load,0.9,72,6.3552858400663546
-pce-no-replacement-no-wait,FARS,load,1.2,72,19.776871605903942
-pce-no-replacement-no-wait,FARS,relocation,0.5,72,11.11497555177895
-pce-no-replacement-no-wait,FARS,relocation,2.0,72,15.01718189419135
-pce-revised,PCE-R,size,S,48,9.661219461689402
-pce-revised,PCE-R,size,M,48,13.459340309710123
-pce-revised,PCE-R,size,L,48,19.356701452819653
+fars,FARS,size,S,32,9.529248656346624
+fars,FARS,size,M,32,10.853200020883941
+fars,FARS,size,L,32,6.934641555345136
+fars,FARS,scenario,D1,48,10.840782580905888
+fars,FARS,scenario,D3,48,7.370610907477913
+fars,FARS,load,0.9,48,4.475115475848677
+fars,FARS,load,1.2,48,13.736278012535124
+fars,FARS,relocation,0.5,48,6.561864031248011
+fars,FARS,relocation,2.0,48,11.64952945713579
+pce-revised,PCE-R,size,S,32,10.018797327162345
+pce-revised,PCE-R,size,M,32,11.021141038626585
+pce-revised,PCE-R,size,L,32,8.752147270327104
 pce-revised,PCE-R,scenario,D1,48,11.586204216261104
 pce-revised,PCE-R,scenario,D3,48,8.275186207816251
-pce-revised,PCE-R,scenario,D4,48,22.615870800141828
-pce-revised,PCE-R,load,0.9,72,6.714284641093404
-pce-revised,PCE-R,load,1.2,72,21.60388950838605
-pce-revised,PCE-R,relocation,0.5,72,11.763457625814478
-pce-revised,PCE-R,relocation,2.0,72,16.554716523664972
-pce-random-cases,PCE-RC,size,S,48,9.705834242197058
-pce-random-cases,PCE-RC,size,M,48,13.59165725384742
-pce-random-cases,PCE-RC,size,L,48,18.91377273124827
+pce-revised,PCE-R,load,0.9,48,4.6328930168298825
+pce-revised,PCE-R,load,1.2,48,15.22849740724747
+pce-revised,PCE-R,relocation,0.5,48,6.751038833003321
+pce-revised,PCE-R,relocation,2.0,48,13.110351591074036
+pce-random-cases,PCE-RC,size,S,32,10.187857158075731
+pce-random-cases,PCE-RC,size,M,32,11.371451745455683
+pce-random-cases,PCE-RC,size,L,32,8.380837816891672
 pce-random-cases,PCE-RC,scenario,D1,48,11.731762147219841
 pce-random-cases,PCE-RC,scenario,D3,48,8.228335666395548
-pce-random-cases,PCE-RC,scenario,D4,48,22.251166413677353
-pce-random-cases,PCE-RC,load,0.9,72,6.831042023513854
-pce-random-cases,PCE-RC,load,1.2,72,21.30980079468131
-pce-random-cases,PCE-RC,relocation,0.5,72,11.641890967191394
-pce-random-cases,PCE-RC,relocation,2.0,72,16.49895185100377
-eoh,EoH,size,S,48,9.66057703586442
-eoh,EoH,size,M,48,13.626080550220149
-eoh,EoH,size,L,48,19.173987839296732
+pce-random-cases,PCE-RC,load,0.9,48,4.761742288569339
+pce-random-cases,PCE-RC,load,1.2,48,15.19835552504605
+pce-random-cases,PCE-RC,relocation,0.5,48,7.173325868905849
+pce-random-cases,PCE-RC,relocation,2.0,48,12.786771944709542
+eoh,EoH,size,S,32,10.109106178701559
+eoh,EoH,size,M,32,11.64442325574913
+eoh,EoH,size,L,32,8.452416119105461
 eoh,EoH,scenario,D1,48,11.78487152383973
 eoh,EoH,scenario,D3,48,8.35242551186437
-eoh,EoH,scenario,D4,48,22.3233483896772
-eoh,EoH,load,0.9,72,6.979594282224255
-eoh,EoH,load,1.2,72,21.327502668029943
-eoh,EoH,relocation,0.5,72,11.646757191638528
-eoh,EoH,relocation,2.0,72,16.66033975861567
-random-edits,Random edits,size,S,48,9.885151679109606
-random-edits,Random edits,size,M,48,13.493629832477662
-random-edits,Random edits,size,L,48,18.763291439952372
+eoh,EoH,load,0.9,48,4.887439679991166
+eoh,EoH,load,1.2,48,15.249857355712933
+eoh,EoH,relocation,0.5,48,7.1275711603228
+eoh,EoH,relocation,2.0,48,13.009725875381298
+random-edits,Random edits,size,S,32,10.206386639573894
+random-edits,Random edits,size,M,32,11.360647272014978
+random-edits,Random edits,size,L,32,7.885489448182499
 random-edits,Random edits,scenario,D1,48,11.471188733923345
 random-edits,Random edits,scenario,D3,48,8.163826839257569
-random-edits,Random edits,scenario,D4,48,22.507057378358724
-random-edits,Random edits,load,0.9,72,6.9418159569504585
-random-edits,Random edits,load,1.2,72,21.152899344075966
-random-edits,Random edits,relocation,0.5,72,11.7324796128693
-random-edits,Random edits,relocation,2.0,72,16.362235688157124
-gphh-10x,GPHH-10$\times$,size,S,48,9.801301237958924
-gphh-10x,GPHH-10$\times$,size,M,48,13.206443830328393
-gphh-10x,GPHH-10$\times$,size,L,48,19.567827713109097
+random-edits,Random edits,load,0.9,48,4.859677068629672
+random-edits,Random edits,load,1.2,48,14.775338504551243
+random-edits,Random edits,relocation,0.5,48,6.890406870887321
+random-edits,Random edits,relocation,2.0,48,12.744608702293593
+gphh-10x,GPHH-10$\times$,size,S,32,10.202045511612429
+gphh-10x,GPHH-10$\times$,size,M,32,10.828207138581247
+gphh-10x,GPHH-10$\times$,size,L,32,9.20059619218236
 gphh-10x,GPHH-10$\times$,scenario,D1,48,11.436568908484341
 gphh-10x,GPHH-10$\times$,scenario,D3,48,8.71733031976635
-gphh-10x,GPHH-10$\times$,scenario,D4,48,22.421673553145723
-gphh-10x,GPHH-10$\times$,load,0.9,72,6.818868943216458
-gphh-10x,GPHH-10$\times$,load,1.2,72,21.56484624438115
-gphh-10x,GPHH-10$\times$,relocation,0.5,72,11.884428861608296
-gphh-10x,GPHH-10$\times$,relocation,2.0,72,16.499286325989313
-pce-single-agent,PCE-SA,size,S,48,9.754161835769631
-pce-single-agent,PCE-SA,size,M,48,13.74870361016404
-pce-single-agent,PCE-SA,size,L,48,18.97563845120175
+gphh-10x,GPHH-10$\times$,load,0.9,48,4.688633399620927
+gphh-10x,GPHH-10$\times$,load,1.2,48,15.465265828629764
+gphh-10x,GPHH-10$\times$,relocation,0.5,48,7.135581863898426
+gphh-10x,GPHH-10$\times$,relocation,2.0,48,13.018317364352265
+pce-single-agent,PCE-SA,size,S,32,10.227087195107663
+pce-single-agent,PCE-SA,size,M,32,11.555029912339402
+pce-single-agent,PCE-SA,size,L,32,8.252881305290547
 pce-single-agent,PCE-SA,scenario,D1,48,11.70067810474682
 pce-single-agent,PCE-SA,scenario,D3,48,8.322654170411587
-pce-single-agent,PCE-SA,scenario,D4,48,22.455171621977012
-pce-single-agent,PCE-SA,load,0.9,72,6.947260503786009
-pce-single-agent,PCE-SA,load,1.2,72,21.371742094304274
-pce-single-agent,PCE-SA,relocation,0.5,72,11.606418326784532
-pce-single-agent,PCE-SA,relocation,2.0,72,16.71258427130575
+pce-single-agent,PCE-SA,load,0.9,48,4.788825228453396
+pce-single-agent,PCE-SA,load,1.2,48,15.23450704670501
+pce-single-agent,PCE-SA,relocation,0.5,48,7.047091767023848
+pce-single-agent,PCE-SA,relocation,2.0,48,12.97624050813456

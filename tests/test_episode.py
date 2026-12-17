@@ -59,7 +59,7 @@ def test_infeasible_start_is_rejected():
 
 
 def test_witness_is_written_once_and_replays(tmp_path):
-    spec = make_spec("S", "D4", 0.9, seed=14)
+    spec = make_spec("S", "D3", 0.9, seed=14)
     row = run_episode(tmp_path, spec, URGENT)
     files = list((tmp_path / "episodes").rglob("*.json.gz"))
     assert len(files) == 1

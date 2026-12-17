@@ -12,11 +12,15 @@ PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_mar
 PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/check.py
 ```
 
-正文报告主测试集和泛化集，D4 测试集按作者 2026-12-17 的决定只在补充材料第 S5 节报告。`make_tables.py` 的 `REPORTED` 和 `figures/common.py` 的 `REPORTED` 指定正文报告的测试集，补充表 `supp-dfour.tex` 和补充图 `fig-dfour.pdf` 给出 D4 测试集的结果。Holm 校正族仍是公开数据中的 18 项和 12 项检验。
+本版只报告主集和泛化集，各 96 例。主方法与 6 个对照组成 12 项检验，A1–A5 与 A0 组成另一个 10 项配对检验族。各族独立进行 Holm 校正。历史搜索预算和已选参数按原始记录保留。
+
+只在本代码仓库检查数据和表格时，第二条命令也可以写成 `python paper_assets/scripts/make_tables.py --paper runs/paper-check`。完整论文的源文件另行维护。代码仓库提供派生数据、制表程序和插图。
 
 稿件源文件用 `\marked{...}` 包住正文中对 FARS 不利的表述和结果，供作者检查。`main.tex` 照常排印这些内容；`make_marked.py` 由 `main.tex` 生成检查用副本 `main-marked.tex`，其中这些内容排成蓝色。表 V 和表 VI 中的标识由 `make_tables.py` 按规则写入，各检查脚本读取源文件时会先去掉这层包装。
 
 历史稿件的工作区：
 
-- [pce-v2/](pce-v2/) 是第二版稿件（以成对条件进化 PCE 为主方法）的工作区，在提交 `7523a1c` 上原样保留。其中脚本引用的 `outputs/`、`agent/` 等路径以提交 `1dde96e` 为准。
-- [formal-v4/](formal-v4/) 是第一版稿件的工作区。
+- [pce-v2/](pce-v2/) 保留第二版稿件的写作材料。
+- [formal-v4/](formal-v4/) 保留第一版稿件的写作材料。
+
+历史写作材料中的逐例文件已按保留场景筛选。历史稿件和修订记录仅用于追溯，当前结论以 [FARS 结果](facts/results.md)为准。

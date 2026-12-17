@@ -32,21 +32,21 @@ def test_unchanged_cases_and_fresh_seeds():
     old = {c["seed"] for p in benchmark.REGISTERED for c in benchmark.panel(p)}
     old.update(c["seed"] for c in panels["confirmatory"])
     new = [c["seed"] for p in ["pilot", "holdout"] for c in panels[p]]
-    assert len(set(new)) == 216 and old.isdisjoint(new)
+    assert len(set(new)) == 144 and old.isdisjoint(new)
     assert fresh_panel("holdout", "r1") == fresh_panel("holdout", "r2")
     assert fresh_panel("pilot", "r1") != fresh_panel("pilot", "r2")
     assert len({design_seed(p, "r1", i) for p, n in (("pilot", 5), ("formal", 10)) for i in range(n)}) == 15
     screens = method.blocks(benchmark.panel("development"), random.Random(45))
-    assert len(screens) == 4 and len({c["seed"] for s in screens for c in s}) == 144
-    assert all(len({c["instance_id"].rsplit("-", 1)[0] for c in s}) == 36 for s in screens)
+    assert len(screens) == 4 and len({c["seed"] for s in screens for c in s}) == 96
+    assert all(len({c["instance_id"].rsplit("-", 1)[0] for c in s}) == 24 for s in screens)
 
 
 def test_approval_is_strict():
-    data = {m: [[10.] * 72 for _ in range(10)] for m in OPPONENTS}
-    data[CONTROL] = [[8.] * 72 for _ in range(5)]
+    data = {m: [[10.] * 48 for _ in range(10)] for m in OPPONENTS}
+    data[CONTROL] = [[8.] * 48 for _ in range(5)]
     for rows, passed in (([9, 9, 9, 10, 10], True), ([8, 8, 10, 10, 10], False),
                          ([9, 9, 9, 10, 13], False)):
-        data[METHOD] = [[z] * 72 for z in rows]
+        data[METHOD] = [[z] * 48 for z in rows]
         assert decision(data)["passed"] is passed
     data[METHOD].pop()
     with pytest.raises(ValueError):

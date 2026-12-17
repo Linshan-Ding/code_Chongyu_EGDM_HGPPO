@@ -1,6 +1,6 @@
 # 项目默认设置
 
-当前唯一主方法是 `pce_current.MainPolicy`，固定 `replace=False` 和 `wait=0.0`。公开数据在 `results/`，使用 `python -m pce_current` 离线复核。历史批次的代码与原始记录用于追溯。禁止将本机账号、密钥、模型原文或作业缓存纳入发布数据。
+FARS 的部署入口为 `pce_current.MainPolicy`，固定 `replace=False` 和 `wait=0.0`。公开数据在 `results/`，使用 `python -m pce_current` 离线复核。历史批次的代码与原始记录用于追溯。禁止将本机账号、密钥、模型原文或作业缓存纳入发布数据。
 
 Windows 上使用 `E:\anaconda3\envs\python3.13\python.exe`，通过同一解释器的 `-m pip` 检查或安装 Python 包。学校服务器（Linux）上使用装有 `requirements.txt` 所列版本的 Python 3.13 解释器，所有命令写成 `python -m ...`，依赖也通过同一解释器的 `-m pip` 安装。
 

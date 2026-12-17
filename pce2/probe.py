@@ -39,7 +39,6 @@ OPTIONS = [None,{},{"replace":False},{"wait":0.},{"forecast":0,"capacity":0.12,"
 
 def check(home,workers,name):
     cases=benchmark.panel("validation")
-    cases+= [c for c in benchmark.panel("development") if c["parameters"]["scenario"]=="D4"]
     cases.sort(key=lambda c:-c["parameters"]["instance_parameters"]["J"])
     tasks=[(c,o) for c in cases for o in OPTIONS]
     results=verify._map(episode,tasks,workers)
