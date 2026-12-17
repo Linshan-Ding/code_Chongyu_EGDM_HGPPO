@@ -85,7 +85,9 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
 - Fig. 2 FARS and its evolution: the offline evolutionary loop with the LLM variation operator, and the decision at
   one event (schematic, two columns), Section IV. Every box carries a pictogram, and the LLM box shows the ChatGPT
   mark once per query, as the author asked on 2026-12-17. The design runs used DeepSeek-V4.1-Flash, so the mark
-  stands for an LLM in general; `\def\neutralagent{}` in `figures/fig-framework.tex` draws a neutral tile instead
+  stands for an LLM in general; `\def\neutralagent{}` in `figures/fig-framework.tex` draws a neutral tile instead.
+  The author confirmed the mark on 2026-12-17 with "保留 ChatGPT 标志", after the note that the design runs used
+  another model and that the mark is a trademark of OpenAI
 - Fig. 3 mean tardiness of every design run of the seven methods on the three test sets (two columns), Section V-B
 - Fig. 4 case means of FARS relative to the best compared method of each test set (two columns), Section V-B
 - Fig. 5 reduction in mean tardiness by FARS at every factor level of the main set, Section V-C
