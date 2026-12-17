@@ -38,7 +38,7 @@ CTAG = {"pce-revised": "PcR", "pce-random-cases": "PcRC", "eoh": "EoH", "random-
 def default_paper() -> Path:
     if os.environ.get("PAPER_ROOT"):
         return Path(os.environ["PAPER_ROOT"])
-    for c in (REPO.parent / "latex_ieee_chongyu_egdm_hgppo", REPO.parent / "paper"):
+    for c in (REPO.parent / "latex_IEEE_Chongyu_FRAS_LLM", REPO.parent / "latex_ieee_chongyu_egdm_hgppo", REPO.parent / "paper"):
         if (c / "main.tex").exists():
             return c
     return REPO.parent / "paper"
@@ -223,6 +223,21 @@ for e in ("generalisation",):
     macro(f"{TAG[e]}BestRunCtlName", SHORT[b])
 claim("A12g", run_best("generalisation", FARS) < min(run_best("generalisation", m) for m in CONTROLS),
       "FARS has the best single run on the generalization set")
+# The worst run of FARS against the runs of the compared methods (Fig. 3).
+runs = rows("runs.csv")
+for e in SETS:
+    worst = float(rank[(e, FARS)]["worst"])
+    below = {m: sum(float(r[e]) < worst for r in runs if r["method"] == m) for m in CONTROLS}
+    macro(f"{TAG[e]}WorstRunFARS", f3(worst))
+    macro(f"{TAG[e]}RunsBelowWorst", sum(below.values()))
+    macro(f"{TAG[e]}MethodsAboveWorst", sum(v == 0 for v in below.values()))
+    if e == "main":
+        claim("A12h", {m for m, v in below.items() if v} == {"random-edits", "pce-revised", "pce-random-cases"}
+              and all(v == 1 for v in below.values() if v),
+              "main: RE, PCE-R and PCE-RC each have one run below the worst run of FARS, the other methods none")
+    else:
+        claim("A12i", {m for m, v in below.items() if v == 0} == {"random-edits", "gphh-10x"},
+              "generalization: only RE and GPHH-10x have no run below the worst run of FARS")
 
 # Fig. 3: case ratios against the best control of each set, split by the tardiness of the case under that control.
 with open(REPO / "results" / "formal-cases.csv", encoding="utf-8-sig", newline="") as fh:
@@ -246,11 +261,13 @@ for e in SETS:
     moderate_median[e] = (moderate[len(moderate) // 2] if len(moderate) % 2
                           else (moderate[len(moderate) // 2 - 1] + moderate[len(moderate) // 2]) / 2)
     heavy_share[e] = sum(float(r[b]) for r in sel if float(r[b]) >= HEAVY) / sum(float(r[b]) for r in sel)
-claim("A6", all(0 < heavy_share[e] < 1 and moderate_median[e] < heavy_median[e] for e in SETS),
-      "median ratios are smaller for moderate than for heavy tardiness")
+claim("A6", all(0 < heavy_share[e] < 1 and moderate_median[e] < heavy_median[e] < 1 for e in SETS)
+      and all(heavy_median[e] > 0.99 for e in SETS),
+      "median ratios below one, within 1% of one for heavy tardiness and smaller for moderate tardiness")
 macro("HeavyCut", f"{HEAVY:.0f}")
-macro("MainRatioHeavy", f2(heavy_median["main"]))
-macro("MainRatioModerate", f2(moderate_median["main"]))
+for e in SETS:
+    macro(f"{TAG[e]}RatioHeavy", f3(heavy_median[e]))
+    macro(f"{TAG[e]}RatioModerate", f3(moderate_median[e]))
 macro("HeavyShareMin", pct(100 * min(heavy_share[e] for e in REPORTED)))
 
 # ---- Table V: tests against each compared method ---------------------------------------------------------------
@@ -274,9 +291,13 @@ claim("A2", len(sig["main"]) == 6 and all(float(con[("main", m)]["high"]) < 0 fo
       "main: every contrast significant with an interval below zero")
 claim("A4", set(sig["generalisation"]) == set(CONTROLS),
       "all generalization rank-sum tests pass Holm correction")
-claim("A4b", float(con[("generalisation", best["generalisation"])]["low"]) < 0
-      < float(con[("generalisation", best["generalisation"])]["high"]),
-      "the bootstrap interval versus the best generalization control crosses zero")
+crossing = {m for m in CONTROLS if float(con[("generalisation", m)]["low"]) <= 0 <= float(con[("generalisation", m)]["high"])}
+claim("A4b", crossing == {"pce-revised", "pce-random-cases"} and best["generalisation"] == "pce-revised",
+      "generalization: the bootstrap intervals against PCE-R, the best compared method, and PCE-RC include zero")
+macro("GenHolmMax", pv(max(float(con[("generalisation", m)]["holm"]) for m in CONTROLS)))
+macro("GenIntervalsBelow", len(CONTROLS) - len(crossing))
+macro("NContrasts", len(contrasts))
+claim("A4c", len(contrasts) == 12, "the Holm family of the comparison has 12 tests")
 claim("A5", all(int(c["better"]) > int(c["worse"]) for c in contrasts), "more case wins than losses everywhere")
 claim("A5b", all(int(c["tied"]) == 0 for c in contrasts), "no tied cases")
 macro("MainRedMin", pct(min(-100 * float(con[("main", m)]["relative"]) for m in CONTROLS)))
@@ -325,12 +346,22 @@ def gap(factor: str, level: str) -> tuple[float, float, str]:
 
 
 for factor, level, name in (("load", "0.9", "LoadLow"), ("load", "1.2", "LoadHigh"), ("relocation", "0.5", "RelFast"),
-                            ("relocation", "2.0", "RelSlow"), ("size", "S", "SizeS"), ("size", "M", "SizeM"),
-                            ("size", "L", "SizeL")):
+                            ("relocation", "2.0", "RelSlow"), ("size", "S", "SizeS"), ("size", "L", "SizeL"),
+                            ("scenario", "D1", "ScenStat"), ("scenario", "D3", "ScenMix")):
     g, rel, b = gap(factor, level)
+    claim(f"A7g-{name}", g > 0, f"FARS has the lowest mean at {factor} {level}")
     macro(f"Gap{name}", f2(g))
     macro(f"GapRel{name}", pct(rel))
     macro(f"FARS{name}", f2(fac[(FARS, factor, level)]))
+g, rel, b = gap("size", "M")                 # negative: a compared method has the lower mean on size M
+claim("A7h", b == "gphh-10x" and -0.05 < g < 0, "on size M, GPHH-10x is lower than FARS by less than 0.05 min")
+macro("FARSSizeM", f2(fac[(FARS, "size", "M")]))
+macro("SizeMBest", f2(fac[(b, "size", "M")]))
+macro("SizeMBestName", SHORT[b])
+macro("SizeMDeficit", f2(-g))
+macro("SizeMDeficitPct", pct(-rel))
+macro("NLevels", len(levels))
+macro("LevelsBest", len(levels) - len(deficits))
 claim("A7b", gap("relocation", "2.0")[1] > gap("relocation", "0.5")[1] and gap("load", "1.2")[0] > gap("load", "0.9")[0],
       "the margin is larger for slow relocation and, in minutes, under high load")
 macro("ReconfFARS", f1(behavior[FARS]["per_episode"]))
@@ -371,6 +402,8 @@ claim("A7e", float(large[2]["relative"]) > 5 * float(deficit[3]["relative"]),
 macro("ConfigDeficitLow", f"{float(large[2]['relative']):.0f}")
 macro("ConfigDeficitHigh", f"{float(large[0]['relative']):.0f}")
 macro("ConfigDeficitRest", f1(deficit[3]["relative"]))
+macro("ConfigDeficitRestCount", len(deficit) - len(large))
+claim("A7i", len(deficit) == 6, "six configurations in which a compared method has the lowest mean")
 macro("ConfigDeficitMinutes", f2(max(float(r["difference"]) for r in large)))
 macro("ConfigDeficitBase", f1(max(float(r[r["best_control"]]) for r in large)))
 claim("A7f", all(r["size"] in "ML" for r in large), "the three largest relative deficits are on sizes M and L")
@@ -399,6 +432,15 @@ claim("A11b", all(float(ablation[(e, "A5")]["low"]) < 0 < float(ablation[(e, "A5
 claim("A10b", float(ablation[("tight", "A1")]["change"]) > 10 * float(ablation[("unseen", "A1")]["change"]) > 0,
       "the forecasts matter far more with tight due dates than in the unseen scenarios")
 macro("AblationHolmMin", pv(min(float(ablation[(e, a)]["holm"]) for e in SETS for a in ARMS)))
+macro("AblationFamily", len(SETS) * len(ARMS))
+claim("A11c", all(ablation[(e, "A4")]["worse"] == "10" for e in SETS) and ablation[("main", "A1")]["worse"] == "10",
+      "A4 raises the mean of every run on both sets, and A1 of every run on the main set")
+claim("A11d", float(ablation[("generalisation", "A1")]["low"]) > 0 and float(ablation[("generalisation", "A1")]["holm"]) >= 0.05,
+      "A1 on the generalization set: interval above zero, adjusted p-value not below 0.05")
+claim("A11e", all(float(ablation[(e, a)]["low"]) < 0 < float(ablation[(e, a)]["high"])
+                  for e in SETS for a in ("A2", "A3")),
+      "the intervals of A2 and A3 include zero on both sets")
+claim("A11f", float(ablation[("tight", "A3")]["change"]) < 0, "A3 lowers the mean on the tight part")
 macro("NSignVectors", f"{2 ** 10:,}")
 
 # ---- Fig. 7 numbers: evolved parameters --------------------------------------------------------------------------
@@ -462,6 +504,8 @@ for m in shown:
                      else f3(r["mean"]))
     if m == "pce":                                        # marked for the check copy: the main method of that study
         cells = [marked(c) for c in cells]
+    if m == FARS:                                         # marked for the check copy: FARS is not the best design
+        cells = [marked(c) if H[(p, m)]["rank_automated"] != "1" else c for c, p in zip(cells, PANELS)]
     lines.append(f"{marked(HNAME[m]) if m == 'pce' else HNAME[m]} & " + " & ".join(cells) + r" \\")
 lines += [r"\bottomrule", r"\end{tabular}"]
 write("preregistered.tex", "\n".join(lines) + "\n")
@@ -477,9 +521,13 @@ macro("SeventeenSpread", pct(100 * (hi / lo - 1)))
 macro("PceRankSeventeen", sorted(float(r["mean"]) for r in seventeen).index(float(H[(PANELS[0], "pce")]["mean"])) + 1)
 for p, t in zip(PANELS, ("OldTest", "OldGen", "OldTiny")):
     macro(f"{t}FARS", f3(H[(p, FARS)]["mean"]))
-    second = sorted(auto[p], key=lambda r: float(r["mean"]))[1]
+    first, second = sorted(auto[p], key=lambda r: float(r["mean"]))[:2]
+    macro(f"{t}First", f3(first["mean"]))
+    macro(f"{t}FirstName", HNAME.get(first["method"], first["name"]))
     macro(f"{t}Second", f3(second["mean"]))
     macro(f"{t}SecondName", HNAME.get(second["method"], second["name"]))
+    macro(f"{t}Rank", H[(p, FARS)]["rank_automated"])
+    macro(f"{t}Cases", H[(p, FARS)]["cases"])
     macro(f"{t}Urgent", f3(H[(p, "Urgent-ATC")]["mean"]))
     macro(f"{t}Start", f3(H[(p, "Starting program")]["mean"]))
 claim("A14c", all(float(H[(p, FARS)]["mean"]) < float(H[(p, rr)]["mean"]) for p in PANELS
@@ -510,6 +558,8 @@ curve_min = min(float(r["test_mean"]) for r in dyn)
 macro("DynCurveMin", f3(curve_min))
 claim("A14g", curve_min > float(H[(PANELS[0], FARS)]["mean"]),
       "the FARS mean is below the minimum of the historical curves")
+macro("OldTestRunsBelowCurve", sum(v < curve_min for v in fars_end))
+claim("A14h", sum(v < curve_min for v in fars_end) == 9, "nine of the ten FARS runs are below the minimum of the curves")
 macro("DynRoneOrdersk", f"{sum(float(r['orders']) for r in ends if r['method'] == 'pce-revised') / 10 / 1000:.0f}")
 
 # ---- Fig. 9 numbers: design and decision cost ----------------------------------------------------------------------
@@ -632,7 +682,8 @@ write("supp-costs.tex", "\n".join(lines) + "\n")
 
 # S6: decision times of every method
 lines = [r"\begin{tabular}{@{}l" + "r" * 6 + "@{}}", r"\toprule",
-         r"& \multicolumn{3}{c}{Per episode (s)} & \multicolumn{3}{c}{95th percentile per event (ms)} \\",
+         r"& \multicolumn{3}{c}{Per episode (s)} & "
+         r"\multicolumn{3}{c}{\begin{tabular}[b]{@{}c@{}}95th percentile\\per event (ms)\end{tabular}} \\",
          r"\cmidrule(lr){2-4}\cmidrule(l){5-7}",
          r"Method & S & M & L & S & M & L \\", r"\midrule"]
 for m in cols:
@@ -660,6 +711,8 @@ macro("RegFamily", len(reg))
 macro("RegRCDiff", f3(rc["difference"]))
 macro("RegRCHolm", pv(rc["holm"]))
 macro("RegOtherHolmMin", pv(min(float(r["holm"]) for r in reg if r is not rc)))
+macro("RegHolmMin", pv(min(float(r["holm"]) for r in reg)))
+macro("RegPMin", pv(min(float(r["p"]) for r in reg)))
 
 hold = rows("holdout.csv")
 claim("A18", hold[0]["method"] == "pce-revised" and
@@ -674,6 +727,8 @@ macro("HoldRE", f3(next(r["mean"] for r in hold if r["method"] == "random-edits"
 macro("HoldEoH", f3(next(r["mean"] for r in hold if r["method"] == "eoh")))
 macro("HoldPCEHolm", pv(next(r["holm"] for r in hold if r["method"] == "pce")))
 macro("HoldEoHHolm", pv(next(r["holm"] for r in hold if r["method"] == "eoh")))
+macro("HoldHolmMax", pv(max(float(r["holm"]) for r in hold[1:])))
+macro("HoldContrasts", len(hold) - 1)
 hsingle = json.loads((DER / "holdout-single.json").read_text(encoding="utf-8"))
 claim("A18c", hsingle["gain"] > 0 and hsingle["runs_equal"] == 5,
       "the portfolios lowered the holdout mean of their runs, and five runs kept a single program")
@@ -688,6 +743,7 @@ claim("A20c", abs(diag["coverage_validation"]["rho"]) < 0.1 and diag["coverage_v
 for sc, t in (("D1", "DOne"), ("D3", "DThree")):
     macro(f"DiagGap{t}", f3(diag["gap"][sc]["pce"] - diag["gap"][sc]["rc"]))
 macro("DiagHigher", diag["pce_higher_cases"])
+macro("DiagCases", diag["cases"])
 macro("DiagRho", neg(f3(diag["coverage_validation"]["rho"])))
 macro("DiagRhoN", diag["coverage_validation"]["n"])
 macro("DiagRhoP", f2(diag["coverage_validation"]["p_value"]))
@@ -732,6 +788,86 @@ macro("TinyZeroOne", tiny["T1"]["zero"])
 macro("TinyZeroTwo", tiny["T2"]["zero"])
 macro("TinyRuns", tiny["all"]["runs_checked"])
 macro("TinyLimit", f"{float(tiny['all']['time_limit']):.0f}")
+
+# ---- A5: the matched-budget random search of every run ---------------------------------------------------------
+rs = rows("random-search.csv")
+lines = [r"\begin{tabular}{@{}l" + "r" * (len(P) + 5) + "@{}}", r"\toprule",
+         "Run & Cand. & Final. & Orders & " + " & ".join(SYM[q] for q in P) + r" & Main & Gen. \\", r"\midrule"]
+for r in rs:
+    lines.append(f"{int(r['index']) + 1} & {r['candidates']} & {r['finalists']} & {int(r['orders']):,} & " +
+                 " & ".join(f"{float(r[q]):.0f}" if q in ("window", "forecast", "width") else f2(r[q]) for q in P) +
+                 f" & {f2(r['main'])} & {f2(r['generalisation'])} \\\\")
+lines += [r"\bottomrule", r"\end{tabular}"]
+write("supp-random.tex", "\n".join(lines) + "\n")
+claim("A21", all(abs(sum(float(r[e]) for r in rs) / 10 - float(ablation[(e, "A5")]["mean"])) < 1e-9 for e in SETS),
+      "the run means of the random search average to the A5 means")
+macro("RandomCandidates", sum(int(r["candidates"]) for r in rs))
+macro("RandomFinalists", sum(int(r["finalists"]) for r in rs))
+macro("RandomOrdersTotal", f"{sum(int(r['orders']) for r in rs):,}")
+macro("RandomCandMin", min(int(r["candidates"]) for r in rs))
+macro("RandomCandMax", max(int(r["candidates"]) for r in rs))
+macro("RandomFinMin", min(int(r["finalists"]) for r in rs))
+macro("RandomFinMax", max(int(r["finalists"]) for r in rs))
+macro("RandomForecastAtBound", sum(float(r["forecast"]) == 4 for r in rs))
+macro("OrdersPerDevEval", f"{summary['evaluation_orders']['development']:,}")
+macro("OrdersPerValEval", f"{summary['evaluation_orders']['validation']:,}")
+for e in SETS:
+    macro(f"RandomSearch{TAG[e]}Mean", f3(ablation[(e, "A5")]["mean"]))
+    macro(f"RandomSearch{TAG[e]}Better", ablation[(e, "A5")]["better"])
+for key, t in (("old-confirmatory", "OldTest"), ("old-generalisation", "OldGen"), ("old-tiny", "OldTiny")):
+    macro(f"RandomSearch{t}", neg(f3(ablation[(key, "A5")]["change"])))
+
+# ---- rules: the saved settings on the tuning cases of the present configurations -------------------------------
+rules = {r["rule"]: r for r in rows("rules.csv")}
+GRID = {"Fixed-ATC": r"$k\in\{0.5,1,2,4,8\}$", "Periodic-ATC": "$k$ as above, period 5, 10, 20 or 40 min",
+        "Urgent-ATC": "$k$ as above", "RH-ALNS": r"$k\in\{2,4\}$, 20, 40 or 80 iterations, 2 or 4 moves"}
+
+
+def setting(r: dict) -> str:
+    out = f"$k={float(r['atc_k']):g}$"
+    if r["period_minutes"]:
+        out += f", {float(r['period_minutes']):g} min"
+    if r["alns_iterations"]:
+        out += f", {int(float(r['alns_iterations']))} iterations, {int(float(r['alns_moves']))} moves"
+    return out
+
+
+lines = [r"\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{24mm}r@{}}",
+         r"\toprule", r"Rule & Grid & Setting & Mean \\", r"\midrule"]
+for name in ("Fixed-ATC", "Periodic-ATC", "Urgent-ATC", "RH-ALNS"):
+    lines.append(f"{name} & {GRID[name]} & {setting(rules[name])} & {f2(rules[name]['mean'])} \\\\")
+lines += [r"\bottomrule", r"\end{tabular}"]
+write("supp-rules.tex", "\n".join(lines) + "\n")
+claim("A22", [n for n, r in rules.items() if r["is_best"] != "True"] == ["Fixed-ATC"]
+      and rules["Fixed-ATC"]["best_atc_k"] == "2.0",
+      "every saved rule setting is the best of its grid on the present tuning cases, except Fixed-ATC (k = 2)")
+claim("A22b", min(rules, key=lambda n: float(rules[n]["mean"])) == "Urgent-ATC", "Urgent-ATC is the best rule")
+macro("TuneCases", rules["Urgent-ATC"]["cases"])
+macro("TuneUrgentMean", f2(rules["Urgent-ATC"]["mean"]))
+macro("TuneUrgentTardy", pct(100 * float(rules["Urgent-ATC"]["tardy_share"])))
+macro("TuneFixedGap", f2(float(rules["Fixed-ATC"]["mean"]) - float(rules["Fixed-ATC"]["grid_best"])))
+macro("TuneSettings", sum(int(r["settings"]) for r in rules.values()))
+
+# ---- trajectory audit of FARS -------------------------------------------------------------------------------------
+audit = json.loads((DER / "audit.json").read_text(encoding="utf-8"))
+ap = audit["panels"]
+claim("A23", audit["replacements"] == 0, "no same-event replacement in any audited trajectory of FARS")
+macro("AuditEpisodes", f"{audit['episodes']:,}")
+macro("AuditOrders", f"{audit['orders']:,}")
+macro("AuditPilot", f"{ap['pilot']['episodes']:,}")
+macro("AuditFormal", f"{ap['formal']['episodes']:,}")
+macro("AuditOld", f"{ap['confirmatory']['episodes'] + ap['generalisation']['episodes'] + ap['tiny']['episodes']:,}")
+macro("AuditFormalOriginal", f"{ap['formal']['study']:,}")
+macro("AuditFormalResimulated", f"{ap['formal']['supplement']:,}")
+macro("AuditFormalEvents", f"{ap['formal']['events']:,}")
+macro("DecisionMeanMs", f2(sum(float(decision[(FARS, sz)]["seconds"]) * 1000 * 64 for sz in "SML") * 10
+                           / ap["formal"]["events"]))
+for key, t in (("formal", "Formal"), ("pilot", "Pilot"), ("confirmatory", "OldTest"), ("generalisation", "OldGen"),
+               ("tiny", "Tiny"), ("holdout", "Hold")):
+    macro(f"Panel{t}Cases", audit["cases"][key])
+    macro(f"Panel{t}Runs", audit["runs"][key])
+claim("A23b", audit["cases"]["pilot"] == sum(crit[e]["cases"] for e in SETS), "the pilot panel holds the two pilot sets")
+macro("NSeeds", audit["cases"]["formal"] + audit["cases"]["pilot"])
 
 # ---- macros --------------------------------------------------------------------------------------------------------
 seen = set()

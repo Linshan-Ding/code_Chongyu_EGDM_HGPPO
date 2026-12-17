@@ -291,6 +291,20 @@
   },
   {
    "group": "Evolutionary design with LLMs",
+   "citekey": "huang2025hrcllm",
+   "attributes": {
+    "hrc": {
+     "value": "yes",
+     "evidence": "Human-Robot collaborative flexible manufacturing systems"
+    },
+    "llm": {
+     "value": "yes",
+     "evidence": "Leveraging large language models"
+    }
+   }
+  },
+  {
+   "group": "Evolutionary design with LLMs",
    "citekey": "huang2026llmdjsp",
    "attributes": {
     "automated": {

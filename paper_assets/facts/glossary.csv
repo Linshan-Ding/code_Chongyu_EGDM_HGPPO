@@ -1,5 +1,5 @@
 code_term,paper_term,abstract,allow
-fars,FARS,yes,
+fars,FARS,yes,fars
 MainPolicy,FARS,yes,
 pce-r2,LLM-guided parameter evolution of FARS,no,
 pce-revised,PCE-R,no,

@@ -51,3 +51,16 @@ reporting scope were determined after inspecting results.
 - A17–A20. No contrast in the eight-test historical PCE family passed adjustment. PCE-R leads on the retained
   R1 holdout, with four adjusted p values below 0.05. No tiny-case mean fell below its lower bound. See
   [historical tests](../derived/registered.csv), [holdout](../derived/holdout.csv) and [bounds](../derived/tiny.csv).
+
+## Checks added for the 2026-12-17 revision
+
+- A21. The ten A5 searches drew 262 candidates and kept 93 finalists; the mean of their selected vectors on each set
+  equals the A5 row of the ablation table. Seven of the ten selected vectors have the forecast count at its upper
+  bound of four (nine of ten FARS runs). On the historical panels A5 changes the FARS mean by -0.200 min (test),
+  +0.093 min (generalization) and -0.045 min (tiny), so the random search is lower on the historical test panel and
+  on the tiny cases. See [random search](../derived/random-search.csv).
+- A22. On the 24 current tuning cases: Urgent-ATC 8.34 min with 33.2% tardy orders, RH-ALNS 20.63, Periodic-ATC
+  20.88 and Fixed-ATC 55.21 min. See [rules](../derived/rules.csv).
+- A23. The 4,080 audited FARS trajectories (480 pilot, 1,920 test, 1,680 historical) cover 353,440 orders and
+  contain no same-event replacement. On the test sets, 384 trajectories (runs 2 and 6) were re-simulated without
+  waiting and 1,536 come from the earlier evaluation. See [audit](../derived/audit.json).

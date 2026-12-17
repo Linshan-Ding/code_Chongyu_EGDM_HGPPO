@@ -2076,5 +2076,30 @@
    ],
    "verified": "OpenAlex record (get_work), 2026-12-16"
   }
+ },
+ "batch6": {
+  "source": "api.crossref.org (DOI, title, authors, venue, year, volume, issue, article number) and api.openalex.org (abstract), queried 2026-12-17",
+  "huang2025hrcllm": {
+   "doi": "10.1038/s44334-025-00061-w",
+   "type": "journal-article",
+   "title": "Leveraging large language models for efficient scheduling in Human–Robot collaborative flexible manufacturing systems",
+   "venue": "npj Advanced Manufacturing",
+   "year": 2025,
+   "volume": "2",
+   "issue": "1",
+   "page": null,
+   "article": "47",
+   "authors": [
+    "Huang, Jin",
+    "Teng, Yue",
+    "Liu, Qihao",
+    "Gao, Liang",
+    "Li, Xinyu",
+    "Zhang, Chunjiang",
+    "Xu, Guoqing"
+   ],
+   "publisher": "Springer Science and Business Media LLC",
+   "abstract_states": "an evolutionary scheduling framework utilizing a local large language model; population self-evolution; generation of heuristic dispatching rules; task allocation and sequencing in human-robot collaborative scenarios; makespan"
+  }
  }
 }

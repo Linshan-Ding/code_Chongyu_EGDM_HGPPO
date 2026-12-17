@@ -49,7 +49,7 @@ def default_paper() -> Path:
     if os.environ.get("PAPER_ROOT"):
         return Path(os.environ["PAPER_ROOT"])
     repo = Path(__file__).resolve().parents[2]
-    return next((c for c in (repo.parent / "latex_ieee_chongyu_egdm_hgppo", repo.parent / "paper", repo / "paper")
+    return next((c for c in (repo.parent / "latex_IEEE_Chongyu_FRAS_LLM", repo.parent / "latex_ieee_chongyu_egdm_hgppo", repo.parent / "paper", repo / "paper")
                  if (c / "main.tex").exists()), repo.parent / "paper")
 
 

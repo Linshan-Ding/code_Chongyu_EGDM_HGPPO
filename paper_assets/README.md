@@ -6,11 +6,13 @@
 
 ```bash
 python paper_assets/scripts/derive.py
-PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_tables.py
+PAPER_ROOT=../latex_IEEE_Chongyu_FRAS_LLM python paper_assets/scripts/make_tables.py
 python paper_assets/figures/build_all.py
-PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/make_marked.py
-PAPER_ROOT=../latex_ieee_chongyu_egdm_hgppo python paper_assets/scripts/check.py
+PAPER_ROOT=../latex_IEEE_Chongyu_FRAS_LLM python paper_assets/scripts/make_marked.py
+PAPER_ROOT=../latex_IEEE_Chongyu_FRAS_LLM python paper_assets/scripts/check.py
 ```
+
+稿件仓库已更名为 `latex_IEEE_Chongyu_FRAS_LLM`。本地副本仍用旧目录名 `latex_ieee_chongyu_egdm_hgppo` 时，脚本也能找到它，或者把 `PAPER_ROOT` 指向该目录。
 
 本版只报告主集和泛化集，各 96 例。主方法与 6 个对照组成 12 项检验，A1–A5 与 A0 组成另一个 10 项配对检验族。各族独立进行 Holm 校正。历史搜索预算和已选参数按原始记录保留。
 

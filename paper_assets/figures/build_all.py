@@ -10,7 +10,7 @@ OPEN_FRAME_OK: set[str] = set()                       # 作者明确要求保留
 # 与 manuscript 技能同用时本目录在代码仓库的 paper_assets/figures/:论文仓库只收成品 PDF(源码、CSV、PNG 留在这里)
 paper = os.environ.get("PAPER_ROOT")
 target = Path(paper) / "figures" if paper else next(
-    (c / "figures" for c in (HERE.parents[2].parent / "latex_ieee_chongyu_egdm_hgppo", HERE.parents[2] / "paper") if (c / "main.tex").exists()), None)
+    (c / "figures" for c in (HERE.parents[2].parent / "latex_IEEE_Chongyu_FRAS_LLM", HERE.parents[2].parent / "latex_ieee_chongyu_egdm_hgppo", HERE.parents[2] / "paper") if (c / "main.tex").exists()), None)
 if target is not None:
     os.environ["PAPER_ROOT"] = str(target.parent)     # data_*.py 用它核对图中数字与正文的宏一致
 

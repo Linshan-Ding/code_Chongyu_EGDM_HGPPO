@@ -26,7 +26,7 @@
 - (4-method.tex) Operation starts are then selected on   one at a time.
 - (4-method.tex) The evolutionary algorithm searches   offline with an archive, three parents per generation and the LLM as the variation
 - (4-method.tex) The LLM thus replaces the mutation and crossover operators of a conventional evolutionary algorithm.
-- (4-method.tex) The design runs evaluated candidates with two options that the deployed scheduler disables.
+- (4-method.tex) The score  , the criteria and the case counts above are those of the released algorithm.
 - (5-experiments.tex) All instances are drawn from the generator of Section~ , whose distributions are listed in Supplementary Section~ .
 - (5-experiments.tex) Every case is a distinct instance.
 - (5-experiments.tex) \smallskip
@@ -43,9 +43,10 @@
 - (5-experiments.tex) Fig.~ compares the case means of FARS with those of the best compared method of each set.
 - (5-experiments.tex) Fig.~ resolves the main-set comparison by factor level, and Supplementary Table~ lists the underlying means.
 - (5-experiments.tex) The schedules of FARS also differ from those of the compared methods (Supplementary Table~ ).
-- (5-experiments.tex) A1 to A4 each disable one online component. A5 uses independent random parameter draws matched to the simulation budget of each design.
+- (5-experiments.tex) Five ablations change one element of FARS in each of the ten design runs.
 - (5-experiments.tex) Without the rollouts (A4), the mean tardiness increased by \NoRolloutMain{} min or \NoRolloutMainPct{}\% on the main set
-- (5-experiments.tex) Without the pressure response (A2), the mean increased by \NoSurgeMain{} min on the main set, in \NoSurgeMainWorse{} of 
+- (5-experiments.tex) The other two components had no significant effect.
+- (5-experiments.tex) The random search (A5) reached \RandomSearchMainMean{} min on the main set and \RandomSearchGenMean{} min on the general
 - (5-experiments.tex) Fig.~ shows the evolved parameters of the ten runs within their bounds (Supplementary Table~ ).
 - (5-experiments.tex) The compared methods originate from an earlier study whose protocol was locked before its test panels were generated (Su
 - (5-experiments.tex) These panels had been used before FARS was designed, and Table~ is therefore descriptive.
