@@ -46,7 +46,7 @@
 
 ## 第一轮：题目与摘要
 
-1. 题目定为“LLM-Guided Parameter Evolution for Forecast-Augmented Rollout Scheduling in Reconfigurable Human--Robot Collaborative Assembly”。这是作者转来的题目加上“Collaborative”一词。保留该词的理由：摘要、关键词和正文都把问题称为 reconfigurable human--robot collaborative assembly，题目与之一致便于检索。去掉它只需改一个词。
+1. 题目定为“LLM-Guided Parameter Evolution for Forecast-Augmented Rollout Scheduling in Reconfigurable Human--Robot Collaborative Assembly”。这是作者转来的题目加上“Collaborative”一词。保留该词的理由：摘要、关键词和正文都把问题称为 reconfigurable human--robot collaborative assembly，题目与之一致便于检索。作者于 2026-12-17 确认保留该词（“保留 Collaborative”）。
 2. 题目保留缩写 LLM。依据是对 TEVC（ISSN 1089-778X）题目的检索：含“LLM”或“LLMs”的有 13 篇，含“Large Language Model(s)”的有 26 篇，两种写法该刊都接受。
 3. 题目末尾两个词用 `\nobreakspace{}` 连在一起，首页题目不再以单独一个词收尾。题目文字不变。
 4. 摘要用作者确认的版本（242 词）：背景与难点、方法、在线与离线两部分、对比设置、结果、消融、成本。结果只保留一个具体数字（主测试集上相对最优对比方法的降幅），其余用概括性表述；“retrospectively”一词保留，因为全部检验都是事后的。

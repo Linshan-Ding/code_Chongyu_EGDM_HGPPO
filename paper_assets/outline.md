@@ -5,7 +5,8 @@ explicit evolutionary framing and the outline below were proposed in the session
 starting parameters and of random variation were not requested, so the paper states their absence as a limitation.
 Later on 2026-12-16 the author confirmed the restructured abstract with "选择备选B" and then supplied the present
 title, which the session adopted with the word "Collaborative" retained because the abstract, the keywords and the
-text name the problem that way; the headings below did not change)
+text name the problem that way; the headings below did not change. On 2026-12-17 the author confirmed this title
+with "保留 Collaborative")
 template: IEEEtran journal, double-anonymous review version with a separate supplementary document
 target: IEEE Transactions on Evolutionary Computation (regular paper, at most 14 pages in the review format)
 paper method: FARS, the forecast-augmented rollout scheduler of `pce_current.MainPolicy` (code name
