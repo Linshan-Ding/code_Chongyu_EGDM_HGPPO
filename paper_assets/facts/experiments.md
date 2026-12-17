@@ -1,4 +1,4 @@
-# Facts: experimental design (Sections V-A, S1, S3 and S4)
+# Facts: experimental design (Sections V-A, S1, S3, S4 and S5)
 
 Verified against commit 8785969 of the code repository. Files read: `pce2/panels.py`, `pce2/search.py`,
 `pce_rework/panels.py`, `rhca/study/benchmark.py`, `configs/benchmark.yaml`, `configs/calibration.json`,
@@ -23,7 +23,9 @@ Verified against commit 8785969 of the code repository. Files read: `pce2/panels
 - D4: the 48 D4 cases of main plus 48 extra D4 cases (part `stress`), 96 cases.
 - generalisation: 2 cases per configuration of the old generalisation panel: unseen D2 and D5 with the main due
   factor (24 configurations x 2 = 48 cases) and tight due factor U[1.1, 1.5] on D1, D3, D4 (36 x 2 = 72 cases), 120.
-- Distinct cases 144 + 48 + 120 = 312; 104 per size.
+- Distinct cases 144 + 48 + 120 = 312; 104 per size. Without the 48 extra D4 cases: 144 + 120 = 264; 88 per size.
+- Reporting (author's decision of 2026-12-17): the main text reports main and generalisation; the D4 endpoint is
+  reported in Supplementary Section S5. The Holm families below keep all three endpoints.
 - Pilot stage: the same construction with n = 1: main 72, D4 48 (24 shared), generalisation 60; 156 distinct cases.
 
 ## Evaluated designs (`pce2/panels.py:13-15`, `docs/pce-r2.md`)
@@ -57,7 +59,7 @@ Verified against commit 8785969 of the code repository. Files read: `pce2/panels
 - Budget caps per design run: 80 calls, 3.2 million output tokens, 400,000 simulated orders; methods without an LLM are
   limited by simulated orders only, GPHH-10x by ten times as many (`docs/protocol.md` section 5).
 
-## Pilot criterion (`pce2/panels.py:92`)
+## Pilot criterion (`pce2/panels.py:92`; reported in Supplementary Section S5-D)
 
 - All five pilot designs complete and verified; on each endpoint the mean strictly below the best of the six control
   means and at least 3 of 5 designs below that best mean. Checked retrospectively for FARS: main 5/5, D4 1/5,

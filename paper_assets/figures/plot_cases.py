@@ -1,54 +1,37 @@
-"""Fig. 3: ratio of the case values of FARS and of the strongest compared method of each test set.
+"""Fig. 4: ratio of the case means of FARS and of the best compared method on the main and the generalization set.
 
-Reads results/formal-cases.csv (design-averaged case values) and paper_assets/derived/summary.json (strongest
-control per set, by mean) and paper_assets/derived/contrasts.csv (wins and losses).
+Reads results/formal-cases.csv (case means averaged over the design runs of each method), paper_assets/derived/
+summary.json (best compared method per set, by mean) and derived/contrasts.csv (wins and losses). Blue marks a case
+on which FARS had the lower mean and gray a case on which it had the higher one. The strip at the right of each
+panel counts the cases by their ratio. The D4 set has the same panel in the supplement (plot_dfour.py).
 """
 import json
 
 import matplotlib.pyplot as plt
-import numpy as np
+from matplotlib.lines import Line2D
 
-from common import COL2, DERIVED, FARS, NAME, RESULTS, SET_NAME, SETS, SIZE_COLOR, SIZE_MARK, read_csv, setup
-from scifig_style import save
-
-
-def member(row, endpoint):
-    part, scenario = row["part"], row["scenario"]
-    if endpoint == "main":
-        return part == "main"
-    if endpoint == "d4":
-        return part in ("main", "stress") and scenario == "D4"
-    return part in ("tight", "unseen")
-
+from common import COL2, DERIVED, INK, NAME, REPORTED, RESULTS, SET_NAME, SIZE_MARK, panel_label, read_csv, save, setup
+from panels import draw_cases
 
 cases = read_csv(RESULTS / "formal-cases.csv")
 best = json.loads((DERIVED / "summary.json").read_text(encoding="utf-8"))["best_control"]
 con = {(r["set"], r["control"]): r for r in read_csv(DERIVED / "contrasts.csv")}
-setup(COL2, 56)
-fig, axes = plt.subplots(1, 3, sharey=True)
-for k, (ax, e) in enumerate(zip(axes, SETS)):
-    ctl = best[e]
-    rows = [r for r in cases if member(r, e)]
-    for size in "SML":
-        xs = np.array([float(r[ctl]) for r in rows if r["size"] == size])
-        ys = np.array([float(r[FARS]) for r in rows if r["size"] == size]) / xs
-        ax.scatter(xs, ys, s=7, marker=SIZE_MARK[size], facecolors="none", edgecolors=SIZE_COLOR[size],
-                   linewidths=0.6, label=f"size {size}")
-    ax.axhline(1.0, color="black", lw=0.6, ls="--", zorder=0)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlim(0.05, 300)
-    ax.set_ylim(0.1, 5)
-    ax.set_yticks([0.125, 0.25, 0.5, 1, 2, 4])
-    ax.set_yticklabels(["1/8", "1/4", "1/2", "1", "2", "4"])
-    ax.minorticks_off()
-    ax.set_xlabel(f"Case mean tardiness of {NAME[ctl]} (min)")
-    c = con[(e, ctl)]
-    ax.text(0.03, 0.97, f"({'abc'[k]}) {SET_NAME[e]}: FARS lower\nin {c['better']} of {len(rows)} cases",
-            transform=ax.transAxes, ha="left", va="top", fontsize=8,
-            bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
-axes[0].set_ylabel("Ratio FARS / compared method")
-axes[2].legend(loc="lower right", handletextpad=0.2, borderaxespad=0.3, labelspacing=0.25, frameon=True,
-               facecolor="white", edgecolor="none", framealpha=1)
-fig.subplots_adjust(wspace=0.06)
+setup(COL2, 51)
+fig = plt.figure()
+grid = fig.add_gridspec(1, 5, width_ratios=[1, 0.13, 0.03, 1, 0.13], wspace=0.0)
+main_axes = []
+for k, e in enumerate(REPORTED):
+    ax = fig.add_subplot(grid[0, 3 * k], sharey=main_axes[0] if main_axes else None)
+    side = fig.add_subplot(grid[0, 3 * k + 1], sharey=ax)
+    main_axes.append(ax)
+    lower, total = draw_cases(ax, side, e, cases, best[e], con[(e, best[e])])
+    ax.set_xlabel(f"Case mean of {NAME[best[e]]} (min)")
+    panel_label(ax, f"({'ab'[k]}) {SET_NAME[e]}\nFARS lower in {lower} of {total} cases", linespacing=1.15)
+    if k:
+        ax.tick_params(axis="y", labelleft=False)
+main_axes[0].set_ylabel("Ratio FARS / compared method")
+main_axes[-1].legend(handles=[Line2D([], [], ls="", marker=SIZE_MARK[s], mfc="none", mec=INK, mew=0.6, ms=3.4,
+                                     label=f"size {s}") for s in "SML"],
+                     loc="lower right", handletextpad=0.1, borderaxespad=0.3, labelspacing=0.25, frameon=True,
+                     facecolor="white", edgecolor="none", framealpha=1)
 save(fig, "fig-cases")

@@ -5,6 +5,7 @@
   "generalisation": "pce-revised",
   "unseen": "pce-random-cases",
   "tight": "eoh",
+  "shared": "pce-random-cases",
   "stress": "pce-random-cases"
  },
  "criterion": {
@@ -45,5 +46,17 @@
  "control_episodes": 15600,
  "control_reconfigurations": 896188,
  "fars_episodes": 3120,
- "orders_formal_per_design": 28600
+ "orders_formal_per_design": 28600,
+ "cases_all_sets": {
+  "cases": 312,
+  "S": 104,
+  "M": 104,
+  "L": 104
+ },
+ "cases_main_text": {
+  "cases": 264,
+  "S": 88,
+  "M": 88,
+  "L": 88
+ }
 }

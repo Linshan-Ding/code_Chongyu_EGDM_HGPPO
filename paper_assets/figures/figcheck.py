@@ -19,7 +19,9 @@ Draw order decides what is a collision: a label sitting on a filled backing
 (white lbl node, group tab) that was painted after the line is a deliberate
 mask, not a collision. Clipping decides what exists: a path is cut to the clip
 region it is drawn in, so the tiles of a hatch pattern count only inside their
-bar and a curve counts only inside its axes.
+bar and a curve counts only inside its axes. A glyph of an icon font (Font
+Awesome) is a pictogram: it is tested as an object of its own against texts,
+lines and boxes, and it is not read as a part of the text line beside it.
 and writes <name>.check.png with red (FAIL) / orange (note) boxes for the fix loop.
 Exit code 1 on any FAIL, so build_all.py can gate on it.
 """
@@ -41,6 +43,8 @@ TOL = 0.5 / PT2MM      # 0.5 mm tolerance for containment, in pt
 SHRINK = 0.3           # pt: shrink boxes before testing overlap so touching edges do not count
 FAINT: set[int] = set()   # paint indices of light hairlines (plot grids): crossing text is a note, not a FAIL
 FRAMES = True          # data axes must be closed boxes; --allow-open switches the check off for one call
+ICON_FONT = re.compile(r"(?i)font\s*awesome|material\s*(icons|symbols)")    # fonts whose glyphs are pictograms
+ICON_BAND = (0.875, 0.125)   # the ink of a Font Awesome glyph: 0.875 em above the baseline, 0.125 em below
 
 
 def mm(v):                       # pretty-print a pt length in mm
@@ -100,7 +104,17 @@ def labels_of(page) -> list[tuple[fitz.Rect, str]]:
     lines: list[tuple[fitz.Rect, str, float]] = []
     for blk in page.get_text("dict")["blocks"]:
         for ln in blk.get("lines", []):
-            spans = [sp for sp in ln["spans"] if sp["text"].strip()]
+            horizontal = abs(ln["dir"][0] - 1) < 1e-3 and abs(ln["dir"][1]) < 1e-3
+            # A pictogram of an icon font is an object of its own. It has its own size and baseline, and its character
+            # code means nothing (it can decode to a blank), so it neither joins the text line beside it nor is dropped.
+            for sp in ln["spans"]:
+                if sp["text"] and ICON_FONT.search(sp["font"]):
+                    r = fitz.Rect(sp["bbox"])
+                    if horizontal:
+                        base, size = sp["origin"][1], sp["size"]
+                        r = fitz.Rect(r.x0, base - ICON_BAND[0] * size, r.x1, base + ICON_BAND[1] * size)
+                    lines.append((r, "icon U+%04X" % ord(sp["text"][0]), -1.0))        # size -1: never stacked
+            spans = [sp for sp in ln["spans"] if sp["text"].strip() and not ICON_FONT.search(sp["font"])]
             if not spans:
                 continue
             txt = "".join(sp["text"] for sp in spans).strip()
@@ -108,7 +122,7 @@ def labels_of(page) -> list[tuple[fitz.Rect, str]]:
             r = fitz.Rect()
             for sp in spans:
                 r.include_rect(fitz.Rect(sp["bbox"]))
-            if abs(ln["dir"][0] - 1) < 1e-3 and abs(ln["dir"][1]) < 1e-3:      # horizontal text
+            if horizontal:
                 base = spans[0]["origin"][1]
                 r = fitz.Rect(r.x0, base - 0.75 * size, r.x1, base + 0.25 * size)
             lines.append((r, txt, size))

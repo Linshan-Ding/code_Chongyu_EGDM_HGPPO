@@ -38,6 +38,8 @@ Checks (new checks are folded into the existing items; the numbering is shared w
  29. an anonymized manuscript leaks no identity (switch, author block, reviewer's view)
  34. every other document of the manuscript folder (supplement, title page, cover letter) discards the .aux
      file of another document: Overleaf compiles them all under one job name (see overleaf_check.py)
+ 35. the check copy main-marked.tex, when the folder holds one, is the current main.tex with the blue
+     definition of \\marked (see make_marked.py)
 
 The working files of the writing process live in the code repository under paper_assets/ (outline.md,
 facts/*.md, facts/notation.csv, facts/glossary.csv, revision/); formats in the skill's
@@ -59,7 +61,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from stylecheck import prose_of, run_style_checks
+from make_marked import COPY as CHECK_COPY, check_copy_of
+from stylecheck import prose_of, run_style_checks, unwrap
 
 ASSETS = Path(__file__).resolve().parents[1]      # paper_assets/ in the code repository: outline, fact lists, revision notes
 
@@ -104,8 +107,17 @@ problems: list[str] = []
 notes: list[str] = []
 
 
+# The check copy of the manuscript (CHECK_COPY, main-marked.tex) is main.tex with the passages of \marked{...}
+# printed in color. It is the one further root document that the manuscript folder may hold beside main.tex.
+
+
+def source(p: Path) -> str:
+    """A manuscript source as the checks read it: the wrapper \\marked{...} of the check copy is transparent."""
+    return unwrap(p.read_text(encoding="utf-8"))
+
+
 def read(paths) -> str:
-    return "\n".join(p.read_text(encoding="utf-8") for p in paths)
+    return "\n".join(source(p) for p in paths)
 
 
 def strip_comments(s: str) -> str:
@@ -146,7 +158,7 @@ def facts_table(name: str):
 
 def flatten(path: Path, depth: int = 0) -> str:
     """main.tex with every \\input{...} replaced by the file it names: the manuscript in reading order."""
-    text = path.read_text(encoding="utf-8")
+    text = source(path)
     if depth > 4:
         return text
 
@@ -412,7 +424,7 @@ else:
     SOURCES = [ROOT / "main.tex"] + sorted((ROOT / "sections").glob("*.tex")) \
               + sorted((ROOT / "appendix").glob("*.tex"))
     TABLES = sorted((ROOT / "tables").glob("*.tex"))
-    main = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8"))
+    main = strip_comments(source(ROOT / "main.tex"))
     VEN = args.venue or ("ieee-trans" if re.search(r"\\documentclass(?:\[[^\]]*\])?\{IEEEtran\}", main) else TARGET)
 LIMITS = VENUE[VEN]
 
@@ -438,7 +450,7 @@ if not ZH:
         problems.append(f"float never referenced in the text: {l}")
 
     # ---- 1 (cont.): one root document, one meaning per symbol, no code-side names in the prose ----
-    roots = sorted(f.name for f in ROOT.glob("*.tex") if f.name != "zh-draft.tex"
+    roots = sorted(f.name for f in ROOT.glob("*.tex") if f.name not in {"zh-draft.tex", CHECK_COPY}
                    and re.search(r"^[^%\n]*\\documentclass", f.read_text(encoding="utf-8", errors="replace"), re.M))
     if roots != ["main.tex"]:
         problems.append(f"root documents {roots}: the manuscript folder holds exactly one file with \\documentclass, main.tex "
@@ -472,7 +484,7 @@ if not ZH:
     eq_labels = {l for m in re.finditer(MATH, alltex, re.S) for l in re.findall(r"\\label\{([^}]+)\}", m.group(2))}
     for l in sorted(eq_labels - refs):
         problems.append(f"numbered equation never cited in the text: {l} -- cite it by its number, or drop the number (\\notag)")
-    problems += pseudocode_problems([src.read_text(encoding="utf-8") for src in SOURCES],
+    problems += pseudocode_problems([source(src) for src in SOURCES],
                                     body + "\n" + strip_comments(flatten(ROOT / "main.tex")))
 
     # ---- 3: figure files, and a closed frame around every data figure -----
@@ -512,7 +524,7 @@ if not ZH:
     # A [!t]-style specifier is what pushed the whole float set past the
     # bibliography once already, so the rule is enforced here, not remembered.
     for src in SOURCES + TABLES:
-        text = strip_comments(src.read_text(encoding="utf-8"))
+        text = strip_comments(source(src))
         for env in ("figure", "table", "algorithm"):
             for m in re.finditer(r"\\begin\{" + env + r"\*?\}\s*\[", text):
                 line = text[: m.start()].count("\n") + 1
@@ -847,7 +859,7 @@ if not ZH and ya.exists():
         ycfg = {}
         notes.append("anonymity: pyyaml not installed, check 29 skipped")
     if ycfg.get("anonymous"):
-        main_src = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8"))
+        main_src = strip_comments(source(ROOT / "main.tex"))
         dc = re.search(r"\\documentclass(?:\[([^\]]*)\])?\{([^}]+)\}", main_src)
         opts, klass = (dc.group(1) or ""), (dc.group(2) if dc else "")
         if klass.startswith("cas-"):
@@ -925,11 +937,23 @@ if not ZH and guard_tpl.exists():
     for doc in sorted(ROOT.rglob("*.tex")):
         rel = doc.relative_to(ROOT).as_posix()
         doc_text = doc.read_text(encoding="utf-8", errors="replace")
-        if rel == "main.tex" or not re.search(r"^\s*\\documentclass", strip_comments(doc_text), re.M):
+        # the check copy is main.tex with one other definition and therefore leaves the same .aux file
+        if rel in {"main.tex", CHECK_COPY} or not re.search(r"^\s*\\documentclass", strip_comments(doc_text), re.M):
             continue
         if guard_src.replace("<<document>>", rel).strip() not in doc_text:
             problems.append(f"overleaf: {rel} lacks the .aux guard of templates/aux-guard.tpl.tex under its own name -- "
                             "Overleaf compiles every document as 'output', and the .aux file of main.tex stops this one")
+
+# 35: the check copy belongs to the current main.tex -----------------------------
+if not ZH and (ROOT / CHECK_COPY).exists():
+    try:
+        wanted = check_copy_of((ROOT / "main.tex").read_text(encoding="utf-8"))
+    except ValueError as e:
+        problems.append(f"check copy: {e}")
+    else:
+        if (ROOT / CHECK_COPY).read_text(encoding="utf-8") != wanted:
+            problems.append(f"check copy: {CHECK_COPY} is not the current main.tex with the blue definition of \\marked -- "
+                            "rerun make_marked.py, or apply the same edit to both files")
 
 # ---- report ---------------------------------------------------------------
 print(f"sources : {len(SOURCES)} files" + (" (zh style-only mode)" if ZH else ""))

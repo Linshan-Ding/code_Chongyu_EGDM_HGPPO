@@ -112,15 +112,15 @@
   \begin{scope}[xshift=134.2mm]
     \node[ptitle] at (0,0) {(c) Decision at an event};
     % events
-    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev1) at (7.3mm,-9.4mm) {order\\[-1pt]arrival};
-    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev2) at (23.3mm,-9.4mm) {operation\\[-1pt]completion};
-    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev3) at (39.3mm,-9.4mm) {relocation\\[-1pt]completion};
+    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev1) at (7.3mm,-9.4mm) {Order\\[-1pt]arrival};
+    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev2) at (23.3mm,-9.4mm) {Operation\\[-1pt]completion};
+    \node[chip, minimum width=14.2mm, minimum height=6.6mm] (ev3) at (39.3mm,-9.4mm) {Relocation\\[-1pt]completion};
     % state, program, action
-    \node[card, fill=oisky!18, minimum width=13mm, minimum height=9mm] (state) at (7.3mm,-23.4mm) {state\\[-0.5pt]$s_t$};
+    \node[card, fill=oisky!18, minimum width=13mm, minimum height=9mm] (state) at (7.3mm,-23.4mm) {State\\[-0.5pt]$s_t$};
     \node[card, fill=oiorange!25, minimum width=13mm, minimum height=9mm, line width=0.8pt] (prog) at (23.3mm,-23.4mm)
-      {scheduler\\[-0.5pt]$\pi_{\boldsymbol{\theta}}$};
+      {Scheduler\\[-0.5pt]$\pi_{\boldsymbol{\theta}}$};
     \node[card, fill=oigreen!15, minimum width=14.2mm, minimum height=9mm] (act) at (39.3mm,-23.4mm)
-      {action\\[-0.5pt]$\alpha_t=(L,\Sigma)$};
+      {Action\\[-0.5pt]$\alpha_t=(L,\Sigma)$};
     \draw[flow] (ev1.south) -- (state.north);
     \draw[line width=0.8pt] (ev2.south) -- ++(0,-2.6mm) coordinate (join) -| ([xshift=2.4mm]state.north);
     \draw[line width=0.8pt] (ev3.south) |- (join);
@@ -129,9 +129,9 @@
     \draw[flow] (prog.east) -- (act.west);
     % the two parts of the composite action
     \node[chip, fill=white, minimum width=23mm, minimum height=4.2mm, anchor=east] (pl) at (46.4mm,-32.4mm)
-      {relocation plan $L$};
+      {Relocation plan $L$};
     \node[chip, fill=white, minimum width=23mm, minimum height=4.2mm, anchor=east] (ps) at (46.4mm,-37.4mm)
-      {operation starts $\Sigma$};
+      {Operation starts $\Sigma$};
     \draw[line width=0.5pt] (act.south) -- (act.south |- pl.north);
     % next event
     \draw[flow, rounded corners=2pt] (ps.south -| act.south) -- ++(0,-3.4mm) -| (state.south);
