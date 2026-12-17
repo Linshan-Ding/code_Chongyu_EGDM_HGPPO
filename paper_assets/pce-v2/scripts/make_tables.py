@@ -1554,7 +1554,7 @@ macro("SizeMeanM", num(float(dsize["blind", "M", PCE]["mean_tardiness"])))
 macro("SizeMeanL", num(float(dsize["blind", "L", PCE]["mean_tardiness"])))
 
 fm = {(r["method"], r["factor"], r["level"]): float(r["mean_tardiness"]) for r in factor_rows}
-levels = [("scenario", "D1", "D1"), ("scenario", "D3", "D3"), ("scenario", "D4", "D4"),
+levels = [("scenario", "D1", "D1"), ("scenario", "D3", "D3"),
           ("load", "0.65", r"$\rho=0.65$"), ("load", "0.95", r"$\rho=0.95$"),
           ("relocation", "0.5", r"$\eta=0.5$"), ("relocation", "2.0", r"$\eta=2.0$"),
           ("size", "S", "S"), ("size", "M", "M"), ("size", "L", "L")]
@@ -1588,14 +1588,14 @@ assert gap_of["size", "S"] == max(gaps) and gap_of["size", "S"] > gap_of["size",
     "A61: the relative gap of PCE to the best baseline is largest at size S and falls with the size, while the absolute gap grows with the size"
 macro("NFactorFirstPCE", {9: "nine"}[len(pce_first)])
 assert all(fm[m, "load", "0.95"] > fm[m, "load", "0.65"] and fm[m, "relocation", "2.0"] > fm[m, "relocation", "0.5"]
-           and fm[m, "scenario", "D4"] > fm[m, "scenario", "D3"] > fm[m, "scenario", "D1"] for m in ALL), \
-    "A65: for every method, the mean tardiness is higher at the high load ratio, at the slow relocation and in scenario D4 than in D3 than in D1"
+           and fm[m, "scenario", "D3"] > fm[m, "scenario", "D1"] for m in ALL), \
+    "A65: for every method, the mean tardiness is higher at the high load ratio, at the slow relocation and in scenario D3 than in D1"
 for size in "SML":
     macro(f"AbsGap{size}", num(abs_gap[size]))
 macro("FactorGapMinName", next(label for (f, lv, label), g_ in zip(levels, gaps) if g_ == min(gaps)))
 for (f, lv), key in ((("load", "0.65"), "LoadLow"), (("load", "0.95"), "LoadHigh"), (("relocation", "0.5"), "RelocFast"),
                      (("relocation", "2.0"), "RelocSlow"), (("size", "S"), "SizeS"), (("size", "M"), "SizeM"), (("size", "L"), "SizeL"),
-                     (("scenario", "D1"), "ScenOne"), (("scenario", "D3"), "ScenThree"), (("scenario", "D4"), "ScenFour")):
+                     (("scenario", "D1"), "ScenOne"), (("scenario", "D3"), "ScenThree")):
     macro(f"Gap{key}", num(gap_of[f, lv]))
 macro("FactorLoadRatio", num(fm[PCE, "load", "0.95"] / fm[PCE, "load", "0.65"], 1))
 macro("FactorRelocRatio", num(100 * (fm[PCE, "relocation", "2.0"] - fm[PCE, "relocation", "0.5"]) / fm[PCE, "relocation", "0.5"], 0))

@@ -1,1 +1,1 @@
-"""Offline component study of the fixed, restricted scheduler."""
+"""Offline FARS component and matched-budget search comparisons."""

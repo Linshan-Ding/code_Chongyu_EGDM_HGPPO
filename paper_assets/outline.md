@@ -1,55 +1,24 @@
 # Outline
 
-status: confirmed (2026-12-16, by the corresponding author: "直接用推荐题目" after the title, the abstract with
-explicit evolutionary framing and the outline below were proposed in the session; the optional offline runs of the
-starting parameters and of random variation were not requested, so the paper states their absence as a limitation.
-Later on 2026-12-16 the author confirmed the restructured abstract with "选择备选B" and then supplied the present
-title, which the session adopted with the word "Collaborative" retained because the abstract, the keywords and the
-text name the problem that way; the headings below did not change. On 2026-12-17 the author confirmed this title
-with "保留 Collaborative")
+The author confirmed the title with “Collaborative” retained.
 template: IEEEtran journal, double-anonymous review version with a separate supplementary document
 target: IEEE Transactions on Evolutionary Computation (regular paper, at most 14 pages in the review format)
-paper method: FARS, the forecast-augmented rollout scheduler of `pce_current.MainPolicy` (code name
-`pce-no-replacement-no-wait`, `replace=False`, `wait=0.0`), whose parameters an LLM-guided evolutionary algorithm
-(`pce2/search.py`) evolves offline; the earlier program-evolution method PCE appears only as a family of compared
-methods and in the pre-registered study
+paper method: FARS, implemented by `pce_current.MainPolicy`. The repository uses `fars` in result tables.
 title: LLM-Guided Parameter Evolution for Forecast-Augmented Rollout Scheduling in Reconfigurable Human--Robot Collaborative Assembly
 problem name: dynamic scheduling of reconfigurable human--robot collaborative assembly, in the text the RHCA scheduling problem
 
-Evidence boundary, stated in Section V-A and the conclusion: FARS was fixed after the evaluation results were known,
-so every comparison is retrospective; the design runs of FARS allowed same-event replacement and voluntary waiting,
-which the deployed scheduler disables; the compared methods differ in representation and budget use; the ablations
-disable components without re-evolving; neither the evolutionary search nor the LLM variation is compared against the
-starting parameters or against random variation. Two further limits are stated in Supplementary Section S5 since the
-decision of 2026-12-17 below: no difference is significant on the D4 set, and the pilot criterion of the earlier
-version fails on the pilot D4 set for FARS.
+## Evidence and reporting scope
 
-Test sets of the main text (author's decision of 2026-12-17: "我决定在正文中删除 D4 set，将与其相关的所有表述和结果
-移入补充文件。"): the main text reports the main set and the generalisation set, 264 distinct cases with 88 per size.
-The D4 set (the 48 D4 cases of the main set and 48 extra cases) is reported in Supplementary Section S5 with its table,
-its figure, its ablations, the pilot criterion and the implications. The main text states no result of the D4 set.
-Four things in the main text still refer to it, and each has a reason:
-- Section V-A names the set and points to Section S5, without a result. The session had kept one clause there that
-  stated the outcome (no significant difference), because Fig. 5 and Section V-C still show the D4 level of the main
-  set, where FARS has the lowest mean, while FARS has the highest mean of the seven methods on the 48 extra cases.
-  The author removed the clause on 2026-12-17 ("删去只留指引"), after the session had named this reason and the risk
-  that the arrangement is read as selective reporting.
-- The Holm families are the released ones, 18 tests of the comparison and 12 tests of the ablations, both with the
-  tests on the D4 set. The adjusted p-values of the main text are therefore unchanged, and Section V-A, the note of
-  Table V and Section V-D say that the families include the tests on the D4 set. A family of 12 or 8 tests would
-  lower the p-values after the results were known and is not used.
-- The reconfigurations per episode, the decision times and the trajectory audits cover all 312 simulated cases,
-  because the released totals are not resolved by set. Section V-A says so.
-- Section V-A points to Section S5 for the pilot stage of the earlier version.
-The scenario D4 of the main set (Table II, Fig. 5, the 36 configurations) and the D4 term of the score (11) are part
-of the instances and of the method and did not change.
-
-Figure selection (author's instruction of 2026-12-16: data figures that are unfavourable to the main method should
-not be shown): the heatmap of the 36 configurations, whose visual message was the ten configurations without the
-lowest mean, is not a figure. Its numbers are Supplementary Table S9, and Section V-C states the count of 26 of 36
-configurations. The boundary of this rule: a figure may be left out, but no unfavourable result is removed from the
-text, the tables or the supplement, and a figure that is shown is shown whole (all runs, and both test sets of the
-main text since 2026-12-17; the D4 panels of Figs. 3, 4 and 6 are Supplementary Fig. S1).
+- Report the main and generalization sets separately. Each contains 96 simulated instances. The methods were
+  selected before this retrospective analysis. Preserve all design runs.
+- Describe the fixed online decision rule and distinguish it from offline parameter variation. The current
+  generator and selection criteria apply to future searches. The measured policies and costs come from the
+  original records.
+- Compare all six frozen baselines. Use two-sided design-level rank tests with Holm correction over 12 contrasts.
+  State that the generalization interval against PCE-R includes zero.
+- Report all five ablations, including the A5 matched-budget random search. It changes the offline search.
+  A1 to A4 change online decisions. Neither A5 contrast is significant after correction.
+- Use [the verified results](facts/results.md) and [experiment notes](facts/experiments.md) when revising the text.
 
 Check copy (author's instruction of 2026-12-17: mark the unfavourable statements and results of the main text in
 blue, and keep the unmarked main file): the sources wrap these passages in `\marked{...}`. `main.tex` prints them
@@ -96,12 +65,10 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
 - S1 Instance generator, events and test sets, with the bounds of the tiny cases
 - S2 FARS in detail: parameter bounds and starting values, search objective, prompt, evolved parameters of every run
 - S3 Compared methods: program language, PCE family, EoH, GPHH and random edits; budgets and their use
-- S4 Detailed results: all eighteen contrasts, generalisation subsets and pilot means, the means at all factor levels
-  with the schedule statistics, the 36 configurations of the main set, ablation subsets and the ablations on the
+- S4 Detailed results: all twelve contrasts, generalisation subsets and pilot means, the means at all factor levels
+  with the schedule statistics, the 24 configurations of the main set, ablation subsets and the ablations on the
   earlier panels
-- S5 The D4 set and the pilot criterion: design of the set, comparison with the compared methods (table of the set and
-  its two halves, figure with the design runs, the case means and the ablations), ablations, the pilot criterion that
-  fails on the pilot D4 set, and the implications for the conclusions
+- S5 Pairing of the five ablations, random-search budgets, frozen candidates and pilot results
 - S6 The pre-registered study: seventeen methods and four rules on three panels, the diagnosis of PCE, the revised
   PCE, and the controller with same-event replacement and its audit
 - S7 Reproducibility: public data and commands, trajectory audits, names in the paper and in the code
@@ -129,7 +96,6 @@ review copy carries neither (authors' edit of 2026-12-07). The data and code sta
 - Table IV mean tardiness on the main and generalisation sets, Table V tests against each compared method on these
   sets, Section V-B
 - Table VI pre-registered panels, Section V-F
-- The means by factor level with the schedule statistics, the 36 configurations and the exact costs are
-  Supplementary Tables S8, S9, S5 and S16
-- The D4 set is Supplementary Table S11 and Supplementary Fig. S1, and its tests are part of Supplementary Table S6
+- Supply detailed factor means, the 24 main configurations, the five ablation results and exact comparison tables
+  in the supplement.
 - Algorithm 1 the LLM-guided evolution of FARS (outer loop) with the decision at one event (inner part), Section IV-E

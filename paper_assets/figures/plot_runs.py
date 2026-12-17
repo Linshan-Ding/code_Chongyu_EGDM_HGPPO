@@ -1,8 +1,7 @@
 """Fig. 3: mean tardiness of every design run of the seven methods on the main and the generalization set.
 
 Reads paper_assets/derived/runs.csv (derive.py, from results/study.json.gz). Each open circle is one design run,
-the diamond is the mean of the runs of a method and the bar is its 95% confidence interval (Student's t). The D4 set
-has the same panel in the supplement (plot_dfour.py).
+the diamond is the mean of the runs of a method and the bar is its 95% confidence interval (Student's t).
 """
 import matplotlib.pyplot as plt
 

@@ -1,22 +1,23 @@
-# 成对条件进化（PCE）：可重构人机协作装配车间在线调度程序的自动设计
+# FARS · 可重构人机协作装配的预测增强型前瞻调度
 
-本仓库是该研究的代码与实验记录。大模型在离线阶段提出调度程序，仿真器评估，进化流程决定保留哪一个。在线阶段只执行最终程序，不调用大模型。
+[在线调度器](pce_current/policy.py)根据近期订单预测需求，利用前瞻仿真评估工人、机器人搬迁与工序开工选择。[离线进化](pce2/search.py)让大语言模型根据亲本选择目标和仿真反馈提出参数修改。在线执行无需调用语言模型。
 
-## 当前主方法
+## 实验结果
 
-**唯一主方法同时关闭资源接替和主动等待。** [`pce_current.MainPolicy`](pce_current/policy.py) 和[默认部署参数](pce_current/deployment.json) 固定 `replace=False`、`wait=0.0`。允许普通的工人和机器人搬迁，禁止同一事件内先腾空既有配置再调入其他同类资源，也不为等待更快的工位主动推迟可开工的工序。详见[方法说明](docs/current-method.md)。
+| 测试集 | 算例 | FARS 平均拖期（分钟） | 六组对照中的最佳方法 | 最佳对照（分钟） | 降幅 |
+| --- | ---: | ---: | --- | ---: | ---: |
+| 主集 | 96 | 9.106 | 随机编辑 | 9.818 | 7.25% |
+| 泛化集 | 96 | 19.370 | R1 | 20.104 | 3.65% |
 
-[当前结果报告](results/RESULTS.md) · [排名](results/formal-ranking.csv) · [动作核验](results/formal-actions.csv) · [十次设计](results/formal-designs.csv)
+[完整比较与检验](results/RESULTS.md) · [主方法](docs/current-method.md) · [逐例均值](results/formal-cases.csv) · [默认参数](pce_current/deployment.json)
 
-在与六组既有对照的 312 例比较中，主方法在主集、D4 和泛化集的平均拖期分别为 13.066、20.806 和 19.436 分钟，三项均排第一。与每项最佳对照相比，仅主集在 18 项比较校正后达到显著。全部 6,180 条主方法轨迹均无接替或主动等待。主方法在查看结果后选定，原预实验的 D4 条件未通过，各方法原搜索和筛选条件仍有差异。这些结果属于回顾性比较。
+这些结果来自对既有设计的回顾性比较。两个测试集互不重叠。保留每一组已完成的设计和实际预算，按保留算例重新汇总。各项检验均为探索性分析。
 
-## 定稿主方法的消融
+## 消融实验
 
-[四个变体与实验设计](docs/current-ablation.md) · [实验报告](results/ablation/RESULTS.md) · [逐项均值](results/ablation/summary.csv) · [配对检验](results/ablation/contrasts.csv) · [新增逐例数据](results/ablation/measurements.json.gz)
+[五组消融](results/ablation/RESULTS.md)包含四项在线机制干预和一项离线搜索对照。A5 进行等预算随机搜索，按设计编号与 FARS 匹配仿真订单数。其主集和泛化集的平均拖期为 9.292 和 19.628 分钟。
 
-以定稿主方法 A0 的 10 个冻结程序为参照，A1–A4 分别移除短期预测订单、压力权重调节、产能终评项和前瞻仿真。每个变体评估相同的 540 个算例，共 21,600 条变体记录。现用与历史面板分别报告。关闭短期预测或前瞻仿真后，主集、D4 与泛化集的平均拖期均上升。
-
-[原 PCE 的八组消融](docs/current-ablation.md#历史研究与补充分析)保留为历史研究与补充分析，其原始代码、程序和逐例数据保持不变。
+[消融实现](pce_ablation/) · [随机搜索记录](results/ablation/random-search.json) · [消融设计与八组历史研究](docs/current-ablation.md)
 
 ## 离线复核结果
 
@@ -25,17 +26,18 @@
 ```bash
 python -m pip install -r requirements.txt
 python -m pce_current
-python -m pce_current --replay formal pce-no-replacement-no-wait 1 0
+python -m pce_current --replay formal fars 1 0
 python -m pce_current --replay formal eoh 0 0
 python -m pce_current --export runs/measurements.csv
 python -m pce_ablation verify
 python -m pce_ablation replay A4 0 formal 32
+python -m pce_ablation replay A5 0 formal 0
 python -m pce_ablation export runs/ablation.csv
 ```
 
 [公开数据与字段说明](docs/public-data.md) · [数据清单](results/manifest.json) · [逐例数据与程序](results/study.json.gz)
 
-数据集保留全部 140 次原始设计、10 次 R1 正式设计、10 次当前主方法正式设计及相应面板数据。可导出 74,016 条方法运行与算例的配对记录，其中 65,436 条来自正式及历史测试面板，8,580 条来自预实验。面板的对照范围不同。程序和成绩按指纹去重，设计重复次数保持不变。
+可导出 50,616 条方法、设计与算例记录。消融数据单独导出，A0 复用 FARS 的测量。
 
 ## 代码与实验范围
 
@@ -64,5 +66,4 @@ python -m rhca.cli preflight --offline
 ## 版本与数据边界
 
 - [原始实验的冻结程序与公开测量](docs/public-data.md)足以核验当前排名及逐例结果。模型通信、登录资料、原始作业缓存和重复压缩包不随仓库发布。
-- 当前主方法仅保留一种部署配置。主表中有 6 组对照，历史面板另有 18 组自动设计对照。原规则和起始程序数据单独保留。
-- [第一版归档](archive/v1/README.md)与[原论文材料](paper_assets/README.md)按历史版本保存。第二版重新定义了负载并校准了算例，不能跨版本直接比较数值。
+- [早期研究归档](archive/v1/README.md)与 [FARS 论文工作区](paper_assets/README.md)分开维护。

@@ -36,8 +36,7 @@ locked by golden tests to 1e-8 (`docs/benchmark.md` section 2, `tests/golden/`).
 
 - Orders arrive over time and are invisible before release (`rhca/sim/env.py:5`).
 - Scenarios (`docs/benchmark.md` 3.2): D1 stationary Poisson arrivals with a uniform product mix; D3 dominant product
-  (share 70%) switches at the middle of the order sequence; D4 arrival-rate multipliers 1.00, 1.75, 1.25 with change
-  points at 33% and 67% of the sequence and the dominant product changing twice; D2 (unseen) arrival peak between 40%
+  (share 70%) switches at the middle of the order sequence. D2 (unseen) has an arrival peak between 40%
   and 70% of the sequence at 1.5 to 2 times the rate; D5 (unseen) the middle 10% of the orders arrive at 3 times the
   rate with one dominant product.
 - Load rho is the nominal utilisation of the bottleneck stage: mean arrival rate times the maximum over stages of the

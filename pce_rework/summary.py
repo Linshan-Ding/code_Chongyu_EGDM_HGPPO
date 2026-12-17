@@ -36,7 +36,7 @@ def conclusions(home):
     before = next(r for r in usage if r["method"] == "pce")
     tokens = fmean(r["tokens"]["output_tokens_charged"] for r in runs)
     orders = fmean(r["ledger"]["simulated_orders"] for r in runs)
-    delta = {s: current["scenarios"][s] - old["scenarios"][s] for s in ("D1","D3","D4")}
+    delta = {s: current["scenarios"][s] - old["scenarios"][s] for s in ("D1","D3")}
     part = [f"D{n} {number(delta['D'+str(n)])}" for n in (1,3,4)]
     uncertainty = ("与最强对照的差值区间跨零，尚不能断言稳定胜出。"
                    if gap["ci95_low"] <= 0 <= gap["ci95_high"] else "")
@@ -106,11 +106,11 @@ def report(home):
                   f"[{b['ci95_low']:.3f}, {b['ci95_high']:.3f}]。"
                   f"按逐例组均值比较，新版在 {b['cases_better']} 例更优，"
                   f"{b['cases_equal']} 例持平，{b['cases_worse']} 例更差。"), "",
-                  "| 方法 | 均值 ± 设计间标准差 | 小 | 中 | 大 | D1 | D3 | D4 |",
-                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+                  "| 方法 | 均值 ± 设计间标准差 | 小 | 中 | 大 | D1 | D3 |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for m in [*result["ranking"], CONTROL]:
             s = summary[m]
-            nums = [s["sizes"][k] for k in ("S","M","L")] + [s["scenarios"][k] for k in ("D1","D3","D4")]
+            nums = [s["sizes"][k] for k in ("S","M","L")] + [s["scenarios"][k] for k in ("D1","D3")]
             lines.append(f"| {LABELS[m]} | {s['mean']:.3f} ± {s['sd']:.3f} | " +
                          " | ".join(f"{v:.3f}" for v in nums) + " |")
         lines += ["", ("差值均按新版减对照计算。以下针对 4 个固定对照的秩和检验按 Holm 法校正。"

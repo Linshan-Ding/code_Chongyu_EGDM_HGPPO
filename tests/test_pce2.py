@@ -34,7 +34,7 @@ def test_automatic_gate_includes_all_endpoints():
     alter([7, 7, 10, 10, 10], "generalisation")
     assert not study.decision(grouped, cases)["passed"]
     alter([9] * 5, "generalisation")
-    alter([10] * 5, "d4")
+    alter([10] * 5, "main")
     assert not study.decision(grouped, cases)["passed"]
     grouped[panels.METHOD].pop()
     with pytest.raises(ValueError):
@@ -48,11 +48,10 @@ def test_panels():
         ids.update(r["seed"] for r in rows)
         cols = [evaluation.case_info(r) for r in rows]
         assert [len(panels.mask(cols, k)) for k in panels.ENDPOINTS] == [
-            72 * n,
             48 * n,
-            60 * n,
+            48 * n,
         ]
-    assert len(ids) == 468
+    assert len(ids) == 288
     assert panels.panels("formal", "r2") == panels.panels("formal", "r3")
     assert panels.panels("pilot", "r2") != panels.panels("pilot", "r3")
 

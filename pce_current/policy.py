@@ -1,11 +1,11 @@
-"""One public scheduler with same-event replacement and voluntary waiting disabled."""
+"""Forecast-augmented rollout scheduler (FARS)."""
 
 from pathlib import Path
 
 from pce2.policy import Responsive
 from rhca.util import json_digest, read_json
 
-METHOD = "pce-no-replacement-no-wait"
+METHOD = "fars"
 DEPLOYMENT = Path(__file__).with_name("deployment.json")
 FIXED = {"replace": False, "wait": 0.0}
 

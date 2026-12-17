@@ -14,6 +14,7 @@ EDITS = {
     "A2": {"surge": 0.0},
     "A3": {"capacity": 0.0},
     "A4": {},
+    "A5": {},  # The search supplies a separate parameter vector.
 }
 VARIANTS = tuple(arm for arm in EDITS if arm != "A0")
 

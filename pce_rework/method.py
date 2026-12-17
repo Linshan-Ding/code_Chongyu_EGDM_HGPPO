@@ -84,7 +84,7 @@ def blocks(cases, rng):
         p = case["parameters"]
         key = (p["scale"], p["scenario"], p["load_ratio"], p["relocation_multiplier"])
         grouped.setdefault(key, []).append(case)
-    if len(grouped) != 36 or {len(g) for g in grouped.values()} != {ROUNDS}:
+    if len(grouped) != 24 or {len(g) for g in grouped.values()} != {ROUNDS}:
         raise ValueError("Unexpected development panel")
     for group in grouped.values():
         rng.shuffle(group)
@@ -146,7 +146,7 @@ def accept(dev_difference, validation_difference, subgroup_losses):
 def design(ctx):
     ev = ctx.evaluator
     dev, val = (ctx.cases[key] for key in ("development", "validation"))
-    if set(ctx.cases) != {"development", "validation"} or len(val) != 36:
+    if set(ctx.cases) != {"development", "validation"} or len(val) != 24:
         raise ValueError("Only the two original design panels are permitted")
     screens = blocks(dev, ctx.rng("configuration blocks"))
     origin = {}
@@ -188,7 +188,7 @@ def design(ctx):
         asks = []
         for size, parent in zip(FOCI, parents, strict=True):
             weak = {k: ev.mean(parent, [c for c in dev if c["parameters"]["scenario"] == k])
-                    for k in ("D1", "D3", "D4")}
+                    for k in ("D1", "D3")}
             packet = dict(focus=size, parent=ev.program(parent), by_scenario=weak,
                           leaders=advice, round=turn, slots=list(range(SLOTS)), operator="local")
             asks.append((f"r{turn}-{size}", "designer", PROMPT, packet, CAP))

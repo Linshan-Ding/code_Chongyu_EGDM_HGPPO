@@ -1,8 +1,4 @@
 """Panels that more than one data figure draws: design runs, case ratios and ablation changes of a test set.
-
-The manuscript shows the main and the generalization set (plot_runs.py, plot_cases.py, plot_ablation.py), and the
-supplement shows the same three panels for the D4 set (plot_dfour.py). One drawing function per panel keeps the two
-figures identical in every mark, so a reader can compare them directly.
 """
 import numpy as np
 from scipy import stats
@@ -10,16 +6,14 @@ from scipy import stats
 from common import ACCENT, CONTEXT, FARS, INK, SET_MARK, SIZE_MARK, method_color, tint
 
 EDGES = 2.0 ** np.arange(-3.25, 2.26, 0.25)          # bins of a quarter octave with an edge at a ratio of 1
-RUN_SEED = {"main": 11, "generalisation": 12, "d4": 13}   # jitter of the run circles, fixed for each set
+RUN_SEED = {"main": 11, "generalisation": 12}   # jitter of the run circles, fixed for each set
 
 
 def member(row, endpoint):
     """Membership of a released case in a test set (pce2/panels.py:mask, as in derive.py)."""
-    part, scenario = row["part"], row["scenario"]
+    part = row["part"]
     if endpoint == "main":
         return part == "main"
-    if endpoint == "d4":
-        return part in ("main", "stress") and scenario == "D4"
     return part in ("tight", "unseen")
 
 

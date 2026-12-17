@@ -1,53 +1,53 @@
 panel,cases,method,name,runs,mean,rank_all,rank_automated
-old-confirmatory,144,pce-no-replacement-no-wait,FARS,10,11.981957095765138,1,1
-old-confirmatory,144,pce-revised,PCE-R,10,12.547728841236982,2,2
-old-confirmatory,144,pce-random-cases,PCE-RC,10,12.691596220055569,3,3
-old-confirmatory,144,random-edits,Random edits,10,12.743894169568508,4,4
-old-confirmatory,144,eoh,EoH,10,12.880308579502776,5,5
-old-confirmatory,144,pce-single-agent,PCE-SA,5,12.90653742299835,6,6
-old-confirmatory,144,pce-population-3,PCE-P3,5,12.961887515788694,7,7
-old-confirmatory,144,evodr,EvoDR,10,12.990581550325931,8,8
-old-confirmatory,144,pce-high-effort,PCE-HE,5,13.004276560700621,9,9
-old-confirmatory,144,gphh-10x,GPHH-10$\times$,5,13.013014048464916,10,10
-old-confirmatory,144,pce-population-1,PCE-P1,5,13.094046932663366,11,11
-old-confirmatory,144,pce-u-only,PCE-U,10,13.107745865177742,12,12
-old-confirmatory,144,pce-score-only,PCE-S,10,13.142180170864464,13,13
-old-confirmatory,144,gphh,GPHH,10,13.157556315694105,14,14
-old-confirmatory,144,pce-fixed,PCE-F,10,13.213138916292468,15,15
-old-confirmatory,144,reevo,ReEvo,10,13.22450934913751,16,16
-old-confirmatory,144,pce,PCE,10,13.251208410580512,17,17
-old-confirmatory,144,pce-h-only,PCE-H,5,13.495752810655773,18,18
-old-confirmatory,144,sampling,LLM sampling,10,13.6361165853105,19,19
-old-confirmatory,144,Urgent-ATC,Urgent-ATC,1,13.807050848507528,20,
-old-confirmatory,144,Starting program,Starting program,1,14.765554794188056,21,
-old-confirmatory,144,Periodic-ATC,Periodic-ATC,1,30.10387193023047,22,
-old-confirmatory,144,RH-ALNS,RH-ALNS,3,32.493009158001435,23,
-old-confirmatory,144,Fixed-ATC,Fixed-ATC,1,79.58386620474465,24,
-old-generalisation,60,pce-no-replacement-no-wait,FARS,10,18.55301161279435,1,1
-old-generalisation,60,eoh,EoH,10,18.788651423898433,2,2
-old-generalisation,60,pce-revised,PCE-R,10,18.8180860505665,3,3
-old-generalisation,60,gphh-10x,GPHH-10$\times$,5,19.226846780072332,4,4
-old-generalisation,60,pce-single-agent,PCE-SA,5,19.279995845537897,5,5
-old-generalisation,60,evodr,EvoDR,10,19.304656074854744,6,6
-old-generalisation,60,reevo,ReEvo,10,19.388499172870915,7,7
-old-generalisation,60,pce-random-cases,PCE-RC,10,19.482871524204565,8,8
-old-generalisation,60,gphh,GPHH,10,19.557874544077333,9,9
-old-generalisation,60,random-edits,Random edits,10,19.737314883645478,10,10
-old-generalisation,60,pce-u-only,PCE-U,10,19.803728312914323,11,11
-old-generalisation,60,pce-high-effort,PCE-HE,5,19.968173352106266,12,12
-old-generalisation,60,sampling,LLM sampling,10,19.975051938989004,13,13
-old-generalisation,60,pce-population-1,PCE-P1,5,20.004365519251355,14,14
-old-generalisation,60,pce-fixed,PCE-F,10,20.009333909750527,15,15
-old-generalisation,60,pce-population-3,PCE-P3,5,20.11178155443757,16,16
-old-generalisation,60,pce,PCE,10,20.168076370865613,17,17
-old-generalisation,60,pce-h-only,PCE-H,5,20.203800714434568,18,18
-old-generalisation,60,pce-score-only,PCE-S,10,20.260211494589196,19,19
-old-generalisation,60,Starting program,Starting program,1,22.76420651713678,20,
-old-generalisation,60,Urgent-ATC,Urgent-ATC,1,26.307534036506798,21,
-old-generalisation,60,RH-ALNS,RH-ALNS,3,46.29314338596115,22,
-old-generalisation,60,Periodic-ATC,Periodic-ATC,1,47.139607305495964,23,
-old-generalisation,60,Fixed-ATC,Fixed-ATC,1,84.94504187877787,24,
-old-tiny,24,pce-no-replacement-no-wait,FARS,10,2.5986500231357867,1,1
+old-confirmatory,96,fars,FARS,10,10.600953031768146,1,1
+old-confirmatory,96,pce-revised,PCE-R,10,10.757403728654051,2,2
+old-confirmatory,96,gphh,GPHH,10,11.123863305577864,3,3
+old-confirmatory,96,random-edits,Random edits,10,11.181471728171324,4,4
+old-confirmatory,96,eoh,EoH,10,11.193851967923724,5,5
+old-confirmatory,96,pce-random-cases,PCE-RC,10,11.200436924287196,6,6
+old-confirmatory,96,reevo,ReEvo,10,11.216000615307385,7,7
+old-confirmatory,96,gphh-10x,GPHH-10$\times$,5,11.237821072988956,8,8
+old-confirmatory,96,evodr,EvoDR,10,11.255639898191422,9,9
+old-confirmatory,96,pce-high-effort,PCE-HE,5,11.260750594078019,10,10
+old-confirmatory,96,pce-population-3,PCE-P3,5,11.34589785016166,11,11
+old-confirmatory,96,pce-score-only,PCE-S,10,11.383602836410665,12,12
+old-confirmatory,96,pce-population-1,PCE-P1,5,11.39902443839124,13,13
+old-confirmatory,96,pce-u-only,PCE-U,10,11.407706786118975,14,14
+old-confirmatory,96,pce-fixed,PCE-F,10,11.434818970194678,15,15
+old-confirmatory,96,pce,PCE,10,11.467011386842804,16,16
+old-confirmatory,96,sampling,LLM sampling,10,11.485709456170017,17,17
+old-confirmatory,96,pce-single-agent,PCE-SA,5,11.514923797447569,18,18
+old-confirmatory,96,pce-h-only,PCE-H,5,11.612794622236924,19,19
+old-confirmatory,96,Starting program,Starting program,1,12.376828317254011,20,
+old-confirmatory,96,Urgent-ATC,Urgent-ATC,1,12.975576531184812,21,
+old-confirmatory,96,Periodic-ATC,Periodic-ATC,1,26.868378347178435,22,
+old-confirmatory,96,RH-ALNS,RH-ALNS,3,31.622886582887432,23,
+old-confirmatory,96,Fixed-ATC,Fixed-ATC,1,68.63727312790306,24,
+old-generalisation,48,pce-revised,PCE-R,10,17.321696493776084,1,1
+old-generalisation,48,gphh-10x,GPHH-10$\times$,5,17.385238823392598,2,2
+old-generalisation,48,fars,FARS,10,17.393664292213593,3,3
+old-generalisation,48,eoh,EoH,10,17.39689261287687,4,4
+old-generalisation,48,pce-single-agent,PCE-SA,5,17.563776737958083,5,5
+old-generalisation,48,evodr,EvoDR,10,17.703208944488438,6,6
+old-generalisation,48,reevo,ReEvo,10,17.704723807284985,7,7
+old-generalisation,48,pce-random-cases,PCE-RC,10,17.966351058600516,8,8
+old-generalisation,48,gphh,GPHH,10,17.976345415589346,9,9
+old-generalisation,48,pce-fixed,PCE-F,10,18.210279332410202,10,10
+old-generalisation,48,pce-high-effort,PCE-HE,5,18.219495764683565,11,11
+old-generalisation,48,random-edits,Random edits,10,18.302253367711057,12,12
+old-generalisation,48,pce,PCE,10,18.3407157731127,13,13
+old-generalisation,48,pce-u-only,PCE-U,10,18.353495166300064,14,14
+old-generalisation,48,pce-population-3,PCE-P3,5,18.410266196228186,15,15
+old-generalisation,48,pce-score-only,PCE-S,10,18.457719775312786,16,16
+old-generalisation,48,sampling,LLM sampling,10,18.51453699452227,17,17
+old-generalisation,48,pce-population-1,PCE-P1,5,18.558547694284947,18,18
+old-generalisation,48,pce-h-only,PCE-H,5,18.622654074043858,19,19
+old-generalisation,48,Starting program,Starting program,1,20.47350108287911,20,
+old-generalisation,48,Urgent-ATC,Urgent-ATC,1,25.015264972158203,21,
+old-generalisation,48,RH-ALNS,RH-ALNS,3,43.34637314220516,22,
+old-generalisation,48,Periodic-ATC,Periodic-ATC,1,44.80375849223097,23,
+old-generalisation,48,Fixed-ATC,Fixed-ATC,1,82.34007073800733,24,
+old-tiny,24,fars,FARS,10,2.5986500231357867,1,1
 old-tiny,24,evodr,EvoDR,10,2.641809871821025,2,2
 old-tiny,24,pce-revised,PCE-R,10,2.696400836699092,3,3
 old-tiny,24,pce-random-cases,PCE-RC,10,2.710794689010572,4,4

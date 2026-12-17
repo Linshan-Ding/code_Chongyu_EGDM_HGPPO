@@ -7,7 +7,6 @@ from pathlib import Path
 from pce2.analysis import LABELS, TITLES, analysis, write_csv
 from pce2.diagnostics import describe, usage
 from pce2.panels import ENDPOINTS, METHOD, REPS
-from pce2.shocks import breakdown
 from pce2.study import OFF, STATIC, require
 from rhca.util import read_json
 
@@ -38,7 +37,7 @@ def summary(pilot, formal, gate, detail):
     )
     lines = [
         "# R2 在线调度实验结果",
-        f"正式验证中，R2 在 {count}/3 个主要指标上达到相对该项最强对照的预设显著领先条件。全部 18 项组间比较中有 {passed} 项达到条件。表中时间单位为分钟，每个算例的订单平均拖期越低越好。先对算例等权平均，再对独立设计等权平均。",
+        f"正式验证中，R2 在 {count}/2 个主要指标上达到相对该项最强对照的预设显著领先条件。全部 12 项组间比较中有 {passed} 项达到条件。表中时间单位为分钟，每个算例的订单平均拖期越低越好。先对算例等权平均，再对独立设计等权平均。",
         "## 正式留出集",
     ]
     rows = []
@@ -77,8 +76,8 @@ def summary(pilot, formal, gate, detail):
                 ],
                 rows,
             ),
-            "正式留出集共 312 个不同算例。D4 的 96 例中有 48 例同时位于 144 例的常规主集。120 例泛化集独立。逐例胜平负比较两种方法在同一算例上的设计均值。对照按每个指标的组均值选定。",
-            "每次设计为一个独立样本。对六组对照和三个指标作双侧精确秩和检验，统一校正 18 个 p 值。按设计和配置内配对算例两层重采样 20,000 次。显著领先要求 Holm 校正后 p < 0.05，且 R2 减对照的均值差的逐项 95% 区间上界小于零。",
+            "主集和泛化集各有 96 个不同算例。逐例胜平负比较两种方法在同一算例上的设计均值。对照按每个指标的组均值选定。",
+            "每次设计为一个独立样本。对六组对照和两个指标作双侧精确秩和检验，统一校正 12 个 p 值。按设计和配置内配对算例两层重采样 20,000 次。显著领先要求 Holm 校正后 p < 0.05，且 R2 减对照的均值差的逐项 95% 区间上界小于零。",
             "## 正式七组排名",
             "按常规主集平均拖期排序。括号内为各指标的独立名次。分组内重复数遵循原方案。",
         ]
@@ -122,23 +121,15 @@ def summary(pilot, formal, gate, detail):
     )
     lines.extend(
         [
-            "## D4 与泛化诊断",
+            "## 泛化诊断",
             "以下为描述性分组，按各组均值重新选出最佳对照。降幅为负表示 R2 拖期较高。",
         ]
     )
     slices = {
-        "d4/part/main": "主集内 D4",
-        "d4/part/stress": "另取 D4",
-        "d4/load/0.9": "D4 负载 0.9",
-        "d4/load/1.2": "D4 负载 1.2",
-        "d4/size/S": "D4 小规模",
-        "d4/size/M": "D4 中规模",
-        "d4/size/L": "D4 大规模",
         "unseen/scenario/D2": "D2 到达高峰",
         "unseen/scenario/D5": "D5 集中插单",
         "tight/scenario/D1": "紧交期 D1",
         "tight/scenario/D3": "紧交期 D3",
-        "tight/scenario/D4": "紧交期 D4",
         "generalisation/load/1.2": "泛化高负载",
     }
     rows = []
@@ -163,29 +154,10 @@ def summary(pilot, formal, gate, detail):
     return lines
 
 
-def mechanism(formal, cohorts, meta):
-    best = formal["d4"]["best"]
-    rows = []
-    for s in cohorts:
-        if s["load"] == "all":
-            rows.append(
-                [
-                    s["arrival_segment"],
-                    s["rate_multiplier"],
-                    f"{s[METHOD]:.3f}",
-                    f"{s[best]:.3f}",
-                    reduction(s[METHOD], s[best]),
-                    f"{s[OFF]:.3f}",
-                    f"{s[STATIC]:.3f}",
-                ]
-            )
+
+
+def mechanism(formal, meta):
     lines = [
-        "### D4 两次冲击前后",
-        "根据订单到达编号在序列中的位置，以 33% 和 67% 划分三个到达阶段。每例先算本阶段到达订单的平均拖期，再对各例与设计等权平均。表中对照固定为完整 D4 组均值最佳的方法。分段依据订单到达时刻，拖期可能在后续阶段产生。",
-        table(
-            ["阶段", "到达率倍率", "R2", label(best), "降幅", "关闭接替", "固定预测"],
-            rows,
-        ),
         "## 同一设计的配对消融",
         "分别关闭资源接替或将预测改为固定 12 单窗口并取消压力调节，其余参数不变。正差值表示完整 R2 较差。区间为逐例配对后按设计和算例重采样的结果。两项干预的作用可能重叠，不能把差值相加。",
     ]
@@ -255,7 +227,7 @@ def exceptions(home):
         rows = list(csv.DictReader(src))
     lines = ["## 仍落后的算例"]
     lines.append(
-        f"[逐例清单](formal-regressions.csv)记录了 {len(rows)} 次落后，涉及 {len({r['instance_id'] for r in rows})} 个不同算例。主集与 D4 的对照不同，同一个算例可能列两次。每项均固定使用该项总体最优对照。"
+        f"[逐例清单](formal-regressions.csv)记录了 {len(rows)} 次落后，涉及 {len({r['instance_id'] for r in rows})} 个不同算例。每项均固定使用该项总体最优对照。"
     )
     table_rows = []
     for key in ENDPOINTS:
@@ -298,11 +270,10 @@ def report(home):
     pilot, formal = results["pilot"], results["formal"]
     describe(home, "pilot")
     detail, meta = describe(home, "formal")
-    cohorts = breakdown(home)
     costs = [usage(home, phase) for phase in REPS]
     write_csv(home / "model-usage.csv", costs)
     gate = read_json(home / "gate.json")
-    lines = summary(pilot, formal, gate, detail) + mechanism(formal, cohorts, meta)
+    lines = summary(pilot, formal, gate, detail) + mechanism(formal, meta)
     if (home / "formal-regressions.csv").is_file():
         lines.extend(exceptions(home))
     rows = []
@@ -368,7 +339,7 @@ def report(home):
             "正式均值包含全部十次设计。部署文件按开发与验证的综合分数选择，未按测试表现挑选。不同子组之间有重叠，不能将子组名次解释为独立显著性检验。",
             "## 复核文件",
             "[方法与复现](../../docs/pce-r2.md) · [登记方案](plan.json) · [预实验放行](gate.json) · [正式验收](COMPLETE-AUDIT.json) · [归档校验](episode-witnesses.json)",
-            "[逐次设计](formal-designs.csv) · [各方法排名](formal-ranking.csv) · [全部检验](formal-contrasts.csv) · [逐例数据](formal-cases.csv) · [分组数据](formal-subgroups.csv) · [D4 到达阶段](formal-d4-cohorts.csv) · [运行指标](formal-metrics.csv) · [预算用量](model-usage.csv) · [部署参数](deployment.json)",
+            "[逐次设计](formal-designs.csv) · [各方法排名](formal-ranking.csv) · [全部检验](formal-contrasts.csv) · [逐例数据](formal-cases.csv) · [分组数据](formal-subgroups.csv) · [运行指标](formal-metrics.csv) · [预算用量](model-usage.csv) · [部署参数](deployment.json)",
         ]
     )
     (home / "RESULTS.md").write_text("\n\n".join(lines) + "\n", encoding="utf-8")

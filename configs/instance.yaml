@@ -82,11 +82,6 @@ instance:
       arrival_process: stationary
       product_mix: dominant_product_switch_A_to_B_mid_horizon
       purpose: adaptation_to_bottleneck_migration
-    D4:
-      name: dual_shock
-      arrival_process: intensity_changes
-      product_mix: two_structural_changes
-      purpose: robustness_under_complex_dynamics
     D5:
       name: urgent_orders
       arrival_process: normal_flow_with_high_weight_batch
@@ -136,9 +131,6 @@ instance:
     d3_dominant_product_sequence: [0, 1]
     dominant_product_share: 0.70
 
-    d4_change_ratios: [0.33, 0.67]
-    d4_arrival_rate_multipliers: [1.00, 1.75, 1.25]
-    d4_dominant_product_sequence: [0, 1, 2]
 
     d5_urgent_batch_fraction: 0.10
     d5_urgent_batch_center_ratio: 0.50

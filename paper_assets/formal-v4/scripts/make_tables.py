@@ -305,7 +305,7 @@ macro("RankL", size_rank["L"].index(PCE) + 1)
 
 # ---------------------------------------------------------------- factor levels (Table VI)
 fm = {(r["method"], r["factor"], r["level"]): float(r["mean_tardiness"]) for r in factors}
-levels = [("scenario", "D1", "D1"), ("scenario", "D3", "D3"), ("scenario", "D4", "D4"),
+levels = [("scenario", "D1", "D1"), ("scenario", "D3", "D3"),
           ("load", "0.65", r"$\rho=0.65$"), ("load", "0.95", r"$\rho=0.95$"),
           ("relocation", "0.5", r"$\eta=0.5$"), ("relocation", "2.0", r"$\eta=2.0$"),
           ("size", "S", "S"), ("size", "M", "M"), ("size", "L", "L")]

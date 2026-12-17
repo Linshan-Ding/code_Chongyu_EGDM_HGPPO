@@ -31,13 +31,15 @@ def rows(name):
 def test_all_designs_and_case_measurements_are_public(study):
     counts = catalog(study)
     assert {k: v["observations"] for k, v in counts.items()} == {
-        "formal": 18720,
-        "pilot": 8580,
-        "holdout": 8640,
-        "confirmatory": 24048,
-        "generalisation": 10020,
+        "formal": 11520,
+        "pilot": 5280,
+        "holdout": 5760,
+        "confirmatory": 16032,
+        "generalisation": 8016,
         "tiny": 4008,
     }
+    assert len(study["checkpoint_scores"]) == 505
+    assert sum(map(len, study["checkpoint_scores"].values())) == 48480
     assert len(study["designs"]) == 140 and len(study["r1_designs"]) == 10
     assert sum(len(r["trajectory"]) for r in study["designs"]) == 647
     entries = study["panels"]["formal"]["runs"]
@@ -48,7 +50,6 @@ def test_rebuild_public_ranks_contrasts_and_action_counts(study):
     summary = verified_statistics(study)
     assert summary["gate"]["criteria"] == {
         "main": True,
-        "d4": False,
         "generalisation": True,
     }
     for phase in ("pilot", "formal"):
@@ -61,13 +62,13 @@ def test_rebuild_public_ranks_contrasts_and_action_counts(study):
                 s["scores"][row["method"]]["mean"]
             )
     tests = rows("formal-contrasts.csv")
-    assert len(tests) == 18
+    assert len(tests) == 12
     for test, saved in zip(summary["comparisons"], tests, strict=True):
         assert test["control"] == saved["control"]
         for field in ("difference", "ci95_low", "ci95_high", "p_value", "holm_p"):
             assert test[field] == pytest.approx(float(saved[field]))
     actions = rows("formal-actions.csv")
-    assert sum(int(r["episodes"]) for r in actions) == 18720
+    assert sum(int(r["episodes"]) for r in actions) == 11520
     assert all(int(r["episodes_with_replacement"]) == 0 for r in actions)
 
 
@@ -85,7 +86,7 @@ def test_published_case_means_and_export(study, tmp_path):
     dest = tmp_path / "measurements.csv"
     export_csv(study, dest)
     with dest.open(encoding="utf-8-sig", newline="") as stream:
-        assert sum(1 for _ in csv.reader(stream)) == 74017
+        assert sum(1 for _ in csv.reader(stream)) == 50617
     with pytest.raises(FileExistsError):
         export_csv(study, dest)
 

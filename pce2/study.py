@@ -312,7 +312,7 @@ def decision(groups, cases):
     for key in ENDPOINTS:
         cols = mask(cases, key)
         require(
-            len(cols) == {"main": 72, "d4": 48, "generalisation": 60}[key], "Pilot size"
+            len(cols) == {"main": 48, "generalisation": 48}[key], "Pilot size"
         )
         values = {
             m: [fmean(row["z"][i] for i in cols) for row in rows]

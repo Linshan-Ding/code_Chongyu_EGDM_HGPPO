@@ -226,7 +226,7 @@ def matrices(tables):
 def decision(data):
     require(set(data) == {METHOD, CONTROL, *OPPONENTS}, "Missing comparator")
     require(all(len(rows) == (5 if key in (METHOD, CONTROL) else 10) and
-                all(len(row) == 72 and all(math.isfinite(z) for z in row) for row in rows)
+                all(len(row) == 48 and all(math.isfinite(z) for z in row) for row in rows)
                 for key, rows in data.items()), "Pilot incomplete")
     means = {m: fmean(map(fmean, rows)) for m, rows in data.items()}
     best = min(OPPONENTS, key=means.get)

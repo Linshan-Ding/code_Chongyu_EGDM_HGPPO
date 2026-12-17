@@ -140,7 +140,11 @@ def test_random_designer_run_completes(reference):
     assert result["status"] == "complete" and result["rounds"] == 3
     assert result["stopped"] == "round limit reached" and result["calls"] == 0
     assert canonical(result["program"]) == result["program"]
-    assert result["ledger"]["simulated_orders"] == result["trajectory"][-1]["simulated_orders"] <= 60000
+    # Rejected proposals after the last promotion still consume simulation budget.
+    costs = [step["simulated_orders"] for step in result["trajectory"]]
+    assert costs == sorted(costs)
+    assert 0 < costs[-1] <= result["ledger"]["simulated_orders"] <= 60000
+    assert result["trajectory"][-1]["program"] == result["program_id"]
     rounds = records(run)
     assert list(rounds) == ["round-001.json", "round-002.json", "round-003.json"]
     first = rounds["round-001.json"]

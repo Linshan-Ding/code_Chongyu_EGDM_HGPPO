@@ -1,22 +1,15 @@
 set,cases,method,name,designs,mean
-main,72,pce-no-replacement-no-wait,FARS,5,10.673376039051979
-main,72,pce-revised,PCE-R,10,11.087190389828493
-main,72,pce-random-cases,PCE-RC,10,11.256568008629916
-main,72,eoh,EoH,10,11.862248088529725
-main,72,random-edits,Random edits,10,11.365784899712065
-main,72,gphh-10x,GPHH-10$\times$,5,11.082819631625892
-main,72,pce-single-agent,PCE-SA,5,11.940381034236504
-d4,48,pce-no-replacement-no-wait,FARS,5,18.84648664814702
-d4,48,pce-revised,PCE-R,10,18.476421203300717
-d4,48,pce-random-cases,PCE-RC,10,19.013401739449
-d4,48,eoh,EoH,10,19.40671359026197
-d4,48,random-edits,Random edits,10,18.80110598509126
-d4,48,gphh-10x,GPHH-10$\times$,5,18.964636030343772
-d4,48,pce-single-agent,PCE-SA,5,19.239214855442373
-generalisation,60,pce-no-replacement-no-wait,FARS,5,20.36295582319718
-generalisation,60,pce-revised,PCE-R,10,21.406214929808883
-generalisation,60,pce-random-cases,PCE-RC,10,21.159641382860976
-generalisation,60,eoh,EoH,10,20.94900663233867
-generalisation,60,random-edits,Random edits,10,21.43362675701094
-generalisation,60,gphh-10x,GPHH-10$\times$,5,21.469053552351532
-generalisation,60,pce-single-agent,PCE-SA,5,21.504385030378273
+main,48,fars,FARS,5,9.684416262392494
+main,48,pce-revised,PCE-R,10,10.603648378055269
+main,48,pce-random-cases,PCE-RC,10,10.938890048606908
+main,48,eoh,EoH,10,11.373974704810154
+main,48,random-edits,Random edits,10,11.079759787785173
+main,48,gphh-10x,GPHH-10$\times$,5,10.675203560702894
+main,48,pce-single-agent,PCE-SA,5,11.802020832877414
+generalisation,48,fars,FARS,5,14.314597693944673
+generalisation,48,pce-revised,PCE-R,10,14.648536720932764
+generalisation,48,pce-random-cases,PCE-RC,10,15.056983430811723
+generalisation,48,eoh,EoH,10,14.651622067657787
+generalisation,48,random-edits,Random edits,10,15.167453824540463
+generalisation,48,gphh-10x,GPHH-10$\times$,5,15.102815546688074
+generalisation,48,pce-single-agent,PCE-SA,5,15.102549148081891

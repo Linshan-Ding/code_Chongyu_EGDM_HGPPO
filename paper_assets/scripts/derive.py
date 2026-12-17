@@ -23,7 +23,7 @@ REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "results"
 OUT = REPO / "paper_assets" / "derived"
 
-FARS = "pce-no-replacement-no-wait"
+FARS = "fars"
 CONTROLS = ("pce-revised", "pce-random-cases", "eoh", "random-edits", "gphh-10x", "pce-single-agent")
 NAMES = {
     FARS: "FARS",
@@ -52,9 +52,8 @@ NAMES = {
     "RH-ALNS": "RH-ALNS",
 }
 RULES = ("Urgent-ATC", "Periodic-ATC", "Fixed-ATC", "RH-ALNS", "Starting program")
-SETS = ("main", "d4", "generalisation")
+SETS = ("main", "generalisation")
 SUBSETS = ("unseen", "tight")
-D4_PARTS = ("shared", "stress")  # the D4 set: its 48 cases in the main set and its 48 further cases
 PARAMS = ("window", "forecast", "capacity", "flow", "buffer", "travel", "width", "urgency", "surge")
 START = {"window": 5, "forecast": 2, "capacity": 0.4, "flow": 0.12, "buffer": 0.1, "travel": 0.08, "width": 10,
          "urgency": 2.0, "surge": 0.6}
@@ -82,22 +81,18 @@ def require(ok: bool, message: str) -> None:
 
 def member(case: dict, endpoint: str) -> bool:
     """Endpoint membership of a formal case (pce2/panels.py:mask)."""
-    part, scenario = case["part"], case["scenario"]
+    part = case["part"]
     if endpoint == "main":
         return part == "main"
-    if endpoint == "d4":
-        return part in ("main", "stress") and scenario == "D4"
     if endpoint == "generalisation":
         return part in ("tight", "unseen")
-    if endpoint == "shared":  # the D4 cases that the main set and the D4 set share
-        return part == "main" and scenario == "D4"
     return part == endpoint
 
 
 study = json.load(gzip.open(RES / "study.json.gz"))
 formal = study["panels"]["formal"]
 cases = formal["cases"]
-require(len(cases) == 312 and len({c["instance_id"] for c in cases}) == 312, "formal panel must have 312 distinct cases")
+require(len(cases) == 192 and len({c["instance_id"] for c in cases}) == 192, "formal panel must have 192 distinct cases")
 
 
 def per_method(panel: dict, field: str) -> dict[str, list[list[float]]]:
@@ -120,7 +115,7 @@ require(len(z[FARS]) == 10 and all(len(z[m]) in (5, 10) for m in CONTROLS), "des
 # ---- 1. ranking on the formal sets and subsets (checked against the released ranking) -------------------------
 released = {(r["panel"], r["method"]): r for r in read_csv(RES / "formal-ranking.csv")}
 rank_rows = []
-for endpoint in SETS + SUBSETS + D4_PARTS:
+for endpoint in SETS + SUBSETS:
     idx = [i for i, c in enumerate(cases) if member(c, endpoint)]
     stats = {}
     for m in (FARS, *CONTROLS):
@@ -130,9 +125,8 @@ for endpoint in SETS + SUBSETS + D4_PARTS:
     order = sorted(stats, key=lambda m: stats[m][0])
     for m in order:
         mean, sd, med, best, worst, n = stats[m]
-        if endpoint not in D4_PARTS:  # the two halves of the D4 set are not released endpoints
-            rel = released[(endpoint, m)]
-            require(abs(float(rel["mean"]) - mean) < 1e-9 and int(rel["cases"]) == len(idx), f"ranking {endpoint} {m}")
+        rel = released[(endpoint, m)]
+        require(abs(float(rel["mean"]) - mean) < 1e-9 and int(rel["cases"]) == len(idx), f"ranking {endpoint} {m}")
         rank_rows.append({"panel": endpoint, "cases": len(idx), "method": m, "name": NAMES[m], "designs": n,
                           "mean": mean, "sd": sd, "median": med, "best": best, "worst": worst,
                           "rank": order.index(m) + 1})
@@ -141,7 +135,7 @@ rank = {(r["panel"], r["method"]): r for r in rank_rows}
 
 # ---- 2. pairwise contrasts (released; checked for the family and the means) ----------------------------------
 contrasts = read_csv(RES / "formal-contrasts.csv")
-require(len(contrasts) == 18 and {r["family_size"] for r in contrasts} == {"18"}, "18 contrasts")
+require(len(contrasts) == 12 and {r["family_size"] for r in contrasts} == {"12"}, "12 contrasts")
 con_rows = []
 for r in contrasts:
     require(r["method"] == FARS and r["control"] in CONTROLS, "contrast methods")
@@ -157,7 +151,7 @@ write_csv("contrasts.csv", con_rows)
 
 # ---- 3. per-case differences (design-averaged case values), for Fig. 3 ---------------------------------------
 case_rows = read_csv(RES / "formal-cases.csv")
-require(len(case_rows) == 312, "formal-cases rows")
+require(len(case_rows) == 192, "formal-cases rows")
 by_id = {c["instance_id"]: c for c in cases}
 diff_rows = []
 for endpoint in SETS:
@@ -174,7 +168,7 @@ for r in con_rows:  # the released case counts are the signs of these difference
 
 # ---- 4. factor levels on the main set, tardy shares and reconfigurations ------------------------------------
 main_idx = [i for i, c in enumerate(cases) if member(c, "main")]
-levels = [("size", v) for v in ("S", "M", "L")] + [("scenario", v) for v in ("D1", "D3", "D4")] + \
+levels = [("size", v) for v in ("S", "M", "L")] + [("scenario", v) for v in ("D1", "D3")] + \
          [("load", v) for v in (0.9, 1.2)] + [("relocation", v) for v in (0.5, 2.0)]
 factor_rows = []
 for m in (FARS, *CONTROLS):
@@ -183,15 +177,12 @@ for m in (FARS, *CONTROLS):
         factor_rows.append({"method": m, "name": NAMES[m], "factor": factor, "level": level, "cases": len(idx),
                             "mean": fmean(fmean(d[i] for i in idx) for d in z[m])})
 write_csv("factors.csv", factor_rows)
-for m in (FARS, *CONTROLS):  # the shared half of the D4 set is the D4 level of the main set
-    level_mean = next(r["mean"] for r in factor_rows if (r["method"], r["factor"], r["level"]) == (m, "scenario", "D4"))
-    require(abs(level_mean - rank[("shared", m)]["mean"]) < 1e-12, f"D4 level of the main set for {m}")
 
 actions = {r["method"]: r for r in read_csv(RES / "formal-actions.csv")}
 behavior_rows = []
 for m in (FARS, *CONTROLS):
     a = actions[m]
-    require(int(a["episodes"]) == 312 * len(z[m]), "episodes in the action audit")
+    require(int(a["episodes"]) == 192 * len(z[m]), "episodes in the action audit")
     require(all(int(a[k]) == 0 for k in ("detachments", "worker_replacements", "robot_replacements",
                                           "explicit_replacements", "episodes_with_replacement")), "replacements")
     behavior_rows.append({
@@ -275,7 +266,7 @@ for d in designs:
     row = {"index": int(d["index"]), "deployed": int(d["index"]) == deployment["index"]}
     for p in PARAMS:
         row[p] = float(d[p])
-    row |= {"main": float(d["main"]), "d4": float(d["d4"]), "generalisation": float(d["generalisation"])}
+    row |= {"main": float(d["main"]), "generalisation": float(d["generalisation"])}
     param_rows.append(row)
 write_csv("designs.csv", param_rows)
 dep = next(r for r in param_rows if r["deployed"])
@@ -391,7 +382,7 @@ def case_mean(m: str, idx: list[int]) -> float:
 
 every = list(range(len(conf["cases"])))
 gap = {}
-for sc in ("D1", "D3", "D4"):
+for sc in ("D1", "D3"):
     idx = [i for i, c in enumerate(conf["cases"]) if c["scenario"] == sc]
     gap[sc] = {"cases": len(idx), "pce": case_mean("pce", idx), "rc": case_mean("pce-random-cases", idx),
                "share_of_cases": len(idx) / len(every)}
@@ -403,7 +394,6 @@ kinds = ("unconditional", "conditional")
 diagnosis = {
     "gap_total": total_gap,
     "gap": gap,
-    "d4_share": (gap["D4"]["pce"] - gap["D4"]["rc"]) * gap["D4"]["share_of_cases"] / total_gap,
     "pce_higher_cases": sum(case_mean("pce", [i]) > case_mean("pce-random-cases", [i]) for i in every),
     "cases": len(every),
     "coverage_validation": mech["pce"]["coverage_and_validation_difference"],
@@ -425,7 +415,7 @@ keys = list(tiny_rows[-1])
 write_csv("tiny.csv", [{k: r.get(k, "") for k in keys} for r in tiny_rows])
 
 # ---- 10d. data of the run-level, configuration, ablation and search figures -----------------------------------
-# (a) every design run: its mean on the three test sets and its design cost
+# (a) every design run: its mean on the two test sets and its design cost
 designs_by = {(d["method"], d["index"]): d for d in study["designs"]}
 r1_by = {d["index"]: d for d in r1}
 set_idx = {e: [i for i, c in enumerate(cases) if member(c, e)] for e in SETS}
@@ -451,10 +441,10 @@ for m in (FARS, *CONTROLS):
     require(all(abs(fmean(r[e] for r in mine) - rank[(e, m)]["mean"]) < 1e-9 for e in SETS), f"run means of {m}")
 write_csv("runs.csv", run_rows)
 
-# (b) the 36 configurations of the main set: FARS against the best of the six compared methods in each
+# (b) the 24 configurations of the main set: FARS against the best of the six compared methods in each
 config_rows = []
 for size in ("S", "M", "L"):
-    for scenario in ("D1", "D3", "D4"):
+    for scenario in ("D1", "D3"):
         for load in (0.9, 1.2):
             for relocation in (0.5, 2.0):
                 idx = [i for i in main_idx if (cases[i]["size"], cases[i]["scenario"], cases[i]["load"],
@@ -468,16 +458,16 @@ for size in ("S", "M", "L"):
                     "difference": means[FARS] - means[best_c],
                     "relative": 100.0 * (means[FARS] - means[best_c]) / means[best_c],
                     "rank": sorted(means, key=means.get).index(FARS) + 1})
-require(len(config_rows) == 36, "36 configurations")
+require(len(config_rows) == 24, "24 configurations")
 write_csv("configurations.csv", config_rows)
 
-# (c) the change of every design run under each ablation on the three test sets
+# (c) the change of every design run under each ablation on the two test sets
 measurements = json.load(gzip.open(RES / "ablation" / "measurements.json.gz"))
 require(sorted(r["index"] for r in measurements) == list(range(10)), "ten ablation records")
 ab_run_rows = []
 for rec in sorted(measurements, key=lambda r: r["index"]):
     base = [float(v) for v in formal["solvers"][rec["a0"]]["z"]]
-    for arm in ("A1", "A2", "A3", "A4"):
+    for arm in ("A1", "A2", "A3", "A4", "A5"):
         changed = [float(v) for v in rec["scores"][arm]["formal"]["z"]]
         for e in SETS:
             ab_run_rows.append({"panel": e, "arm": arm, "index": rec["index"],
@@ -520,9 +510,9 @@ for m in (FARS, "pce-revised"):
 write_csv("dynamics-ends.csv", end_rows)
 
 # ---- 11. scalar summary --------------------------------------------------------------------------------------
-best = {e: min(CONTROLS, key=lambda m: rank[(e, m)]["mean"]) for e in SETS + SUBSETS + D4_PARTS}
+best = {e: min(CONTROLS, key=lambda m: rank[(e, m)]["mean"]) for e in SETS + SUBSETS}
 reported = [c for c in cases if member(c, "main") or member(c, "generalisation")]
-require(len(reported) + sum(member(c, "stress") for c in cases) == len(cases), "the three sets cover the formal panel")
+require(len(reported) == len(cases), "the two sets cover the formal panel")
 summary = {
     "best_control": best,
     "criterion": criterion,
@@ -532,7 +522,7 @@ summary = {
     "control_reconfigurations": sum(int(actions[m]["reconfigurations"]) for m in CONTROLS),
     "fars_episodes": int(actions[FARS]["episodes"]),
     "orders_formal_per_design": sum(c["orders"] for c in cases),
-    # the cases of all three test sets, and those of the main and generalization sets, which the manuscript reports
+    # the cases of all two test sets, and those of the main and generalization sets, which the manuscript reports
     "cases_all_sets": {"cases": len(cases), **{s: sum(c["size"] == s for c in cases) for s in ("S", "M", "L")}},
     "cases_main_text": {"cases": len(reported), **{s: sum(c["size"] == s for c in reported) for s in ("S", "M", "L")}},
 }

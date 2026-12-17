@@ -1,49 +1,49 @@
 {
-  "panel_sha256": "f02f36832b9442222a87c72e09089bc3bca3d20d5dd6adf862e57bba1e5226e8",
+  "panel_sha256": "1cade48b427ba9726bbca926f97b73dfa42508b4ed9a6f22ad4d67fad9fd4060",
   "grid_sha256": "19304afbce728809da41b8f2186ed22411b63b2e68066e39795397ba1f01bbdb",
-  "cases": 36,
+  "cases": 24,
   "reference": "Urgent-ATC",
   "rules": {
     "Fixed-ATC": {
       "parameters": {
-        "atc_k": 4.0
+        "atc_k": 2.0
       },
-      "mean_tardiness": 66.144142585775,
+      "mean_tardiness": 55.1956791530281,
       "grid": [
         {
           "parameters": {
             "atc_k": 0.5
           },
-          "mean_tardiness": 69.93391998023716,
-          "tardy_share": 0.8023809523809524
+          "mean_tardiness": 58.84543820459076,
+          "tardy_share": 0.7978050595238094
         },
         {
           "parameters": {
             "atc_k": 1.0
           },
-          "mean_tardiness": 67.20746048063444,
-          "tardy_share": 0.7171130952380953
+          "mean_tardiness": 56.51428220070005,
+          "tardy_share": 0.7102678571428571
         },
         {
           "parameters": {
             "atc_k": 2.0
           },
-          "mean_tardiness": 66.26672038440294,
-          "tardy_share": 0.692906746031746
+          "mean_tardiness": 55.1956791530281,
+          "tardy_share": 0.6835193452380953
         },
         {
           "parameters": {
             "atc_k": 4.0
           },
-          "mean_tardiness": 66.144142585775,
-          "tardy_share": 0.6751488095238095
+          "mean_tardiness": 55.21297362792845,
+          "tardy_share": 0.6639508928571428
         },
         {
           "parameters": {
             "atc_k": 8.0
           },
-          "mean_tardiness": 66.22247758543475,
-          "tardy_share": 0.665203373015873
+          "mean_tardiness": 55.32411853637265,
+          "tardy_share": 0.6572916666666667
         }
       ]
     },
@@ -52,167 +52,167 @@
         "atc_k": 2.0,
         "period_minutes": 20.0
       },
-      "mean_tardiness": 26.535460744389113,
+      "mean_tardiness": 20.88386649413773,
       "grid": [
         {
           "parameters": {
             "atc_k": 0.5,
             "period_minutes": 5.0
           },
-          "mean_tardiness": 33.48387328377122,
-          "tardy_share": 0.7226190476190476
+          "mean_tardiness": 28.64898268506236,
+          "tardy_share": 0.7052827380952381
         },
         {
           "parameters": {
             "atc_k": 0.5,
             "period_minutes": 10.0
           },
-          "mean_tardiness": 32.877082856997646,
-          "tardy_share": 0.7466269841269841
+          "mean_tardiness": 25.65023094938913,
+          "tardy_share": 0.7275297619047619
         },
         {
           "parameters": {
             "atc_k": 0.5,
             "period_minutes": 20.0
           },
-          "mean_tardiness": 34.19735809718199,
-          "tardy_share": 0.7403025793650794
+          "mean_tardiness": 24.75645139158293,
+          "tardy_share": 0.7112723214285714
         },
         {
           "parameters": {
             "atc_k": 0.5,
             "period_minutes": 40.0
           },
-          "mean_tardiness": 33.80366805169562,
-          "tardy_share": 0.7276041666666667
+          "mean_tardiness": 24.13520623755097,
+          "tardy_share": 0.7037574404761905
         },
         {
           "parameters": {
             "atc_k": 1.0,
             "period_minutes": 5.0
           },
-          "mean_tardiness": 29.275206477498095,
-          "tardy_share": 0.6561507936507937
+          "mean_tardiness": 23.475576648565887,
+          "tardy_share": 0.6261160714285714
         },
         {
           "parameters": {
             "atc_k": 1.0,
             "period_minutes": 10.0
           },
-          "mean_tardiness": 30.5071246880209,
-          "tardy_share": 0.6647073412698412
+          "mean_tardiness": 22.62630894988504,
+          "tardy_share": 0.629985119047619
         },
         {
           "parameters": {
             "atc_k": 1.0,
             "period_minutes": 20.0
           },
-          "mean_tardiness": 31.368979886181577,
-          "tardy_share": 0.6397569444444444
+          "mean_tardiness": 21.28975792715676,
+          "tardy_share": 0.6107142857142857
         },
         {
           "parameters": {
             "atc_k": 1.0,
             "period_minutes": 40.0
           },
-          "mean_tardiness": 28.86775336551488,
-          "tardy_share": 0.6485367063492063
+          "mean_tardiness": 23.071391552866768,
+          "tardy_share": 0.6165178571428571
         },
         {
           "parameters": {
             "atc_k": 2.0,
             "period_minutes": 5.0
           },
-          "mean_tardiness": 28.25042228629954,
-          "tardy_share": 0.6406001984126983
+          "mean_tardiness": 23.096672135347273,
+          "tardy_share": 0.6051339285714286
         },
         {
           "parameters": {
             "atc_k": 2.0,
             "period_minutes": 10.0
           },
-          "mean_tardiness": 27.753585817481493,
-          "tardy_share": 0.6362103174603174
+          "mean_tardiness": 24.309763880167505,
+          "tardy_share": 0.6170386904761905
         },
         {
           "parameters": {
             "atc_k": 2.0,
             "period_minutes": 20.0
           },
-          "mean_tardiness": 26.535460744389113,
-          "tardy_share": 0.6222470238095238
+          "mean_tardiness": 20.88386649413773,
+          "tardy_share": 0.5995163690476191
         },
         {
           "parameters": {
             "atc_k": 2.0,
             "period_minutes": 40.0
           },
-          "mean_tardiness": 30.47654790074894,
-          "tardy_share": 0.6387896825396825
+          "mean_tardiness": 23.561542063468195,
+          "tardy_share": 0.60390625
         },
         {
           "parameters": {
             "atc_k": 4.0,
             "period_minutes": 5.0
           },
-          "mean_tardiness": 30.40097660185897,
-          "tardy_share": 0.6404761904761904
+          "mean_tardiness": 22.500468396012067,
+          "tardy_share": 0.6090401785714286
         },
         {
           "parameters": {
             "atc_k": 4.0,
             "period_minutes": 10.0
           },
-          "mean_tardiness": 27.817089013420702,
-          "tardy_share": 0.6263888888888889
+          "mean_tardiness": 23.572409673662943,
+          "tardy_share": 0.6025669642857142
         },
         {
           "parameters": {
             "atc_k": 4.0,
             "period_minutes": 20.0
           },
-          "mean_tardiness": 27.3212739220183,
-          "tardy_share": 0.6117063492063493
+          "mean_tardiness": 21.862714325375666,
+          "tardy_share": 0.5894717261904762
         },
         {
           "parameters": {
             "atc_k": 4.0,
             "period_minutes": 40.0
           },
-          "mean_tardiness": 30.474803062154802,
-          "tardy_share": 0.6218253968253968
+          "mean_tardiness": 23.69782717662564,
+          "tardy_share": 0.5865699404761905
         },
         {
           "parameters": {
             "atc_k": 8.0,
             "period_minutes": 5.0
           },
-          "mean_tardiness": 27.694460212601825,
-          "tardy_share": 0.6321428571428571
+          "mean_tardiness": 22.17192069341873,
+          "tardy_share": 0.6012276785714286
         },
         {
           "parameters": {
             "atc_k": 8.0,
             "period_minutes": 10.0
           },
-          "mean_tardiness": 30.564564817014645,
-          "tardy_share": 0.6180059523809525
+          "mean_tardiness": 23.49873810488018,
+          "tardy_share": 0.5886160714285714
         },
         {
           "parameters": {
             "atc_k": 8.0,
             "period_minutes": 20.0
           },
-          "mean_tardiness": 31.504093946640946,
-          "tardy_share": 0.6185515873015873
+          "mean_tardiness": 23.80971691551518,
+          "tardy_share": 0.5983258928571429
         },
         {
           "parameters": {
             "atc_k": 8.0,
             "period_minutes": 40.0
           },
-          "mean_tardiness": 31.638306345840267,
-          "tardy_share": 0.6020089285714286
+          "mean_tardiness": 24.378844668198806,
+          "tardy_share": 0.5728794642857143
         }
       ]
     },
@@ -220,42 +220,42 @@
       "parameters": {
         "atc_k": 4.0
       },
-      "mean_tardiness": 13.095314857135662,
+      "mean_tardiness": 8.343696341425607,
       "grid": [
         {
           "parameters": {
             "atc_k": 0.5
           },
-          "mean_tardiness": 16.247437256439483,
-          "tardy_share": 0.5574404761904762
+          "mean_tardiness": 10.981289147139586,
+          "tardy_share": 0.5308407738095239
         },
         {
           "parameters": {
             "atc_k": 1.0
           },
-          "mean_tardiness": 14.293100021682672,
-          "tardy_share": 0.42430555555555555
+          "mean_tardiness": 8.738645235727072,
+          "tardy_share": 0.3835193452380952
         },
         {
           "parameters": {
             "atc_k": 2.0
           },
-          "mean_tardiness": 15.124604123575377,
-          "tardy_share": 0.4126736111111111
+          "mean_tardiness": 9.386104765639121,
+          "tardy_share": 0.35770089285714285
         },
         {
           "parameters": {
             "atc_k": 4.0
           },
-          "mean_tardiness": 13.095314857135662,
-          "tardy_share": 0.3764136904761905
+          "mean_tardiness": 8.343696341425607,
+          "tardy_share": 0.33158482142857143
         },
         {
           "parameters": {
             "atc_k": 8.0
           },
-          "mean_tardiness": 13.246237048738063,
-          "tardy_share": 0.36743551587301587
+          "mean_tardiness": 8.574135557589635,
+          "tardy_share": 0.32581845238095236
         }
       ]
     },
@@ -265,7 +265,7 @@
         "alns_iterations": 80,
         "alns_moves": 2
       },
-      "mean_tardiness": 26.13370194632037,
+      "mean_tardiness": 20.62983823208638,
       "grid": [
         {
           "parameters": {
@@ -273,8 +273,8 @@
             "alns_iterations": 20,
             "alns_moves": 2
           },
-          "mean_tardiness": 26.448963770081345,
-          "tardy_share": 0.6364583333333333
+          "mean_tardiness": 21.00300234552026,
+          "tardy_share": 0.5934151785714286
         },
         {
           "parameters": {
@@ -282,8 +282,8 @@
             "alns_iterations": 20,
             "alns_moves": 4
           },
-          "mean_tardiness": 36.979584824716284,
-          "tardy_share": 0.6901537698412699
+          "mean_tardiness": 34.49891354632229,
+          "tardy_share": 0.6689732142857143
         },
         {
           "parameters": {
@@ -291,8 +291,8 @@
             "alns_iterations": 40,
             "alns_moves": 2
           },
-          "mean_tardiness": 27.834623281910435,
-          "tardy_share": 0.6426587301587302
+          "mean_tardiness": 21.76480507227653,
+          "tardy_share": 0.6046502976190476
         },
         {
           "parameters": {
@@ -300,8 +300,8 @@
             "alns_iterations": 40,
             "alns_moves": 4
           },
-          "mean_tardiness": 35.99688759716833,
-          "tardy_share": 0.6881200396825397
+          "mean_tardiness": 29.05111051290341,
+          "tardy_share": 0.6738095238095237
         },
         {
           "parameters": {
@@ -309,8 +309,8 @@
             "alns_iterations": 80,
             "alns_moves": 2
           },
-          "mean_tardiness": 26.13370194632037,
-          "tardy_share": 0.6252728174603175
+          "mean_tardiness": 20.62983823208638,
+          "tardy_share": 0.5869047619047619
         },
         {
           "parameters": {
@@ -318,8 +318,8 @@
             "alns_iterations": 80,
             "alns_moves": 4
           },
-          "mean_tardiness": 33.86215067374223,
-          "tardy_share": 0.6878224206349207
+          "mean_tardiness": 30.03213247218673,
+          "tardy_share": 0.6836681547619047
         },
         {
           "parameters": {
@@ -327,8 +327,8 @@
             "alns_iterations": 20,
             "alns_moves": 2
           },
-          "mean_tardiness": 27.951648234396128,
-          "tardy_share": 0.6394097222222223
+          "mean_tardiness": 22.94147732669799,
+          "tardy_share": 0.6038318452380952
         },
         {
           "parameters": {
@@ -336,8 +336,8 @@
             "alns_iterations": 20,
             "alns_moves": 4
           },
-          "mean_tardiness": 36.02217371663949,
-          "tardy_share": 0.6788938492063492
+          "mean_tardiness": 30.69544545133559,
+          "tardy_share": 0.6655505952380952
         },
         {
           "parameters": {
@@ -345,8 +345,8 @@
             "alns_iterations": 40,
             "alns_moves": 2
           },
-          "mean_tardiness": 29.915104165379407,
-          "tardy_share": 0.6420386904761904
+          "mean_tardiness": 21.857658431485287,
+          "tardy_share": 0.6035714285714285
         },
         {
           "parameters": {
@@ -354,8 +354,8 @@
             "alns_iterations": 40,
             "alns_moves": 4
           },
-          "mean_tardiness": 36.519871978456834,
-          "tardy_share": 0.6791170634920635
+          "mean_tardiness": 29.4472375493618,
+          "tardy_share": 0.6656994047619048
         },
         {
           "parameters": {
@@ -363,8 +363,8 @@
             "alns_iterations": 80,
             "alns_moves": 2
           },
-          "mean_tardiness": 28.92906022457447,
-          "tardy_share": 0.6424851190476191
+          "mean_tardiness": 23.638048651612568,
+          "tardy_share": 0.6151785714285715
         },
         {
           "parameters": {
@@ -372,8 +372,8 @@
             "alns_iterations": 80,
             "alns_moves": 4
           },
-          "mean_tardiness": 35.270632897643466,
-          "tardy_share": 0.6764632936507937
+          "mean_tardiness": 30.99214363513421,
+          "tardy_share": 0.6738467261904763
         }
       ]
     }

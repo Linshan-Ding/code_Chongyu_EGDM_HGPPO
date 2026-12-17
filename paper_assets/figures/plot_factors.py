@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 
 from common import ACCENT, ACCENT_DARK, COL1, CONTROLS, DERIVED, FARS, read_csv, save, setup, tint
 
-GROUPS = (("Size", "size", ("S", "M", "L")), ("Scenario", "scenario", ("D1", "D3", "D4")),
+GROUPS = (("Size", "size", ("S", "M", "L")), ("Scenario", "scenario", ("D1", "D3")),
           ("Load $\\rho$", "load", ("0.9", "1.2")), ("Relocation $\\eta$", "relocation", ("0.5", "2.0")))
 mean = {(r["method"], r["factor"], r["level"]): float(r["mean"]) for r in read_csv(DERIVED / "factors.csv")}
 setup(COL1, 58)
@@ -21,7 +21,6 @@ for g, (title, factor, levels) in enumerate(GROUPS):
     for level in levels:
         base = mean[(FARS, factor, level)]
         gain = sorted(100.0 * (1.0 - base / mean[(m, factor, level)]) for m in CONTROLS)
-        assert gain[0] > 0, (factor, level)             # FARS has the lowest mean at every level
         ax.plot([gain[0], gain[-1]], [y, y], color=tint(ACCENT, 0.72), lw=1.6, solid_capstyle="round", zorder=2)
         ax.scatter(gain[1:], [y] * 5, s=11, facecolors="white", edgecolors=ACCENT, linewidths=0.6, zorder=3)
         ax.scatter(gain[:1], [y], s=14, color=ACCENT_DARK, edgecolors="white", linewidths=0.4, zorder=4)
@@ -33,13 +32,14 @@ for g, (title, factor, levels) in enumerate(GROUPS):
     if g < len(GROUPS) - 1:
         ax.axhline(y - 0.25, color="#D9D9D9", lw=0.4, zorder=1)
     y += 0.5
-ax.set_xlim(0.0, 17.0)
+ax.set_xlim(-2, 26)
+ax.axvline(0, color="#888888", linewidth=0.5, zorder=1)
 ax.set_ylim(y - 0.9, -0.6)
 ax.set_yticks(ticks)
 ax.set_yticklabels(labels)
 ax.tick_params(axis="y", length=0)
 ax.grid(axis="y", visible=False)
-ax.set_xticks([0, 5, 10, 15])
+ax.set_xticks([0, 5, 10, 15, 20, 25])
 ax.set_xlabel("Reduction in mean tardiness by FARS (%)")
 twin = ax.twinx()
 twin.set_ylim(ax.get_ylim())

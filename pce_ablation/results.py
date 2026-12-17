@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pce2.engine import require
 from pce_ablation.policy import EDITS, VARIANTS, simulate
-from pce_ablation.runner import FIELDS, TEST, inputs, original
+from pce_ablation.runner import FIELDS, TEST, inputs, original, parameters
 from pce_current.dataset import PUBLIC
 from rhca.util import file_hash, json_digest, packed_read, read_json, write_json
 
@@ -20,7 +20,8 @@ N = 10
 
 def check_trial(data, panels, plan, index, record):
     require(set(record) == {"plan", "index", "a0", "scores"}, "Unexpected trial fields")
-    _, key = original(data, index)
+    parent, key = original(data, index)
+    parameters(data, index, "A5", parent)
     require(
         record["plan"] == json_digest(plan)
         and record["index"] == index
@@ -78,7 +79,7 @@ def replay(records, context, index, arm, name, j):
     data, panels, _ = context
     require(index in range(N) and j in range(len(panels[name])), "Index out of range")
     trial = records[index]
-    p = original(data, index)[0]
+    p = parameters(data, index, arm, original(data, index)[0])
     case = panels[name][j]
     row = simulate(arm, p, case)["row"]
     expected = values(trial, data, arm, name)
@@ -125,13 +126,14 @@ def export(records, context, path):
 
 
 def manifest(records, context, digest):
-    _, panels, plan = context
+    data, panels, plan = context
     total = sum(len(panels[p]) for p in TEST) * len(records)
     return {
         "schema": 1,
         "sha256": digest,
         "plan": plan,
         "designs_per_arm": N,
+        "matched_simulated_orders": sum(u["simulated_orders"] for u in data["design_usage"]["formal"]),
         "reused_A0": total,
         "variant_observations": total * len(VARIANTS),
         "total_observations": total * len(EDITS),

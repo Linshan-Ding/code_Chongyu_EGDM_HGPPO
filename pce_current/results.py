@@ -1,4 +1,4 @@
-"""Build the sole active comparison from immutable schedules without new simulation."""
+"""Build the FARS comparison from immutable schedules without new simulation."""
 
 from pathlib import Path
 from statistics import fmean

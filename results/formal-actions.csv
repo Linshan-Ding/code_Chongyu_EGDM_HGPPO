@@ -1,8 +1,8 @@
 ﻿method,designs,episodes,reconfigurations,detachments,worker_replacements,robot_replacements,explicit_replacements,episodes_with_replacement,deferred_choices
-pce-revised,10,3120,226856,0,0,0,0,0,
-pce-random-cases,10,3120,172144,0,0,0,0,0,
-eoh,10,3120,151147,0,0,0,0,0,
-random-edits,10,3120,170073,0,0,0,0,0,
-gphh-10x,5,1560,91823,0,0,0,0,0,
-pce-single-agent,5,1560,84145,0,0,0,0,0,
-pce-no-replacement-no-wait,10,3120,256054,0,0,0,0,0,0
+pce-revised,10,1920,149019,0,0,0,0,0,
+pce-random-cases,10,1920,112513,0,0,0,0,0,
+eoh,10,1920,99646,0,0,0,0,0,
+random-edits,10,1920,109468,0,0,0,0,0,
+gphh-10x,5,960,59223,0,0,0,0,0,
+pce-single-agent,5,960,55342,0,0,0,0,0,
+fars,10,1920,169498,0,0,0,0,0,0

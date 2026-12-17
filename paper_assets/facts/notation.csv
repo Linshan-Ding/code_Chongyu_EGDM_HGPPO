@@ -108,7 +108,7 @@ L^\star,chosen relocation plan,IV-D
 \mathcal{C},candidate starts of an event,IV-D
 z_\omega(\boldsymbol\theta),mean tardiness of FARS with theta on case omega,IV-E
 \bar z,mean tardiness over all development cases,IV-E
-\bar z_{\mathrm{D4}},mean tardiness over the D4 development cases,IV-E
+\bar z_{\mathrm{D3}},mean tardiness over the D3 development cases,IV-E
 \bar z_{1.2},mean tardiness over the high-load development cases,IV-E
 \bar e,mean excess over the starting values,IV-E
 \boldsymbol\theta_0,starting values of the parameters,IV-E

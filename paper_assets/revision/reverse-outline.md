@@ -43,7 +43,7 @@
 - (5-experiments.tex) Fig.~ compares the case means of FARS with those of the best compared method of each set.
 - (5-experiments.tex) Fig.~ resolves the main-set comparison by factor level, and Supplementary Table~ lists the underlying means.
 - (5-experiments.tex) The schedules of FARS also differ from those of the compared methods (Supplementary Table~ ).
-- (5-experiments.tex) Four ablations each disable one component of FARS in each of the ten evolved schedulers and retain all other parameters.
+- (5-experiments.tex) A1 to A4 each disable one online component. A5 uses independent random parameter draws matched to the simulation budget of each design.
 - (5-experiments.tex) Without the rollouts (A4), the mean tardiness increased by \NoRolloutMain{} min or \NoRolloutMainPct{}\% on the main set
 - (5-experiments.tex) Without the pressure response (A2), the mean increased by \NoSurgeMain{} min on the main set, in \NoSurgeMainWorse{} of 
 - (5-experiments.tex) Fig.~ shows the evolved parameters of the ten runs within their bounds (Supplementary Table~ ).
