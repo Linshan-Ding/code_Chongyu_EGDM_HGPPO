@@ -27,12 +27,13 @@ version fails on the pilot D4 set for FARS.
 Test sets of the main text (author's decision of 2026-12-17: "我决定在正文中删除 D4 set，将与其相关的所有表述和结果
 移入补充文件。"): the main text reports the main set and the generalisation set, 264 distinct cases with 88 per size.
 The D4 set (the 48 D4 cases of the main set and 48 extra cases) is reported in Supplementary Section S5 with its table,
-its figure, its ablations, the pilot criterion and the implications. Four things in the main text still refer to it,
-and each has a reason:
-- Section V-A names the set, states in one marked clause that no difference was significant on it, and points to
-  Section S5. The clause is kept because Fig. 5 and Section V-C still show the D4 level of the main set, where FARS
-  has the lowest mean, while FARS has the highest mean of the seven methods on the 48 extra cases. The author may
-  reduce the passage to a bare pointer.
+its figure, its ablations, the pilot criterion and the implications. The main text states no result of the D4 set.
+Four things in the main text still refer to it, and each has a reason:
+- Section V-A names the set and points to Section S5, without a result. The session had kept one clause there that
+  stated the outcome (no significant difference), because Fig. 5 and Section V-C still show the D4 level of the main
+  set, where FARS has the lowest mean, while FARS has the highest mean of the seven methods on the 48 extra cases.
+  The author removed the clause on 2026-12-17 ("删去只留指引"), after the session had named this reason and the risk
+  that the arrangement is read as selective reporting.
 - The Holm families are the released ones, 18 tests of the comparison and 12 tests of the ablations, both with the
   tests on the D4 set. The adjusted p-values of the main text are therefore unchanged, and Section V-A, the note of
   Table V and Section V-D say that the families include the tests on the D4 set. A family of 12 or 8 tests would

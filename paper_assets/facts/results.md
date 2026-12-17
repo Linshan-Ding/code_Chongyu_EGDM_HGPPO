@@ -9,7 +9,8 @@ to report the D4 set in the supplement only; the released files and the numbers 
 
 Where the D4 set is reported since that decision: every claim on the D4 set (A1 for D4, A1b, A1d, A3, A3b, A12g for
 D4, A12h, the D4 rows of A10 to A11b, A13) is stated in Supplementary Section S5 with Table S11 and Fig. S1. The main
-text keeps the claims on the main and generalisation sets, and one clause of Section V-A states A3.
+text keeps the claims on the main and generalisation sets and states no result of the D4 set (author's decision of
+2026-12-17: "删去只留指引").
 
 ## Test sets and comparison (Sections V-A, V-B and S5, Tables II, IV, V, S6, S7 and S11, Figs. 3, 4 and S1)
 
