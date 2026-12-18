@@ -1,6 +1,9 @@
 # Outline
 
-The author confirmed the title with “Collaborative” retained.
+status: confirmed (2026-12-16, by the corresponding author: "直接用推荐题目" for the title, abstract and section
+outline proposed in the session; the title was confirmed with “Collaborative” retained). Revised on 2026-12-17 at
+the author's request without changing the sections: the D4 set and scenario D4 are removed from both documents,
+the contributions are stated by the novelty of the problem and of the method, and the cover letter is shortened.
 template: IEEEtran journal, double-anonymous review version with a separate supplementary document
 target: IEEE Transactions on Evolutionary Computation (regular paper, at most 14 pages in the review format)
 paper method: FARS, implemented by `pce_current.MainPolicy`. The repository uses `fars` in result tables.
@@ -19,6 +22,17 @@ problem name: dynamic scheduling of reconfigurable human--robot collaborative as
 - Report all five ablations, including the A5 matched-budget random search. It changes the offline search.
   A1 to A4 change online decisions. Neither A5 contrast is significant after correction.
 - Use [the verified results](facts/results.md) and [experiment notes](facts/experiments.md) when revising the text.
+- Contributions (author's instruction of 2026-12-17): the first item states the new factors of the problem
+  relative to scheduling studies of human--robot collaboration with given jobs and to dynamic reconfigurable shops;
+  the second states that rollout policies, to our knowledge, have not been applied to these joint decisions and what
+  FARS adds to a rollout policy; the third states what the evolutionary algorithm changes relative to the closest
+  LLM-guided methods for scheduling, which generate complete rules, heuristics or algorithms; the fourth summarizes
+  the evidence, including the A5 result. No first-use claim is made for LLM-guided evolution in this problem class,
+  because Huang et al. (2025) applied it to human--robot collaborative manufacturing.
+- Provenance: all design runs preceded the restriction of the benchmark to D1 and D3 and used the larger original
+  design sets (144 development and 36 validation cases). The paper states this, the score terms that referred to
+  the removed scenario, and that no design run was repeated, without reporting any result on the removed cases.
+  The author confirmed on 2026-12-17 that this disclosure stays as written (“保留来源说明”).
 
 Check copy (author's instruction of 2026-12-17: mark the unfavourable statements and results of the main text in
 blue, and keep the unmarked main file): the sources wrap these passages in `\marked{...}`. `main.tex` prints them

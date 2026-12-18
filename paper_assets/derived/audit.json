@@ -1,0 +1,86 @@
+{
+ "panels": {
+  "pilot": {
+   "study": 480,
+   "supplement": 0,
+   "episodes": 480,
+   "orders": 44000,
+   "events": 355595,
+   "reconfigurations": 40853,
+   "worker": 0,
+   "robot": 0,
+   "detachments": 0
+  },
+  "formal": {
+   "study": 1536,
+   "supplement": 384,
+   "episodes": 1920,
+   "orders": 176000,
+   "events": 1436165,
+   "reconfigurations": 169498,
+   "worker": 0,
+   "robot": 0,
+   "detachments": 0
+  },
+  "confirmatory": {
+   "study": 0,
+   "supplement": 960,
+   "episodes": 960,
+   "orders": 88000,
+   "events": 715053,
+   "reconfigurations": 81776,
+   "worker": 0,
+   "robot": 0,
+   "detachments": 0
+  },
+  "generalisation": {
+   "study": 0,
+   "supplement": 480,
+   "episodes": 480,
+   "orders": 44000,
+   "events": 355829,
+   "reconfigurations": 43553,
+   "worker": 0,
+   "robot": 0,
+   "detachments": 0
+  },
+  "tiny": {
+   "study": 0,
+   "supplement": 240,
+   "episodes": 240,
+   "orders": 1440,
+   "events": 5188,
+   "reconfigurations": 359,
+   "worker": 0,
+   "robot": 0,
+   "detachments": 0
+  }
+ },
+ "episodes": 4080,
+ "orders": 353440,
+ "replacements": 0,
+ "records": {
+  "pilot": 5280,
+  "formal": 11520,
+  "holdout": 5760,
+  "confirmatory": 16032,
+  "generalisation": 8016,
+  "tiny": 4008
+ },
+ "cases": {
+  "pilot": 96,
+  "formal": 192,
+  "holdout": 96,
+  "confirmatory": 96,
+  "generalisation": 48,
+  "tiny": 24
+ },
+ "runs": {
+  "pilot": 55,
+  "formal": 60,
+  "holdout": 60,
+  "confirmatory": 167,
+  "generalisation": 167,
+  "tiny": 167
+ }
+}

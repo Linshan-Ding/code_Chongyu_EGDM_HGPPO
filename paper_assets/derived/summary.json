@@ -35,6 +35,10 @@
  "control_reconfigurations": 585211,
  "fars_episodes": 1920,
  "orders_formal_per_design": 17600,
+ "evaluation_orders": {
+  "development": 4128,
+  "validation": 3300
+ },
  "cases_all_sets": {
   "cases": 192,
   "S": 64,

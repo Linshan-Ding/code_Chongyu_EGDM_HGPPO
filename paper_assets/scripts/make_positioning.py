@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parents[2]
 def default_paper() -> Path:
     if os.environ.get("PAPER_ROOT"):
         return Path(os.environ["PAPER_ROOT"])
-    return next((c for c in (REPO.parent / "latex_ieee_chongyu_egdm_hgppo", REPO.parent / "paper", REPO / "paper") if (c / "main.tex").exists()), REPO.parent / "paper")
+    return next((c for c in (REPO.parent / "latex_IEEE_Chongyu_FRAS_LLM", REPO.parent / "latex_ieee_chongyu_egdm_hgppo", REPO.parent / "paper", REPO / "paper") if (c / "main.tex").exists()), REPO.parent / "paper")
 
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

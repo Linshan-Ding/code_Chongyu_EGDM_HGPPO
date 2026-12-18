@@ -74,6 +74,12 @@ def write_csv(name: str, rows: list[dict]) -> None:
         w.writerows(rows)
 
 
+def write_json(name: str, data, end: str = "\n") -> None:
+    """JSON with LF line ends on every platform, so that a run on Windows leaves the files unchanged."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / name).write_text(json.dumps(data, indent=1, default=str) + end, encoding="utf-8", newline="\n")
+
+
 def require(ok: bool, message: str) -> None:
     if not ok:
         sys.exit(f"derive.py: {message}")
@@ -346,10 +352,10 @@ write_csv("holdout.csv", [{**r, "holm": r.get("holm", "")} for r in hold_rows])
 # The single program of each PCE-R run, against the portfolio that the same run returned (paired by run index).
 single = [fmean(d) for d in hz["matched-single"]]
 require(len(single) == len(r1_means), "one single program per PCE-R run")
-(OUT / "holdout-single.json").write_text(json.dumps({
+write_json("holdout-single.json", {
     "single_mean": fmean(single), "gain": fmean(single) - fmean(r1_means),
     "runs_equal": sum(abs(a - b) < 1e-12 for a, b in zip(single, r1_means, strict=True)),
-}, indent=1), encoding="utf-8")
+}, end="")
 
 # ---- 10d. tiny cases: lower bounds of the relaxation and every simulated case mean against them ---------------
 bounds = json.loads((REPO / "configs" / "tiny_bounds.json").read_text(encoding="utf-8"))
@@ -409,7 +415,7 @@ diagnosis = {
     "r1_leaves": [x["complexity"]["leaves"] for x in sorted(study["r1_designs"], key=lambda x: x["index"])],
     "r1_truncated": sum(x["truncated_calls"] for x in study["r1_designs"]),
 }
-(OUT / "diagnosis.json").write_text(json.dumps(diagnosis, indent=1) + "\n", encoding="utf-8")
+write_json("diagnosis.json", diagnosis)
 
 keys = list(tiny_rows[-1])
 write_csv("tiny.csv", [{k: r.get(k, "") for k in keys} for r in tiny_rows])
@@ -509,6 +515,63 @@ for m in (FARS, "pce-revised"):
     require(abs(fmean(r["test_mean"] for r in end_rows if r["method"] == m) - hist_mean[m]) < 1e-9, f"old test {m}")
 write_csv("dynamics-ends.csv", end_rows)
 
+# (e) A5: the matched-budget random search of every design run, with the test means of its selected parameters
+random_search = json.loads((RES / "ablation" / "random-search.json").read_text(encoding="utf-8"))
+require([t["index"] for t in random_search] == list(range(10)), "ten random-search records")
+design_py = (REPO / "pce_ablation" / "design.py").read_text(encoding="utf-8")
+unit = {k: int(design_py.split(f"{k} = ")[1].split()[0]) for k in ("DEVELOPMENT_ORDERS", "VALIDATION_ORDERS")}
+by_index = {rec["index"]: rec for rec in measurements}
+rs_rows = []
+for t in random_search:
+    i, plan = t["index"], t["budget"]
+    used = study["design_usage"]["formal"][i]["simulated_orders"]
+    charged = (plan["candidates"] + 1) * unit["DEVELOPMENT_ORDERS"] + (plan["finalists"] + 1) * unit["VALIDATION_ORDERS"]
+    require(charged == plan["simulated_orders"] == used, f"budget of random search {i} equals that of FARS run {i}")
+    require(len(t["shortlist"]) == plan["finalists"] and t["winner"] in t["shortlist"], f"shortlist of random search {i}")
+    require(t["program"]["replace"] is False and float(t["program"]["wait"]) == 0.0, "random search without both options")
+    changed = [float(v) for v in by_index[i]["scores"]["A5"]["formal"]["z"]]
+    rs_rows.append({"index": i, "candidates": plan["candidates"], "finalists": plan["finalists"],
+                    "orders": plan["simulated_orders"], "winner": t["winner"],
+                    **{p: float(t["program"][p]) for p in PARAMS},
+                    **{e: fmean(changed[k] for k in set_idx[e]) for e in SETS}})
+for e in SETS:
+    require(abs(fmean(r[e] for r in rs_rows) - float(summary_ab[(e, "A5")]["mean"])) < 1e-9, f"A5 mean on {e}")
+write_csv("random-search.csv", rs_rows)
+
+# (f) rules: the settings saved with the evaluated rules, and their means on the tuning cases of the present
+# configurations (the grid of configs/tuned_rules.json was simulated on these cases)
+tuned = json.loads((REPO / "configs" / "tuned_rules.json").read_text(encoding="utf-8"))
+saved = {}
+for prog in study["programs"].values():
+    if "rule" in prog:
+        require(saved.setdefault(prog["rule"], prog["parameters"]) == prog["parameters"], f"one setting of {prog['rule']}")
+rule_rows = []
+for rule in ("Fixed-ATC", "Periodic-ATC", "Urgent-ATC", "RH-ALNS"):
+    grid = tuned["rules"][rule]["grid"]
+    mine = next(g for g in grid if g["parameters"] == saved[rule])
+    least = min(grid, key=lambda g: g["mean_tardiness"])
+    rule_rows.append({"rule": rule, "settings": len(grid), "cases": tuned["cases"],
+                      **{k: saved[rule].get(k, "") for k in ("atc_k", "period_minutes", "alns_iterations", "alns_moves")},
+                      "mean": mine["mean_tardiness"], "tardy_share": mine["tardy_share"],
+                      "grid_best": least["mean_tardiness"], "is_best": mine is least,
+                      "best_atc_k": least["parameters"]["atc_k"]})
+write_csv("rules.csv", rule_rows)
+
+# (g) trajectory audit of FARS on every panel (results/manifest.json)
+manifest = json.loads((RES / "manifest.json").read_text(encoding="utf-8"))
+selected = manifest["evidence"]["selected_trajectories"]
+audit = {"panels": {k: {f: int(v[f]) for f in ("study", "supplement", "episodes", "orders", "events",
+                                                "reconfigurations", "worker", "robot", "detachments")}
+                    for k, v in selected.items()}}
+audit["episodes"] = sum(v["episodes"] for v in audit["panels"].values())
+audit["orders"] = sum(v["orders"] for v in audit["panels"].values())
+audit["replacements"] = sum(v["worker"] + v["robot"] + v["detachments"] for v in audit["panels"].values())
+audit["records"] = {k: v["observations"] for k, v in manifest["panels"].items()}
+audit["cases"] = {k: v["cases"] for k, v in manifest["panels"].items()}
+audit["runs"] = {k: v["runs"] for k, v in manifest["panels"].items()}
+require(audit["panels"]["formal"]["episodes"] == int(actions[FARS]["episodes"]), "formal trajectories of FARS")
+write_json("audit.json", audit)
+
 # ---- 11. scalar summary --------------------------------------------------------------------------------------
 best = {e: min(CONTROLS, key=lambda m: rank[(e, m)]["mean"]) for e in SETS + SUBSETS}
 reported = [c for c in cases if member(c, "main") or member(c, "generalisation")]
@@ -522,9 +585,11 @@ summary = {
     "control_reconfigurations": sum(int(actions[m]["reconfigurations"]) for m in CONTROLS),
     "fars_episodes": int(actions[FARS]["episodes"]),
     "orders_formal_per_design": sum(c["orders"] for c in cases),
+    # recorded charge of one complete candidate evaluation in the design runs (pce_ablation/design.py)
+    "evaluation_orders": {"development": unit["DEVELOPMENT_ORDERS"], "validation": unit["VALIDATION_ORDERS"]},
     # the cases of all two test sets, and those of the main and generalization sets, which the manuscript reports
     "cases_all_sets": {"cases": len(cases), **{s: sum(c["size"] == s for c in cases) for s in ("S", "M", "L")}},
     "cases_main_text": {"cases": len(reported), **{s: sum(c["size"] == s for c in reported) for s in ("S", "M", "L")}},
 }
-(OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n", encoding="utf-8")
+write_json("summary.json", summary)
 print("derived:", ", ".join(sorted(p.name for p in OUT.iterdir())))
